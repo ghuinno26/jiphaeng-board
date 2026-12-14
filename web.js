@@ -21,7 +21,7 @@ const SALT = "jiphaeng-board|";          // 검토노트와 같은 암호를 넣
 const KIND = "ghu-jiphaeng-board";       // Claude 현황판이 만드는 전송 파일 표시
 const COLL = "docs";
 const PART = 250000;                     // 조각 하나에 담는 글자 수 (문서 하나 1MiB 한도 아래)
-const MIN_PASS = 8;
+const MIN_PASS = 4;
 const MAX_FILE = 20 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
