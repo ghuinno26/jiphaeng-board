@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=e9a3f57b14">
-<script type="module" src="web.js?v=e9a3f57b14"></script>
+<link rel="stylesheet" href="web.css?v=8807af01b1">
+<script type="module" src="web.js?v=8807af01b1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -233,6 +233,29 @@ table.ledger{width:100%;border-collapse:collapse;min-width:960px;font-size:14px}
 .bulk{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--accent-mid);border-radius:10px;background:var(--accent-soft)}
 .bulk p{flex:1 1 320px;min-width:0}
 .bulk small{display:block;color:var(--muted);font-size:12.5px}
+.sy-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.sy-file{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.sy-sec{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.sy-sec.hot{border-color:var(--warn);background:var(--warn-soft)}
+.sy-sec h3{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sy-sec h3 b{font-variant-numeric:tabular-nums}
+.sy-sec p{font-size:13px}
+.sy-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.sy-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.sy-row input{margin:0 4px 0 0;accent-color:var(--accent)}
+.sy-d,.sy-t,.sy-c{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sy-n{flex:1 1 260px;min-width:0}
+.sy-upd{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:6px}
+.sy-upd-h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.sy-tbl{border-collapse:collapse;width:100%;font-size:13px}
+.sy-tbl th,.sy-tbl td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.sy-tbl thead th{background:var(--surface-2);font-weight:600}
+.sy-tbl tbody th{width:150px;font-weight:600;color:var(--muted)}
+.sy-pick{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.sy-pick input,.sy-opt input{accent-color:var(--accent)}
+.sy-opt{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+.sy-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sy-prog{font-size:13px;color:var(--muted);min-height:1.2em}
 .pill{display:inline-block;font-size:11.5px;padding:0 7px;border-radius:999px;white-space:nowrap;border:1px solid var(--accent-mid);color:var(--accent);vertical-align:1px}
 .pill.muted-pill{border-color:var(--line-strong);color:var(--muted)}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:5px;white-space:nowrap;border:1px solid var(--accent-mid);color:var(--accent)}
@@ -365,6 +388,8 @@ dialog.dlg::backdrop{background:rgba(12,18,12,.55)}
     </div>
     <div class="mast-side">
       <span class="sync" id="sync" role="status"></span>
+      <button type="button" class="btn" id="syncBtn" hidden>웹 자료 맞춰 보기</button>
+      <input type="file" id="syncFile" accept="application/json,.json" hidden>
       <button type="button" class="btn" id="sendBtn" hidden>웹 현황판으로 보내기</button>
       <button type="button" class="btn" id="exportBtn" hidden>보고 자료 내려받기</button>
     </div>
@@ -741,13 +766,91 @@ function normalizeExtraction(raw) {
   return d;
 }
 // 웹 현황판으로 보낼 자료. 화면에서 쓰려고 덧붙인 값(_로 시작)과 원본 그림 번호, 등록한 사람 번호는 뺀다.
-function buildTransfer(programs, docs, nowISO) {
+function buildTransfer(programs, docs, nowISO, tombs, side) {
   const strip = (o, drop) => { const r = {}; for (const k of Object.keys(o)) if (k[0] !== '_' && !drop.includes(k)) r[k] = o[k]; return r; };
+  const deleted = [];
+  if (tombs) for (const [id, t] of tombs) deleted.push(Object.assign({}, strip(t || {}, []), { id }));
   return {
-    kind: 'ghu-jiphaeng-board', version: 1, exportedAt: nowISO,
+    kind: 'ghu-jiphaeng-board', version: 2, side: side || 'claude', exportedAt: nowISO,
     programs: programs.map(p => strip(p, [])),
-    docs: docs.map(d => JSON.parse(JSON.stringify(strip(d, ['imageId', 'createdBy']))))
+    docs: docs.map(d => JSON.parse(JSON.stringify(strip(d, ['imageId', 'createdBy'])))),
+    deleted
   };
+}
+// ── 두 현황판 맞춰 보기 ──
+// 비교할 때는 저장 방식에 따라 달라지는 값(번호·원본 그림·만든 사람·시각)과 빈 값을 뺀다.
+const SYNC_SKIP = new Set(['id', 'imageId', 'createdBy', 'updatedAt', 'createdAt']);
+function syncNorm(v, top) {
+  if (Array.isArray(v)) { const a = v.map(x => syncNorm(x, false)).filter(x => x !== undefined); return a.length ? a : undefined; }
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v).sort()) {
+      if (k[0] === '_' || (top && SYNC_SKIP.has(k))) continue;
+      const x = syncNorm(v[k], false);
+      if (x !== undefined) o[k] = x;
+    }
+    return Object.keys(o).length ? o : undefined;
+  }
+  if (v === '' || v === null || v === undefined || v === false) return undefined;
+  return v;
+}
+const syncKey = d => JSON.stringify(syncNorm(d, true) || {});
+const syncStamp = d => Date.parse((d && (d.updatedAt || d.createdAt)) || '') || 0;
+function syncDiffFields(a, b) {
+  const x = syncNorm(a, true) || {}, y = syncNorm(b, true) || {};
+  const keys = [...new Set(Object.keys(x).concat(Object.keys(y)))];
+  return keys.filter(k => JSON.stringify(x[k]) !== JSON.stringify(y[k]));
+}
+// mine·theirs: 문서 배열, mineTombs·theirTombs: 지운 기록(Map id → {at}).
+function compareSets(mine, mineTombs, theirs, theirTombs) {
+  const M = new Map(mine.map(d => [d.id, d])), T = new Map(theirs.map(d => [d.id, d]));
+  const at = t => Date.parse((t && t.at) || '') || 0;
+  const out = { add: [], update: [], remove: [], deletedHere: [], onlyMine: [], same: 0 };
+  for (const [id, t] of T) {
+    const m = M.get(id);
+    if (m) {
+      if (syncKey(m) === syncKey(t)) { out.same++; continue; }
+      out.update.push({ id, mine: m, theirs: t, fields: syncDiffFields(m, t), pick: syncStamp(t) > syncStamp(m) ? 'theirs' : 'mine' });
+    } else if (mineTombs && mineTombs.has(id) && at(mineTombs.get(id)) >= syncStamp(t)) out.deletedHere.push({ id, theirs: t, tomb: mineTombs.get(id) });
+    else out.add.push({ id, theirs: t });
+  }
+  for (const [id, m] of M) {
+    if (T.has(id)) continue;
+    const tb = theirTombs && theirTombs.get(id);
+    if (tb && at(tb) >= syncStamp(m)) out.remove.push({ id, mine: m, tomb: tb });
+    else out.onlyMine.push(m);
+  }
+  const byDate = (a, b) => String((b.theirs || b.mine || b).date || '').localeCompare(String((a.theirs || a.mine || a).date || ''));
+  for (const k of ['add', 'update', 'remove', 'deletedHere', 'onlyMine']) out[k].sort(byDate);
+  return out;
+}
+function comparePrograms(mine, theirs) {
+  const key = p => JSON.stringify(syncNorm(p, false) || {});
+  const M = new Map(mine.map(p => [p.code, p])), T = new Map(theirs.map(p => [p.code, p]));
+  let changed = 0, added = 0, removed = 0;
+  for (const [c, p] of T) { const m = M.get(c); if (!m) added++; else if (key(m) !== key(p)) changed++; }
+  for (const c of M.keys()) if (!T.has(c)) removed++;
+  return { changed, added, removed, any: !!(changed || added || removed) };
+}
+// 다른 쪽에서 받은 파일을 읽는다. 문제가 있으면 화면에 보일 문장을 담아 던진다.
+function readSyncFile(text) {
+  const bad = m => Object.assign(new Error(m), { shown: true });
+  let o;
+  try { o = JSON.parse(text); } catch (e) { throw bad('이 파일을 읽지 못했습니다. 현황판에서 내려받은 전송 파일인지 확인해 주세요.'); }
+  if (!o || o.kind !== 'ghu-jiphaeng-board' || !Array.isArray(o.docs)) throw bad('현황판 전송 파일이 아닙니다.');
+  if (o.version !== 1 && o.version !== 2) throw bad('이 화면이 아직 읽지 못하는 형식의 전송 파일입니다. 화면을 새로 고친 뒤 다시 올려 주세요.');
+  if (isNaN(Date.parse(o.exportedAt))) throw bad('내보낸 시각이 없는 파일입니다. 전송 파일을 다시 받아 주세요.');
+  const seen = new Set(), docs = [];
+  for (const d of o.docs) {
+    if (!d || typeof d !== 'object' || typeof d.id !== 'string' || !d.id || seen.has(d.id) || d.id.length > 120 || d.id.includes('/')) continue;
+    seen.add(d.id);
+    const c = Object.assign({}, d); delete c.imageId; delete c.createdBy;
+    docs.push(c);
+  }
+  const tombs = new Map();
+  for (const t of Array.isArray(o.deleted) ? o.deleted : []) if (t && typeof t.id === 'string' && t.id && !t.id.includes('/')) tombs.set(t.id, t);
+  const programs = Array.isArray(o.programs) ? o.programs.filter(p => p && typeof p === 'object' && typeof p.code === 'string' && p.code) : [];
+  return { side: o.side === 'web' ? 'web' : 'claude', exportedAt: new Date(o.exportedAt).toISOString(), docs, tombs, programs, skipped: o.docs.length - docs.length };
 }
 /*LOGIC-END*/
 
@@ -773,14 +876,14 @@ const ZERO = { report: 0, notice: 0, plan: 0, req: 0, exp: 0, result: 0, nReport
 const WEB = !!window.__BOARD_WEB;
 const state = {
   programs: [], byCode: new Map(), areas: [], loadError: false,
-  docs: [], docsLoaded: false, docsNote: '', local: false, dbDead: false, canWrite: !WEB,
+  docs: [], docsLoaded: false, docsNote: '', local: false, dbDead: false, canWrite: true,
   agg: new Map(), checks: [], notes: [], flow: [], checkByCode: new Map(),
   links: { reqs: [], byReq: new Map(), byExp: new Map(), unlinked: [] }, deptSel: '', deptMsg: null,
   hist: [], lastHash: '', navBack: false,
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '' },
   open: new Set(), seenGroups: new Set(),
-  docFilter: { type: '', q: '' }, docSel: new Set(), delArm: '',
+  docFilter: { type: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -800,6 +903,16 @@ function toast(text, link, act) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; toastAct = null; }, act ? 12000 : link ? 7000 : 4200);
 }
+// 저장소에 쓰기. 지울 때는 지운 기록을 남겨, 다른 쪽 현황판과 맞춰 볼 때 "지운 문서"로 알아볼 수 있게 한다.
+function tombOf(d) { return { at: new Date().toISOString(), title: String(d.title || '').slice(0, 200), type: d.type || '', programCode: d.programCode || '', amount: toInt(d.amount) }; }
+async function dbDelete(d) {
+  await withRetry(() => caps.db.doc('docs/' + d.id).delete());
+  caps.db.doc('deleted/' + d.id).set(tombOf(d)).catch(() => {});
+}
+async function dbPut(id, data) {
+  await withRetry(() => caps.db.doc('docs/' + id).set(data));
+  if (state.tombs.has(id)) caps.db.doc('deleted/' + id).delete().catch(() => {});
+}
 // 문서 지우기: 한 건이든 여러 건이든 같은 길로 지우고, 알림이 떠 있는 동안 되돌릴 수 있다.
 async function removeDocs(ids) {
   const gone = state.docs.filter(d => ids.includes(d.id)).map(d => JSON.parse(JSON.stringify(d)));
@@ -807,7 +920,7 @@ async function removeDocs(ids) {
   const remote = caps.db && !state.dbDead;
   let failed = 0;
   for (const d of gone) {
-    if (remote && !String(d.id).startsWith('local-')) { try { await withRetry(() => caps.db.doc('docs/' + d.id).delete()); } catch (e) { failed++; d._kept = true; } }
+    if (remote && !String(d.id).startsWith('local-')) { try { await dbDelete(d); } catch (e) { failed++; d._kept = true; } }
   }
   const done = gone.filter(d => !d._kept);
   const doneIds = new Set(done.map(d => d.id));
@@ -824,7 +937,7 @@ async function removeDocs(ids) {
     for (const d of done) {
       const data = Object.assign({}, d); delete data.id; delete data._kept;
       try {
-        if (remote && !String(d.id).startsWith('local-')) await withRetry(() => caps.db.doc('docs/' + d.id).set(data));
+        if (remote && !String(d.id).startsWith('local-')) { await withRetry(() => caps.db.doc('docs/' + d.id).set(data)); caps.db.doc('deleted/' + d.id).delete().catch(() => {}); }
         else state.docs = state.docs.concat([d]);
         back++;
       } catch (e) { /* 아래 알림에서 건수로 알린다 */ }
@@ -863,6 +976,20 @@ async function init() {
   initCaps();
 }
 
+function loadSample(use) {
+  return use('sample').then(async s => {
+    caps.sample = s; caps.images = null; caps.sampleOff = false;
+    if (s) { try { caps.images = (await s.limits()).images || null; } catch (e) { caps.images = null; } }
+    caps.sampleKnown = true;
+    renderCapture();
+    pumpQueue();
+  });
+}
+function refreshReading() {
+  const use = name => Promise.resolve(window.claude.use(name)).catch(() => null);
+  caps.sampleKnown = false;
+  return loadSample(use);
+}
 function initCaps() {
   const has = window.claude && typeof window.claude.use === 'function';
   const use = name => (has ? Promise.resolve(window.claude.use(name)).catch(() => null) : Promise.resolve(null));
@@ -876,26 +1003,31 @@ function initCaps() {
   });
   use('db').then(db => {
     caps.db = db;
+    renderSend();
     if (db) subscribeDocs();
     else { state.local = true; state.docsLoaded = true; onDocsChanged(); }
   });
-  use('sample').then(async s => {
-    caps.sample = s;
-    if (s) { try { caps.images = (await s.limits()).images || null; } catch (e) { caps.images = null; } }
-    caps.sampleKnown = true;
-    renderCapture();
-    pumpQueue();
-  });
+  loadSample(use);
   use('assets').then(a => { caps.assets = a; });
   use('downloads').then(d => { caps.downloads = d; $('#exportBtn').hidden = !d; renderSend(); });
 }
-function renderSend() { $('#sendBtn').hidden = WEB || !caps.downloads || !state.canWrite || !state.programs.length; }
+const OTHER = WEB ? 'Claude 현황판' : '웹 현황판';
+function renderSend() {
+  $('#sendBtn').textContent = OTHER + '으로 보내기';
+  $('#syncBtn').textContent = (WEB ? 'Claude' : '웹') + ' 자료 맞춰 보기';
+  $('#sendBtn').hidden = !caps.downloads || !state.canWrite || !state.programs.length;
+  $('#syncBtn').hidden = !state.canWrite || !caps.db || state.dbDead || state.local;
+}
 
 function subscribeDocs() {
   const timer = setTimeout(() => {
     if (!state.docsLoaded) { state.docsNote = '등록 문서를 아직 불러오지 못했습니다. 연결되면 바로 표시됩니다.'; renderSync(); }
   }, 10000);
   loadBulk();
+  caps.db.collection('deleted').onSnapshot(snap => {
+    state.tombs = new Map(snap.docs.map(d => [d.id, d.data()]));
+    renderBulk();
+  }, () => { /* 지운 기록을 못 읽어도 현황판은 그대로 쓴다 */ });
   caps.db.collection('docs').onSnapshot(snap => {
     state.docs = snap.docs.map(d => { const o = Object.assign({ id: d.id }, d.data()); o.type = fixType(o.type, o.title); return o; });
     if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); state.docsNote = ''; }
@@ -940,7 +1072,7 @@ async function loadBulk() {
 function bulkPending() {
   if (!bulk.data) return [];
   const have = new Set(state.docs.map(d => d.id));
-  return bulk.data.docs.filter(d => d && d.id && !have.has(d.id));
+  return bulk.data.docs.filter(d => d && d.id && !have.has(d.id) && !state.tombs.has(d.id));
 }
 function renderBulk() {
   const box = $('#bulkBox');
@@ -1006,7 +1138,9 @@ function renderCapture() {
   const note = $('#capNote');
   if (caps.sampleKnown && !canRead()) {
     note.hidden = false;
-    note.textContent = '이 화면에서는 문서를 자동으로 읽을 수 없습니다. 캡처나 PDF를 올리면 옆에 띄워 두고 내용을 직접 입력할 수 있습니다.';
+    note.textContent = WEB
+      ? '자동 읽기가 꺼져 있습니다. 위의 「읽기 설정」에서 중계 서버 주소를 넣으면 켜집니다. 그 전에는 캡처나 PDF를 띄워 두고 내용을 직접 입력할 수 있습니다.'
+      : '이 화면에서는 문서를 자동으로 읽을 수 없습니다. 캡처나 PDF를 올리면 옆에 띄워 두고 내용을 직접 입력할 수 있습니다.';
   } else note.hidden = true;
 }
 
@@ -2012,6 +2146,7 @@ function splitPdf(item) {
 }
 
 function readError(e) {
+  if (e && e.userMessage) return e.userMessage;
   const c = e && e.code;
   if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'images_unavailable'].includes(c)) {
     caps.sampleOff = true; renderCapture();
@@ -2167,7 +2302,7 @@ async function registerItem(item, btn) {
 
 // ── 문서 열기·고치기 ────────────────────────────────────────────────
 function showDialog() { const dlg = $('#dlg'); if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
-function closeDialog() { const dlg = $('#dlg'); if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } dlg.innerHTML = ''; state.dlg = null; }
+function closeDialog() { const dlg = $('#dlg'); if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; }
 function openDoc(id) {
   const doc = state.docs.find(d => d.id === id);
   if (!doc) return;
@@ -2213,6 +2348,118 @@ async function deleteDoc(btn) {
   const id = s.id;
   closeDialog();
   removeDocs([id]);
+}
+
+// ── 다른 쪽 현황판과 맞춰 보기 ──────────────────────────────────────
+const SYNC_LABEL = { type: '문서 종류', programCode: '프로그램', programRead: '문서에 적힌 프로그램명', title: '제목', docNo: '문서번호', refNo: '관련 문서번호', date: '일자', dept: '부서', amount: '금액', items: '예산 항목', note: '비고', vendor: '거래처', supply: '공급가액', vat: '부가세', payMethod: '결제 방법', linkId: '짝지은 청구', account: '관·항·목', dates: '발의·납품 등 일자', bimok: '비목', revised: '계획 구분', batch: '일괄 등록 표시', fileName: '파일 이름', filePage: '쪽', source: '등록 경로' };
+const SIDE_HERE = '이쪽(' + (WEB ? '웹' : 'Claude') + ')', SIDE_THERE = '저쪽(' + (WEB ? 'Claude' : '웹') + ')';
+function syncVal(d, k) {
+  const v = d[k];
+  if (v === undefined || v === null || v === '' || v === false) return '–';
+  if (k === 'amount' || k === 'supply' || k === 'vat') return won(v) + '원';
+  if (k === 'type') return (TYPE[v] || { label: v }).label;
+  if (k === 'revised') return v ? '수정 계획' : '처음 계획';
+  if (k === 'items' && Array.isArray(v)) return v.map(i => `${i.name || '(이름 없음)'} ${won(i.amount)}`).join(', ') || '–';
+  if (k === 'account' && typeof v === 'object') return [v.gwan, v.hang, v.mok].filter(Boolean).join(' / ') || '–';
+  if (k === 'dates' && typeof v === 'object') return Object.keys(v).map(x => `${x} ${v[x]}`).join(', ');
+  if (k === 'programCode') { const p = state.byCode.get(v); return p ? `${v} ${p.name}` : v; }
+  return typeof v === 'object' ? JSON.stringify(v) : String(v);
+}
+function syncRow(d, ctl) {
+  return `<li class="sy-row">${ctl || ''}<span class="sy-d">${esc(d.date || '일자 없음')}</span> <span class="sy-t">${esc((TYPE[d.type] || { label: '문서' }).label)}</span> <span class="sy-c">${esc(d.programCode || '')}</span> <span class="sy-n">${esc(d.title || '(제목 없음)')}</span> <span class="num">${won(d.amount)}원</span></li>`;
+}
+const SYNC_SHOW = 300;
+function localStamp(iso) { const d = new Date(iso); if (isNaN(d)) return ''; const z = v => String(v).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+function syncSection(key, title, help, list, render, opts) {
+  if (!list.length) return '';
+  const tools = opts && opts.toggle ? ` <button type="button" class="btn sm" data-act="sy-all" data-k="${key}">모두 고르기</button> <button type="button" class="btn sm" data-act="sy-none" data-k="${key}">모두 풀기</button>` : '';
+  const shown = list.slice(0, SYNC_SHOW).map(render).join('');
+  const more = list.length > SYNC_SHOW ? `<li class="muted">그 밖에 ${list.length - SYNC_SHOW}건 (위의 모두 고르기·풀기를 따릅니다)</li>` : '';
+  return `<section class="sy-sec${opts && opts.hot ? ' hot' : ''}"><h3>${esc(title)} <b>${list.length}건</b>${tools}</h3><p class="muted">${help}</p>
+    <details${list.length <= 12 || (opts && opts.open) ? ' open' : ''}><summary>목록 보기</summary><ul class="sy-list">${shown}${more}</ul></details></section>`;
+}
+function renderSyncDlg() {
+  const S = state.sync, c = S.cmp;
+  const chk = (k, id) => `<input type="checkbox" class="sy-chk" data-k="${k}" data-id="${esc(id)}"${S.sel[k].has(id) ? ' checked' : ''} aria-label="고르기">`;
+  const upd = u => {
+    const rows = u.fields.map(f => `<tr><th>${esc(SYNC_LABEL[f] || f)}</th><td>${esc(syncVal(u.mine, f))}</td><td>${esc(syncVal(u.theirs, f))}</td></tr>`).join('');
+    const newer = syncStamp(u.theirs) > syncStamp(u.mine) ? '저쪽이 나중에 고쳤습니다' : syncStamp(u.theirs) < syncStamp(u.mine) ? '이쪽이 나중에 고쳤습니다' : '어느 쪽이 나중에 고쳤는지 모릅니다';
+    const pick = S.pick.get(u.id);
+    return `<li class="sy-upd"><div class="sy-upd-h"><span class="sy-d">${esc(u.mine.date || '')}</span> <span class="sy-c">${esc(u.mine.programCode || '')}</span> <span class="sy-n">${esc(u.mine.title || u.theirs.title || '(제목 없음)')}</span> <span class="muted">· ${newer}</span></div>
+      <table class="sy-tbl"><thead><tr><th>항목</th><th>${SIDE_HERE}</th><th>${SIDE_THERE}</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="sy-pick"><label><input type="radio" name="pk-${esc(u.id)}" data-pick="${esc(u.id)}" value="mine"${pick === 'mine' ? ' checked' : ''}> 이쪽 그대로</label><label><input type="radio" name="pk-${esc(u.id)}" data-pick="${esc(u.id)}" value="theirs"${pick === 'theirs' ? ' checked' : ''}> 저쪽 것으로</label></div></li>`;
+  };
+  const progLine = S.progDiff && S.progDiff.any
+    ? (WEB
+      ? `<section class="sy-sec"><h3>프로그램 목록</h3><label class="sy-opt"><input type="checkbox" id="syProg"${S.useProg ? ' checked' : ''}> Claude 현황판의 목록으로 바꾸기 (내용 바뀜 ${S.progDiff.changed}개, 새로 생김 ${S.progDiff.added}개, 없어짐 ${S.progDiff.removed}개)</label></section>`
+      : `<section class="sy-sec"><h3>프로그램 목록</h3><p class="muted">웹 현황판의 프로그램 목록이 이쪽과 다릅니다(내용 바뀜 ${S.progDiff.changed}개, 새로 생김 ${S.progDiff.added}개, 없어짐 ${S.progDiff.removed}개). 프로그램 목록은 Claude 현황판 것이 기준이라 가져오지 않습니다. 웹 현황판으로 보내면 웹의 목록이 이쪽 것으로 바뀝니다.</p></section>`)
+    : '';
+  const todo = S.sel.add.size + S.sel.remove.size + S.sel.deletedHere.size + [...S.pick.values()].filter(v => v === 'theirs').length + (WEB && S.useProg && S.progDiff && S.progDiff.any ? 1 : 0);
+  const nothing = !c.add.length && !c.update.length && !c.remove.length && !c.deletedHere.length && !(S.progDiff && S.progDiff.any);
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<div class="d-head"><h2>${esc((WEB ? 'Claude' : '웹') + ' 현황판 자료 맞춰 보기')}</h2><button type="button" class="btn sm" data-act="close">닫기</button></div>
+    <div class="sy-body">
+      <p class="sy-file">${esc(S.name)} · ${esc(localStamp(S.file.exportedAt))}에 내보낸 자료 · 저쪽 문서 ${S.file.docs.length}건, 이쪽 문서 ${state.docs.length}건 · 같은 문서 ${c.same}건</p>
+      ${S.file.skipped ? `<p class="msg warn">파일 안의 문서 ${S.file.skipped}건은 번호가 없거나 겹쳐서 뺐습니다.</p>` : ''}
+      ${nothing ? `<p class="msg info">두 현황판의 문서가 같습니다.${c.onlyMine.length ? ` 이쪽에만 있는 문서 ${c.onlyMine.length}건은 「${esc(OTHER)}으로 보내기」로 보내면 저쪽에 들어갑니다.` : ''}</p>` : ''}
+      ${syncSection('add', '저쪽에만 있는 문서', '저쪽에서 등록했고 이쪽에는 없는 문서입니다. 고른 것을 이쪽에 넣습니다.', c.add, a => syncRow(a.theirs, chk('add', a.id)), { toggle: true })}
+      ${c.update.length ? `<section class="sy-sec"><h3>내용이 다른 문서 <b>${c.update.length}건</b> <button type="button" class="btn sm" data-act="sy-pick" data-v="theirs">모두 저쪽 것으로</button> <button type="button" class="btn sm" data-act="sy-pick" data-v="mine">모두 이쪽 그대로</button> <button type="button" class="btn sm" data-act="sy-pick" data-v="newer">나중에 고친 쪽으로</button></h3><p class="muted">같은 문서인데 내용이 다릅니다. 다른 칸만 보여 줍니다. 처음에는 나중에 고친 쪽이 골라져 있습니다.</p><ul class="sy-list">${c.update.slice(0, 150).map(upd).join('')}${c.update.length > 150 ? `<li class="muted">그 밖에 ${c.update.length - 150}건 (위의 단추를 따릅니다)</li>` : ''}</ul></section>` : ''}
+      ${syncSection('remove', '저쪽에서 지운 문서', '저쪽에서 지운 기록이 있고 이쪽에는 남아 있는 문서입니다. 고른 것을 이쪽에서도 지웁니다.', c.remove, r => syncRow(r.mine, chk('remove', r.id)), { toggle: true, hot: true })}
+      ${syncSection('deletedHere', '이쪽에서 지웠는데 저쪽에 남아 있는 문서', '이쪽에서 지운 문서입니다. 다시 넣을 것만 고르세요. 고르지 않으면 그대로 둡니다(저쪽에서는 다음에 보낼 때 지울지 묻습니다).', c.deletedHere, r => syncRow(r.theirs, chk('deletedHere', r.id)), { toggle: true })}
+      ${c.onlyMine.length && !nothing ? syncSection('onlyMine', '이쪽에만 있는 문서', `이쪽에서 등록했고 저쪽에는 아직 없는 문서입니다. 여기서는 바꾸지 않습니다. 「${esc(OTHER)}으로 보내기」로 보내면 저쪽에 들어갑니다.`, c.onlyMine, d => syncRow(d), {}) : ''}
+      ${progLine}
+      <p class="sy-prog" id="syProgress" role="status"></p>
+      <div class="sy-acts"><button type="button" class="btn primary" data-act="sy-apply"${todo ? '' : ' disabled'}>${todo ? `고른 대로 반영 (${todo}건)` : '반영할 것 없음'}</button><button type="button" class="btn" data-act="close">닫기</button></div>
+    </div>`;
+  showDialog();
+}
+async function openSync(file) {
+  if (!state.docsLoaded) { toast('등록 문서를 불러오는 중입니다. 잠시 뒤 다시 올려 주세요.'); return; }
+  let f;
+  try { f = readSyncFile(await file.text()); }
+  catch (e) { toast(e && e.shown ? e.message : '이 파일을 읽지 못했습니다.'); return; }
+  if (f.side === (WEB ? 'web' : 'claude')) { toast(`${WEB ? '웹' : 'Claude'} 현황판에서 내보낸 파일입니다. ${OTHER}에서 받은 파일을 올려 주세요.`); return; }
+  const cmp = compareSets(state.docs, state.tombs, f.docs, f.tombs);
+  const sel = { add: new Set(cmp.add.map(a => a.id)), remove: new Set(cmp.remove.map(r => r.id)), deletedHere: new Set() };
+  const pick = new Map(cmp.update.map(u => [u.id, u.pick]));
+  const progDiff = f.programs.length ? comparePrograms(state.programs, f.programs) : null;
+  state.sync = { name: String(file.name || '').slice(0, 120), file: f, cmp, sel, pick, progDiff, useProg: !!(progDiff && progDiff.any), busy: false };
+  renderSyncDlg();
+}
+async function applySync(btn) {
+  const S = state.sync;
+  if (!S || S.busy) return;
+  S.busy = true; btn.disabled = true;
+  const c = S.cmp, now = new Date().toISOString();
+  const strip = d => { const o = Object.assign({}, d); delete o.id; for (const k of Object.keys(o)) if (k[0] === '_') delete o[k]; return o; };
+  const jobs = [];
+  for (const r of c.remove) if (S.sel.remove.has(r.id)) jobs.push(() => dbDelete(r.mine));
+  for (const u of c.update) {
+    if (S.pick.get(u.id) === 'theirs') {
+      const data = strip(u.theirs);
+      if (!WEB && u.mine.imageId && !data.imageId) data.imageId = u.mine.imageId;
+      if (u.mine.createdBy && !data.createdBy) data.createdBy = u.mine.createdBy;
+      jobs.push(() => dbPut(u.id, data));
+    } else {
+      // 이쪽 것을 고르면 고친 시각을 지금으로 바꿔, 다음에 저쪽에서 맞춰 볼 때 이쪽 것이 나중 것으로 보이게 한다.
+      const data = strip(u.mine); data.updatedAt = now;
+      jobs.push(() => dbPut(u.id, data));
+    }
+  }
+  for (const a of c.add) if (S.sel.add.has(a.id)) jobs.push(() => dbPut(a.id, strip(a.theirs)));
+  for (const r of c.deletedHere) if (S.sel.deletedHere.has(r.id)) { const data = strip(r.theirs); data.updatedAt = now; jobs.push(() => dbPut(r.id, data)); }
+  let done = 0, fail = 0, i = 0;
+  const prog = () => { const el = $('#syProgress'); if (el) el.textContent = `반영하는 중 ${done + fail}/${jobs.length}${fail ? ` · 실패 ${fail}건` : ''}`; };
+  if (WEB && S.useProg && S.progDiff && S.progDiff.any && window.__board && window.__board.savePrograms) {
+    try { await window.__board.savePrograms(S.file.programs); } catch (e) { fail++; }
+  }
+  const worker = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); done++; } catch (e) { fail++; } prog(); } };
+  prog();
+  await Promise.all([worker(), worker(), worker()]);
+  S.busy = false;
+  closeDialog();
+  state.sync = null;
+  toast(fail ? `${done}건을 반영했고 ${fail}건은 반영하지 못했습니다. 같은 파일을 다시 올리면 남은 것만 다시 보여 줍니다.` : `맞춰 보기를 반영했습니다(${done}건).`);
 }
 
 // ── 엑셀 내려받기 ───────────────────────────────────────────────────
@@ -2300,12 +2547,12 @@ async function sendToWeb(btn) {
   if (!state.docsLoaded) { toast('등록 문서를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
   btn.disabled = true;
   const now = new Date();
-  const data = JSON.stringify(buildTransfer(state.programs, state.docs, now.toISOString()));
+  const data = JSON.stringify(buildTransfer(state.programs, state.docs, now.toISOString(), state.tombs, WEB ? 'web' : 'claude'));
   const z = v => String(v).padStart(2, '0');
-  const filename = `현황판_웹전송_${now.getFullYear()}${z(now.getMonth() + 1)}${z(now.getDate())}_${z(now.getHours())}${z(now.getMinutes())}.json`;
+  const filename = `현황판_${WEB ? 'Claude' : '웹'}전송_${now.getFullYear()}${z(now.getMonth() + 1)}${z(now.getDate())}_${z(now.getHours())}${z(now.getMinutes())}.json`;
   try {
     await caps.downloads.save({ filename, data });
-    toast(`등록 문서 ${state.docs.length}건을 담은 전송 파일을 받았습니다. 웹 현황판에서 「전송 파일 올리기」로 올리면 반영됩니다.`);
+    toast(`등록 문서 ${state.docs.length}건을 담은 전송 파일을 받았습니다. ${OTHER}의 「${WEB ? '웹' : 'Claude'} 자료 맞춰 보기」로 올리면 비교한 뒤 반영할 수 있습니다.`);
   } catch (e) { if (e && e.code !== 'declined') toast(e && e.code === 'rate_limited' ? '내려받기 창이 이미 열려 있습니다.' : '파일을 내려받지 못했습니다.'); }
   btn.disabled = false;
 }
@@ -2353,6 +2600,8 @@ function bindGlobal() {
   });
   $('#exportBtn').addEventListener('click', e => exportExcel(e.currentTarget));
   $('#sendBtn').addEventListener('click', e => sendToWeb(e.currentTarget));
+  $('#syncBtn').addEventListener('click', () => $('#syncFile').click());
+  $('#syncFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) openSync(f); });
   $('#bulkBox').addEventListener('click', e => { if (e.target.closest('#bulkGo')) runBulk(); });
   document.addEventListener('paste', e => {
     const files = [...((e.clipboardData && e.clipboardData.files) || [])].filter(f => /^image\//.test(f.type));
@@ -2455,8 +2704,30 @@ function bindGlobal() {
     else if (act === 'zoom-saved') zoom(b.querySelector('img').getAttribute('src'));
     else if (act === 'save') saveDoc(b);
     else if (act === 'delete') deleteDoc(b);
+    else if (state.sync && act === 'sy-apply') applySync(b);
+    else if (state.sync && (act === 'sy-all' || act === 'sy-none')) {
+      const k = b.dataset.k, list = k === 'add' ? state.sync.cmp.add : k === 'remove' ? state.sync.cmp.remove : state.sync.cmp.deletedHere;
+      state.sync.sel[k] = new Set(act === 'sy-all' ? list.map(x => x.id) : []);
+      renderSyncDlg();
+    } else if (state.sync && act === 'sy-pick') {
+      const v = b.dataset.v;
+      for (const u of state.sync.cmp.update) state.sync.pick.set(u.id, v === 'newer' ? u.pick : v);
+      renderSyncDlg();
+    }
   });
-  dlg.addEventListener('close', () => { dlg.innerHTML = ''; state.dlg = null; });
+  dlg.addEventListener('change', e => {
+    const S = state.sync;
+    if (!S) return;
+    const t = e.target;
+    if (t.classList.contains('sy-chk')) { if (t.checked) S.sel[t.dataset.k].add(t.dataset.id); else S.sel[t.dataset.k].delete(t.dataset.id); }
+    else if (t.dataset.pick) S.pick.set(t.dataset.pick, t.value);
+    else if (t.id === 'syProg') S.useProg = t.checked;
+    else return;
+    const keep = $('.sy-body', dlg) ? $('.sy-body', dlg).scrollTop : 0, top = dlg.scrollTop;
+    renderSyncDlg();
+    dlg.scrollTop = top; if ($('.sy-body', dlg)) $('.sy-body', dlg).scrollTop = keep;
+  });
+  dlg.addEventListener('close', () => { dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; });
   const z = $('#zoomDlg');
   z.addEventListener('click', e => {
     if (e.target === z || e.target.closest('[data-act="close"]')) { if (z.close) z.close(); else z.removeAttribute('open'); }
@@ -2464,7 +2735,7 @@ function bindGlobal() {
   z.addEventListener('close', () => { z.innerHTML = ''; });
 }
 
-if (WEB) window.__boardApp = { start: init, setPrograms(list) { setPrograms(list); recompute(); route(); }, toast };
+if (WEB) window.__boardApp = { start: init, setPrograms(list) { setPrograms(list); recompute(); route(); renderSend(); }, toast, refreshReading };
 else init();
 })();
 </script>

@@ -1,10 +1,19 @@
-# 혁신지원사업 집행 현황판 (웹 게시판)
+# 혁신지원사업 집행 현황판 (웹)
 
-팀이 같은 집행 현황을 보는 사이트입니다.
+팀이 함께 쓰는 집행 현황판입니다. 팀 암호로 들어갑니다.
 
-- 문서 등록과 수정은 Claude 현황판에서 합니다.
-- Claude 현황판의 「웹 현황판으로 보내기」로 받은 전송 파일을 이 사이트의 「전송 파일 올리기」로 올리면, 화면이 그 파일과 같아집니다.
-- 이 저장소에는 화면 코드만 있습니다. 프로그램 목록과 등록 문서는 팀 암호로 여는 저장 공간에만 들어가며, 원본 그림은 옮기지 않습니다.
-- 팀 암호를 아는 사람은 누구나 현황판을 보고, 전송 파일을 올려 내용을 바꿀 수 있습니다.
+- 결재 문서의 캡처·PDF를 올리면 Claude가 읽어 등록합니다. 읽기는 중계 서버(`relay/worker.js`, Cloudflare Worker)를 거치며, Claude API 키는 중계 서버의 비밀값에만 있습니다.
+- Claude 현황판과는 전송 파일로 서로 맞춰 봅니다. 「Claude 현황판으로 보내기」로 받은 파일을 Claude 현황판의 「웹 자료 맞춰 보기」로, Claude 현황판에서 받은 파일을 여기의 「Claude 자료 맞춰 보기」로 올리면 다른 점을 보여 주고 고른 것만 반영합니다.
+- 이 저장소에는 화면 코드만 있습니다. 프로그램 목록과 등록 문서는 팀 암호로 여는 저장 공간에만 들어가며, 원본 그림은 저장하지 않습니다.
+- 팀 암호를 아는 사람은 누구나 현황판을 보고 문서를 등록·수정·삭제할 수 있습니다.
 
 `index.html`은 Claude 현황판의 화면 코드에서 만들어지므로 직접 고치지 않습니다.
+
+## 중계 서버 설정 (Cloudflare Worker)
+
+1. Cloudflare 대시보드 → Workers & Pages → Create → Worker 만들기(이름 예: `jiphaeng-reader`) → Deploy
+2. Edit code에서 `relay/worker.js` 내용을 붙여 넣고 Deploy
+3. Settings → Variables and Secrets에 비밀값(Secret) 두 개 추가
+   - `ANTHROPIC_API_KEY`: Claude Console에서 만든 API 키
+   - `TEAM_PASS`: 웹 현황판의 팀 암호
+4. 웹 현황판의 「읽기 설정」에 Worker 주소(`https://….workers.dev`)를 넣고 연결 시험 → 저장
