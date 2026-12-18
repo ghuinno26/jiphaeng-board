@@ -99,7 +99,7 @@ function build() {
       <p class="wp-res" id="wpRes" role="status"></p>
       <p class="hint">주소를 비우고 저장하면 자동 읽기가 꺼집니다. 그때는 캡처·PDF를 띄워 두고 직접 입력합니다.</p>
     </div>`;
-  const cap = $("capture");
+  const cap = $("capMain") || $("capture");
   cap.parentNode.insertBefore(panel, cap);
 
   $("wPassForm").addEventListener("submit", e => { e.preventDefault(); if (!$("wPassBtn").disabled && $("wNew").hidden) tryPass($("wPass").value.trim()); });
@@ -271,7 +271,7 @@ function renderPanel() {
   const reading = config.relayUrl ? "자동 읽기 켜짐" : "자동 읽기 꺼짐(읽기 설정에서 켭니다)";
   if (empty) {
     t.textContent = "아직 프로그램 목록이 없습니다";
-    hp.textContent = "Claude 현황판에서 「웹 현황판으로 보내기」로 받은 파일을 오른쪽 위 「Claude 자료 맞춰 보기」로 올리면 프로그램 목록과 문서가 들어옵니다.";
+    hp.textContent = "Claude 현황판에서 「웹 현황판으로 보내기」로 받은 파일을 왼쪽 메뉴의 「Claude 자료 맞춰 보기」로 올리면 프로그램 목록과 문서가 들어옵니다.";
     return;
   }
   t.textContent = `등록 문서 ${won(n)}건 · ${reading}`;

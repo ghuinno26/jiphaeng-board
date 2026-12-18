@@ -1,6 +1,6 @@
 /* 웹 게시판에서만 쓰는 모양: 팀 암호 화면, 전송 파일 올리기 띠. 색과 글꼴은 현황판의 값을 그대로 쓴다. */
 html.web-gate .app,html.web-load .app{display:none}
-html.web-empty #tabs,html.web-empty #view,html.web-empty #exportBtn,html.web-empty #mastSub,html.web-empty #capture,html.web-empty #sendBtn{display:none !important}
+html.web-empty #tabs,html.web-empty #view,html.web-empty #exportBtn,html.web-empty #mastSub,html.web-empty #capture,html.web-empty #capMain,html.web-empty #sendBtn{display:none !important}
 
 .wboot,.wload{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px;color:var(--muted);text-align:center}
 
@@ -20,7 +20,7 @@ html.web-empty #tabs,html.web-empty #view,html.web-empty #exportBtn,html.web-emp
 .wgate-new{background:var(--accent-soft);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .wgate-acts{display:flex;gap:8px;flex-wrap:wrap}
 
-.wpanel{display:flex;flex-direction:column;gap:12px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.wpanel{display:flex;flex-direction:column;gap:12px;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .wpanel.over{border-color:var(--accent);background:var(--accent-soft)}
 .wp-bar{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
 .wp-text{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:2px}
