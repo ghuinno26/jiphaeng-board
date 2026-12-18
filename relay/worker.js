@@ -5,7 +5,7 @@
  * Claude API 키는 이 서버의 비밀값에만 있고, 웹 페이지나 저장 공간에는 두지 않는다.
  *
  * 비밀값(Settings → Variables and Secrets, 종류는 Secret)
- *   ANTHROPIC_API_KEY  Claude Console에서 만든 API 키
+ *   ANTHROPIC_API_KEY  Claude Console에서 만든 API 키(Authorization: Bearer 로 보낸다)
  *   TEAM_PASS          웹 현황판의 팀 암호(바꾸면 여기도 같이 바꾼다)
  * 선택 값
  *   ALLOWED_ORIGIN     허용할 사이트 주소. 쉼표로 여러 개. 없으면 https://ghuinno26.github.io
@@ -58,9 +58,30 @@ export default {
     const want = await teamCode(env.TEAM_PASS);
     if (!sameText(request.headers.get("x-team-code") || "", want)) return reply(401, "relay_auth", "팀 암호가 중계 서버에 넣은 값과 다릅니다.", cors);
 
-    // 연결 시험: 팀 암호까지 맞으면 ok
+    const rawKey = String(env.ANTHROPIC_API_KEY);
+    const key = rawKey.trim();
+
+    // 연결 시험: 팀 암호까지 맞으면 ok. ?check=1 이면 API 키의 모양과 실제 인증 결과도 알려 준다(키 내용은 보내지 않는다).
     if (request.method === "GET" && url.pathname === "/ping") {
-      return new Response(JSON.stringify({ ok: true }), { headers: Object.assign({ "content-type": "application/json" }, cors) });
+      const out = { ok: true };
+      if (url.searchParams.get("check")) {
+        out.key = {
+          length: key.length,
+          kind: key.startsWith("sk-ant-") ? key.split("-").slice(0, 3).join("-") + "-" : "sk-ant-로 시작하지 않음",
+          masked: /\.\.\.|…|\*{3}/.test(key),
+          spaces: rawKey !== key || /\s/.test(key)
+        };
+        const probe = async h => {
+          try {
+            const r = await fetch("https://api.anthropic.com/v1/models?limit=1", { headers: Object.assign({ "anthropic-version": "2023-06-01" }, h) });
+            let t = ""; try { t = (await r.json()).error?.type || ""; } catch (e) {}
+            return { status: r.status, error: t };
+          } catch (e) { return { status: 0, error: "fetch_failed" }; }
+        };
+        out.bearer = await probe({ authorization: "Bearer " + key });
+        out.xApiKey = await probe({ "x-api-key": key });
+      }
+      return new Response(JSON.stringify(out), { headers: Object.assign({ "content-type": "application/json" }, cors) });
     }
     if (request.method !== "POST" || url.pathname !== "/v1/messages") return reply(404, "relay_path", "없는 주소입니다.", cors);
 
@@ -72,7 +93,7 @@ export default {
     try {
       up = await fetch(API, {
         method: "POST",
-        headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        headers: { "content-type": "application/json", "authorization": "Bearer " + key, "anthropic-version": "2023-06-01" },
         body: request.body
       });
     } catch (e) {
