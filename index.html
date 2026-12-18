@@ -9,46 +9,47 @@
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
 <link rel="stylesheet" href="web.css?v=eb8e03e796">
 <script type="module" src="web.js?v=eb8e03e796"></script>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
 :root{
-  /* 구성: 왼쪽에 짙은 청록 메뉴(보기 전환, 문서 올리기), 오른쪽에 요약과 장부형 표.
-     예산 → 계획 → 청구 → 지출을 막대로 견주고, 경고색은 따로 둔다. */
-  --bg:#f4f7f6; --surface:#ffffff; --surface-2:#f0f4f3; --line:#e3e9e8; --line-strong:#cbd6d4;
-  --ink:#14201f; --muted:#4a5a58;
-  --accent:#0b6f6a; --accent-ink:#ffffff; --accent-soft:#e4f4f1; --accent-mid:#4f9d95; --accent-deep:#084f4b;
-  --seal:#3cc7b4; --req:#d08a1f; --bar-budget:#10312f;
-  --side-bg:#10312f; --side-ink:#e8f1ef; --side-muted:#a9c2be; --side-active:#1c4a46; --side-hover:#173f3c; --side-line:#4f7c77; --side-badge:#ffc46b;
-  --good:#1b7a4a; --warn:#9a3412; --crit:#bd3326;
-  --warn-soft:#fff7ea; --warn-line:#f2d9ae; --crit-soft:#fbe5e1; --good-soft:#def2e6;
-  --shadow:0 1px 2px rgba(16,49,47,.06), 0 8px 24px rgba(16,49,47,.08);
-  --font-display:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
-  --font-body:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
-  --font-num:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  /* 구성: 업무 노트와 같은 느낌. 연보라빛 바탕 위에 흰 종이 카드(그림자), 파란 포인트, 제목은 고운돋움.
+     왼쪽 메뉴도 흰 카드로 띄우고, 예산 → 계획 → 청구 → 지출을 막대로 견준다. */
+  --bg:#f3f5fb; --surface:#ffffff; --surface-2:#f3f5fb; --line:#e4e8f1; --line-strong:#d3d9e8;
+  --ink:#222a3f; --muted:#626b80;
+  --accent:#4d6ce1; --accent-ink:#ffffff; --accent-soft:#e9edfc; --accent-mid:#9db0f0; --accent-deep:#2e57c7;
+  --seal:#4d6ce1; --req:#26865c; --bar-budget:#222a3f;
+  --side-bg:#ffffff; --side-ink:#222a3f; --side-muted:#626b80; --side-active:#e9edfc; --side-active-ink:#2e57c7; --side-hover:#f3f5fb; --side-line:#d3d9e8; --side-badge:#ffe3e5; --side-badge-ink:#c22f3b; --side-on:#ffffff;
+  --good:#26865c; --warn:#8a5700; --crit:#c22f3b;
+  --warn-soft:#fff6dc; --warn-line:#f3dfa6; --crit-soft:#ffe3e5; --good-soft:#ddf3e8;
+  --shadow:0 1px 2px rgba(48,66,130,.06), 0 8px 24px rgba(48,66,130,.07);
+  --font-display:"Gowun Dodum","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --font-body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --font-num:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0e1716; --surface:#152120; --surface-2:#1b2a28; --line:#2a3b39; --line-strong:#3d5350;
-    --ink:#e6efed; --muted:#9db1ae;
-    --accent:#5fd0c0; --accent-ink:#06201d; --accent-soft:#16302d; --accent-mid:#2f7f76; --accent-deep:#8fe3d6;
-    --seal:#3cc7b4; --req:#e5ab4d; --bar-budget:#c9d8d5;
-    --side-bg:#0a1f1e; --side-ink:#e8f1ef; --side-muted:#a9c2be; --side-active:#1c4a46; --side-hover:#143432; --side-line:#4f7c77; --side-badge:#ffc46b;
-    --good:#5cc68e; --warn:#f0b070; --crit:#f17c6f;
-    --warn-soft:#2e2414; --warn-line:#5a4520; --crit-soft:#3a1d19; --good-soft:#143022;
-    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    --bg:#161a27; --surface:#1d2232; --surface-2:#232a3d; --line:#2d3450; --line-strong:#3b4466;
+    --ink:#e9ecf5; --muted:#9aa3b8;
+    --accent:#a3b4f0; --accent-ink:#141722; --accent-soft:#242c4a; --accent-mid:#5870c8; --accent-deep:#c2d2ff;
+    --seal:#a3b4f0; --req:#5fd3a2; --bar-budget:#e9ecf5;
+    --side-bg:#1d2232; --side-ink:#e9ecf5; --side-muted:#9aa3b8; --side-active:#26386b; --side-active-ink:#c2d2ff; --side-hover:#232a3d; --side-line:#3b4466; --side-badge:#5a2530; --side-badge-ink:#ffc4c9; --side-on:#141722;
+    --good:#5fd3a2; --warn:#ffe2a1; --crit:#ffc4c9;
+    --warn-soft:#3f3820; --warn-line:#54421a; --crit-soft:#5a2530; --good-soft:#143022;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.28);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0e1716; --surface:#152120; --surface-2:#1b2a28; --line:#2a3b39; --line-strong:#3d5350;
-  --ink:#e6efed; --muted:#9db1ae;
-  --accent:#5fd0c0; --accent-ink:#06201d; --accent-soft:#16302d; --accent-mid:#2f7f76; --accent-deep:#8fe3d6;
-  --seal:#3cc7b4; --req:#e5ab4d; --bar-budget:#c9d8d5;
-  --side-bg:#0a1f1e; --side-ink:#e8f1ef; --side-muted:#a9c2be; --side-active:#1c4a46; --side-hover:#143432; --side-line:#4f7c77; --side-badge:#ffc46b;
-  --good:#5cc68e; --warn:#f0b070; --crit:#f17c6f;
-  --warn-soft:#2e2414; --warn-line:#5a4520; --crit-soft:#3a1d19; --good-soft:#143022;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --bg:#161a27; --surface:#1d2232; --surface-2:#232a3d; --line:#2d3450; --line-strong:#3b4466;
+  --ink:#e9ecf5; --muted:#9aa3b8;
+  --accent:#a3b4f0; --accent-ink:#141722; --accent-soft:#242c4a; --accent-mid:#5870c8; --accent-deep:#c2d2ff;
+  --seal:#a3b4f0; --req:#5fd3a2; --bar-budget:#e9ecf5;
+  --side-bg:#1d2232; --side-ink:#e9ecf5; --side-muted:#9aa3b8; --side-active:#26386b; --side-active-ink:#c2d2ff; --side-hover:#232a3d; --side-line:#3b4466; --side-badge:#5a2530; --side-badge-ink:#ffc4c9; --side-on:#141722;
+  --good:#5fd3a2; --warn:#ffe2a1; --crit:#ffc4c9;
+  --warn-soft:#3f3820; --warn-line:#54421a; --crit-soft:#5a2530; --good-soft:#143022;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.28);
   color-scheme:dark;
 }
 
@@ -74,7 +75,7 @@ button,input,select{font:inherit;color:inherit}
 .mast h2{font-size:clamp(22px,2.4vw,26px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
 .mast p{color:var(--muted);font-size:14px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0;padding:0 8px}
-.seal{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--seal);color:#10312f;font-family:var(--font-display);font-weight:700;font-size:14px;line-height:1}
+.seal{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--seal);color:var(--side-on);font-family:var(--font-display);font-weight:700;font-size:14px;line-height:1}
 .brand h1{font-family:var(--font-display);font-weight:700;font-size:16px;line-height:1.3}
 .brand p{color:var(--side-muted);font-size:12.5px}
 .mast-side{display:flex;flex-direction:column;gap:4px;margin-top:auto}
@@ -82,7 +83,7 @@ button,input,select{font:inherit;color:inherit}
 .side .mast-side .btn:hover{border-color:transparent;background:var(--side-hover);color:var(--side-ink)}
 .sync{font-size:13px;color:var(--side-muted);padding:0 12px}
 .sync:empty{display:none}
-.sync.warn{color:var(--side-badge)}
+.sync.warn{color:var(--side-badge-ink)}
 
 /* 버튼·입력 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none}
@@ -96,7 +97,7 @@ button,input,select{font:inherit;color:inherit}
 .btn.sm{min-height:32px;padding:5px 10px;font-size:13px}
 .side .btn{min-height:44px;border-color:var(--side-line);background:transparent;color:var(--side-ink)}
 .side .btn:hover{border-color:var(--seal)}
-.side .btn.primary{background:var(--seal);border-color:var(--seal);color:#10312f;font-weight:700}
+.side .btn.primary{background:var(--seal);border-color:var(--seal);color:var(--side-on);font-weight:700}
 .btn[disabled]{opacity:.55;cursor:default}
 .in{width:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}
 .in.sm{padding:6px 9px;font-size:14px;width:auto}
@@ -186,10 +187,10 @@ table.items td.x{width:34px}
 .tabs a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--side-ink);text-decoration:none;font-weight:500}
 .tabs a svg{flex:none}
 .tabs a .t{flex:1;min-width:0}
-.tabs a[aria-current="page"]{background:var(--side-active);color:#fff;font-weight:600}
+.tabs a[aria-current="page"]{background:var(--side-active);color:var(--side-active-ink);font-weight:700}
 .tabs a:hover{background:var(--side-hover)}
 .count{font-size:13px;color:var(--side-muted);font-variant-numeric:tabular-nums}
-.count.hot{background:var(--side-badge);color:#10312f;font-weight:700;border-radius:999px;padding:0 8px}
+.count.hot{background:var(--side-badge);color:var(--side-badge-ink);font-weight:700;border-radius:999px;padding:0 8px}
 
 #view{display:flex;flex-direction:column;gap:14px;min-width:0}
 
@@ -399,7 +400,21 @@ dialog.dlg::backdrop{background:rgba(12,18,12,.55)}
 .plain td.x,.plain th.x{width:36px;text-align:center}
 .doc-chk,#chkAll{accent-color:var(--accent);width:16px;height:16px}
 
+.side{margin:16px 0 16px 16px;height:calc(100vh - 32px);top:16px;border-radius:24px;box-shadow:var(--shadow)}
+.brand h1,.mast h2,.pipe-k,.ov-checks h3,.pd-head h2,.sec-h,.d-head h2,.drop-text strong{font-family:var(--font-display);font-weight:400;letter-spacing:-.02em}
+.brand h1{font-size:19px}
+.mast h2{font-size:clamp(24px,2.6vw,29px)}
+.pipe-k{font-size:18px}
+.sum,.card,.table-wrap,.flow,.ov-checks{border-color:transparent;box-shadow:var(--shadow);border-radius:22px}
+.ov-checks{box-shadow:none}
+.pipe-b{border-color:transparent;box-shadow:var(--shadow);border-radius:16px}
+.pipe-b[aria-pressed="true"]{box-shadow:none}
+.btn{border-radius:11px}
+.btn.primary{border-radius:11px}
+.drop{border-radius:16px}
+.tabs a{border-radius:12px}
 @media (max-width:900px){
+  .side{margin:12px 12px 0;border-radius:20px}
   .app{flex-direction:column}
   .side{position:static;width:auto;height:auto;padding:14px 16px;gap:14px;overflow:visible}
   .tabs{flex-direction:row;flex-wrap:wrap}
