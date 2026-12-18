@@ -1627,7 +1627,10 @@ function applyMatch(d) {
 function validateDraft(d, selfId) {
   const block = [], warn = [], info = [];
   if (!TYPE[d.type]) block.push('문서 종류를 골라 주세요.');
-  if (!toInt(d.amount) && d.type !== 'result') block.push('금액을 입력해 주세요.');
+  if (!toInt(d.amount) && TYPE[d.type] && d.type !== 'result') {
+    if (d.type === 'request' || d.type === 'expense') warn.push(`${TYPE[d.type].amount}이 0원입니다. 0원 문서로 등록됩니다. 원본과 맞는지 확인해 주세요.`);
+    else info.push(`${TYPE[d.type].amount}이 0원입니다. 예산 0원 문서로 등록됩니다.`);
+  }
   const p = state.byCode.get(d.programCode);
   if (!p) warn.push('세부 프로그램을 고르지 않았습니다. 이대로 등록하면 점검 탭에 미지정 문서로 남습니다.');
   const items = (d.items || []).filter(i => i.name || toInt(i.amount));
