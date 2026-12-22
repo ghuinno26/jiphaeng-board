@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=be87885775">
-<script type="module" src="web.js?v=be87885775"></script>
+<link rel="stylesheet" href="web.css?v=8b61d9a4a1">
+<script type="module" src="web.js?v=8b61d9a4a1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style media="not all">/* 이전 디자인. 아래 Hallmark 스타일로 바뀌어 더는 적용되지 않는다. */
@@ -937,6 +937,14 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .spin{animation-duration:2.4s}
   .btn:hover,.pipe-b:hover,.cand:hover{transform:none}
 }
+.basis{margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+.basis.warn{background:var(--warn-soft);border-color:var(--warn)}
+.basis-row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.basis-k{font-weight:700}
+.basis p{margin:0;color:var(--muted);font-size:13px}
+.basis.warn p:first-of-type{color:var(--warn)}
+.xl-asof{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.sy-sec details summary{cursor:pointer;font-size:13.5px;padding:2px 0}
 </style>
 </head>
 <body>
@@ -969,6 +977,8 @@ dialog.dlg::backdrop{background:var(--backdrop)}
         <div class="drop-actions">
           <button type="button" class="btn primary" id="pickBtn">캡처·PDF 파일 선택</button>
           <button type="button" class="btn" id="manualBtn">직접 입력</button>
+          <button type="button" class="btn" id="xlBtn">시스템 조회 엑셀 올리기</button>
+          <input type="file" id="xlFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
           <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf,.pdf" multiple hidden>
         </div>
       </div>
@@ -1431,6 +1441,135 @@ function readSyncFile(text) {
   const programs = Array.isArray(o.programs) ? o.programs.filter(p => p && typeof p === 'object' && typeof p.code === 'string' && p.code) : [];
   return { side: o.side === 'web' ? 'web' : 'claude', exportedAt: new Date(o.exportedAt).toISOString(), docs, tombs, programs, skipped: o.docs.length - docs.length };
 }
+// ── 시스템 조회 자료: 상태·기준일·엑셀 가져오기 ─────────────────────
+// 청구상태·결의상태·조회일은 문서의 reqStatus·resStatus·asOf에 둔다. 예전에 비고 글로만 적어 둔 문서는 비고에서 읽는다.
+function sysStatus(d) {
+  const note = String((d && d.note) || '');
+  const m1 = note.match(/청구상태\s*([^\s·]+)/), m2 = note.match(/(?:결의상태|발의상태)\s*([^\s·]+)/), m3 = note.match(/조회\((\d{4}-\d{2}-\d{2})/) || String((d && d.batch) || '').match(/(\d{4}-\d{2}-\d{2})\s*·\s*(?:지출목록|사업비청구 조회결과)/);
+  return { req: (d && d.reqStatus) || (m1 ? m1[1] : ''), res: (d && d.resStatus) || (m2 ? m2[1] : ''), asOf: (d && d.asOf) || (m3 ? m3[1] : '') };
+}
+const dayGap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+// 종류별로 자료가 어느 날까지 들어와 있는지. 지출 자료가 청구보다 오래되면 지출률이 낮게 보이므로 알려 준다.
+function dataBasis(docs) {
+  const g = () => ({ n: 0, last: '', asOf: '' });
+  const out = { plan: g(), request: g(), expense: g(), approved: { n: 0, amount: 0 }, withStatus: 0, lag: 0 };
+  for (const d of docs) {
+    const k = d.type === 'report' || d.type === 'notice' ? 'plan' : d.type === 'request' ? 'request' : d.type === 'expense' ? 'expense' : '';
+    if (!k) continue;
+    const st = sysStatus(d), o = out[k];
+    o.n++;
+    if (d.date && d.date > o.last) o.last = d.date;
+    if (st.asOf > o.asOf) o.asOf = st.asOf;
+    if (k === 'request' && st.res) { out.withStatus++; if (st.res === '집행승인') { out.approved.n++; out.approved.amount += toInt(d.amount); } }
+  }
+  const e = out.expense.asOf > out.expense.last ? out.expense.asOf : out.expense.last;
+  const r = out.request.asOf > out.request.last ? out.request.asOf : out.request.last;
+  if (e && r && out.expense.n && out.request.n) out.lag = Math.max(0, dayGap(e, r));
+  return out;
+}
+function strHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function xlDate(v) {
+  if (v instanceof Date && !isNaN(v)) { const d = new Date(v.getTime() + 12 * 3600 * 1000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0, 10); }
+  return isoDate(v);
+}
+// 시트(줄마다 칸 배열)가 사업비청구 조회 결과인지 지출 목록인지 머리글로 알아보고, 줄을 이름 붙은 값으로 바꾼다.
+function readSystemSheet(rows) {
+  for (let i = 0; i < Math.min(rows.length, 12); i++) {
+    const head = (rows[i] || []).map(c => String(c == null ? '' : c).trim());
+    const kind = head.includes('청구금액') && head.includes('제목') && head.includes('청구상태') ? 'request'
+      : head.includes('발의번호') && head.includes('발의금액') && head.includes('제목') ? 'expense' : '';
+    if (!kind) continue;
+    const out = [];
+    for (let r = i + 1; r < rows.length; r++) {
+      const row = rows[r] || [], o = {};
+      head.forEach((h, c) => { if (h) o[h] = row[c] == null ? '' : row[c]; });
+      const t = String(o['제목'] || '').trim();
+      if (t && t !== '합계' && String(o[kind === 'request' ? '청구상태' : '발의번호'] || '').trim()) out.push(o);
+    }
+    return { kind, rows: out };
+  }
+  return null;
+}
+const reqTitleKey = t => normText(String(t || '').replace(/예산\s*청구서?/g, '').replace(/^\s*20\d\d학년도\s*(혁신지원사업)?/, ''));
+function itemFromTitle(title, stdItems) {
+  const t = normText(title);
+  let best = '', at = -1;
+  for (const [alias, name] of Object.entries(ITEM_ALIASES).concat((stdItems || []).map(n => [normText(n), n]))) {
+    const i = t.lastIndexOf(alias);
+    if (i >= 0 && (i > at || (i === at && name.length > best.length))) { at = i; best = stdItems && stdItems.find(n => normText(n) === name) || name; }
+  }
+  return best;
+}
+// 올린 줄을 지금 등록된 문서와 견줘 새로 넣을 것·상태만 바꿀 것·그대로인 것·건너뛸 것으로 나눈다.
+function planSystemImport(kind, rows, docs, programs, asOf, stdItems) {
+  const out = { kind, add: [], update: [], same: 0, skip: [] };
+  const s = v => String(v == null ? '' : v).trim();
+  const ids = new Set(docs.map(d => d.id));
+  const newer = (d, st) => (sysStatus(d).asOf || '') <= asOf && ((d.reqStatus || '') !== st.req || (d.resStatus || '') !== st.res || (d.asOf || '') < asOf);
+  if (kind === 'request') {
+    const byName = new Map();
+    for (const p of programs) { const k = normText(p.name); byName.set(k, byName.has(k) ? null : p); }
+    const pool = docs.filter(d => d.type === 'request').map(d => ({ d, key: reqTitleKey(d.title), amt: toInt(d.amount), used: false }));
+    for (const r of rows) {
+      const title = s(r['제목']), amount = toInt(r['청구금액']), st = { req: s(r['청구상태']), res: s(r['결의상태']) };
+      if (st.req === '작성중') { out.skip.push({ title, amount, why: '청구상태가 작성중' }); continue; }
+      const p = byName.get(normText(r['세부과제']));
+      const key = reqTitleKey(title);
+      let best = null, bs = 0;
+      for (const c of pool) {
+        if (c.used || c.amt !== amount) continue;
+        const sim = dice(c.key, key), same = p && c.d.programCode === p.code;
+        if (sim > 0.6 || (same && sim > 0.45)) { const sc = sim + (same ? 0.2 : 0); if (sc > bs) { bs = sc; best = c; } }
+      }
+      if (best) {
+        best.used = true;
+        if (newer(best.d, st)) out.update.push({ id: best.d.id, doc: best.d, patch: { reqStatus: st.req, resStatus: st.res, asOf } });
+        else out.same++;
+        continue;
+      }
+      if (!p) { out.skip.push({ title, amount, why: '세부과제 「' + s(r['세부과제']) + '」를 프로그램 목록에서 찾지 못함' }); continue; }
+      const date = xlDate(r['신청일자']) || xlDate(r['지출일자']);
+      let id = 'xl-req-' + date.replace(/-/g, '') + '-' + strHash([p.code, title, date, amount].join('|'));
+      while (ids.has(id)) id += 'x';
+      ids.add(id);
+      const doc = { type: 'request', programCode: p.code, programRead: s(r['세부과제']), title, docNo: '', date, dept: s(r['작성자 소속']), amount,
+        items: [{ name: s(r['예산내용']), amount, budget: toInt(r['예산금액']), used: toInt(r['기승인금액']), method: s(r['지급방법']), due: xlDate(r['지출일자']).replace(/-/g, '.') }],
+        note: '시스템 사업비청구 조회에서 등록' + (amount < 0 ? ' · 환입(음수) 건' : ''), source: 'system', reqStatus: st.req, resStatus: st.res, asOf };
+      out.add.push({ id, doc });
+      pool.push({ d: Object.assign({ id }, doc), key, amt: amount, used: true });
+    }
+  } else if (kind === 'expense') {
+    const byNo = new Map();
+    for (const d of docs) if (d.type === 'expense') { const m = String(d.docNo || '').match(/\d{8}-\d+/); if (m) byNo.set(m[0], d); }
+    for (const r of rows) {
+      const title = s(r['제목']), amount = toInt(r['발의금액']), no = (s(r['발의번호']).match(/\d{8}-\d+/) || [''])[0], st = { req: '', res: s(r['발의상태']) };
+      if (!no) { out.skip.push({ title, amount, why: '발의번호가 없음' }); continue; }
+      if (st.res === '작성중') { out.skip.push({ title, amount, why: '발의상태가 작성중' }); continue; }
+      const paid = xlDate(r['집행일자']);
+      const cur = byNo.get(no);
+      if (cur) {
+        const patch = { resStatus: st.res, asOf };
+        if (paid && !(cur.dates && cur.dates.seungnak === paid)) patch.dates = Object.assign({}, cur.dates || {}, { seungnak: paid });
+        if ((sysStatus(cur).asOf || '') <= asOf && (patch.dates || (cur.resStatus || '') !== st.res || (cur.asOf || '') < asOf)) out.update.push({ id: cur.id, doc: cur, patch });
+        else out.same++;
+        continue;
+      }
+      const code = pickAuto(matchPrograms(programs, { title }, 3));
+      const p = code ? programs.find(x => x.code === code) : null;
+      const date = xlDate(r['발의일자']);
+      let id = 'bulk-exp-' + no;
+      while (ids.has(id)) id += 'x';
+      ids.add(id);
+      const doc = { type: 'expense', programCode: code, programRead: p ? p.name : '', title, docNo: '증제 ' + no + '호', date, dept: p ? String(p.dept || '').split('/')[0].trim() : s(r['발의부서']), amount,
+        items: [{ name: itemFromTitle(title, stdItems), amount }], note: '시스템 지출 목록에서 등록' + (amount < 0 ? ' · 환입(음수) 건' : ''), source: 'system', resStatus: st.res, asOf };
+      doc.dates = { balui: date }; if (paid) doc.dates.seungnak = paid;
+      byNo.set(no, Object.assign({ id }, doc));
+      out.add.push({ id, doc, noProgram: !code });
+    }
+  }
+  return out;
+}
 /*LOGIC-END*/
 
 // ── 화면 ────────────────────────────────────────────────────────────
@@ -1770,6 +1909,7 @@ function deptOptions() {
 function overviewShell() {
   const f = state.filters;
   $('#view').innerHTML = `
+    <div class="basis" id="basis" hidden></div>
     <div class="ov-top"><section class="sum" id="sum" aria-label="요약"></section><aside class="ov-checks" id="ovChecks" aria-label="확인할 내용" hidden></aside></div>
     <div class="pipe" id="pipe" role="group" aria-label="진행 단계별 프로그램 수"></div>
     <div class="filters">
@@ -1860,6 +2000,7 @@ function overviewBody() {
   const list = visiblePrograms(false);
   const scope = [f.area || '전체 영역', f.dept, f.q.trim() ? `"${f.q.trim()}" 검색` : '', f.onlyDocs ? '문서 등록된 프로그램' : '', f.stage !== '' ? '현재 단계: ' + STAGE_NAMES[+f.stage] : ''].filter(Boolean).join(' · ');
   $('#sum').innerHTML = sumHTML(totals(list), scope);
+  renderBasis();
   const oc = $('#ovChecks');
   if (oc) {
     const rank = { crit: 0, warn: 1, info: 2 };
@@ -2019,6 +2160,7 @@ const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + St
 const shortText = (t, n) => { const s = String(t || '(제목 없음)'); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 function reqStatus(info) {
   if (info.status === 'done') return { cls: 'ok', text: '지출결의 등록' };
+  if (sysStatus(info.doc).res === '집행승인') return { cls: 'wait', text: '시스템 집행승인 · 지출결의 문서 없음' };
   const part = info.status === 'part' ? '일부 항목 ' : '';
   if (info.overdue) return { cls: 'late', text: `${part}지출예정일 ${info.overdue}일 지남` };
   return { cls: 'wait', text: part + (info.days == null ? '대기' : info.days === 0 ? '오늘 청구 · 대기' : `${info.days}일째 대기`) };
@@ -2036,7 +2178,7 @@ function linkSectionHTML(code) {
         <td class="num">${won(i.doc.amount)}</td>
         <td class="num">${i.exps.length ? `${i.exps.length}건 · ${won(i.spent)}` : '<span class="dash">–</span>'}</td>
         <td class="num${i.left < 0 ? ' neg' : ''}">${won(i.left)}</td>
-        <td><span class="chip ${st.cls}">${esc(st.text)}</span></td></tr>`; }).join('')}
+        <td><span class="chip ${st.cls}">${esc(st.text)}</span>${sysLine(i.doc)}</td></tr>`; }).join('')}
     </tbody></table></div>` : ''}
     ${un.length ? `<p class="foot">짝이 되는 사업비 청구가 없는 지출결의 ${un.length}건: ${un.map(e => `<button type="button" class="linkish" data-open-doc="${esc(e.id)}">${esc(e.date || '일자 없음')} ${esc(shortText(e.title, 34))} ${won(e.amount)}원</button>`).join(' · ')}</p>` : ''}
     <p class="foot">같은 프로그램에서 예산 항목이 같고 청구일이 지출일보다 늦지 않은 청구를 자동으로 짝지었습니다. 잘못 짝지어진 건은 ${WEB ? 'Claude 현황판에서 ' : ''}지출결의서를 열어 짝이 되는 청구를 직접 고르면 됩니다.</p>
@@ -2554,7 +2696,7 @@ function cleanDoc(d) {
   if (ac.gwan || ac.hang || ac.mok) out.account = { gwan: s(ac.gwan), hang: s(ac.hang), mok: s(ac.mok) };
   if (d.dates && Object.keys(d.dates).length) out.dates = Object.assign({}, d.dates);
   if (s(d.bimok)) out.bimok = s(d.bimok);
-  for (const k of ['imageId', 'fileName', 'filePage', 'createdAt', 'createdBy', 'source']) if (d[k]) out[k] = d[k];
+  for (const k of ['imageId', 'fileName', 'filePage', 'createdAt', 'createdBy', 'source', 'reqStatus', 'resStatus', 'asOf']) if (d[k]) out[k] = d[k];
   return out;
 }
 function draftFromDoc(doc) {
@@ -2908,7 +3050,9 @@ function pumpQueue() {
 }
 function addFiles(files) {
   if (!state.canWrite) return;
-  const all = [...files].filter(Boolean);
+  let all = [...files].filter(Boolean);
+  const xl = all.filter(f => /\.xlsx?$/i.test(f.name || ''));
+  if (xl.length) { openSystemImport(xl); all = all.filter(f => !xl.includes(f)); if (!all.length) return; }
   const ok = all.filter(f => /^image\//.test(f.type) || isPdf(f));
   if (!ok.length) { toast('이미지(PNG, JPG)나 PDF 파일만 올릴 수 있습니다.'); return; }
   if (ok.length < all.length) toast('이미지와 PDF가 아닌 파일은 건너뛰었습니다.');
@@ -2993,7 +3137,7 @@ async function registerItem(item, btn) {
 
 // ── 문서 열기·고치기 ────────────────────────────────────────────────
 function showDialog() { const dlg = $('#dlg'); if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
-function closeDialog() { const dlg = $('#dlg'); if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; }
+function closeDialog() { const dlg = $('#dlg'); if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; }
 function openDoc(id) {
   const doc = state.docs.find(d => d.id === id);
   if (!doc) return;
@@ -3042,7 +3186,7 @@ async function deleteDoc(btn) {
 }
 
 // ── 다른 쪽 현황판과 맞춰 보기 ──────────────────────────────────────
-const SYNC_LABEL = { type: '문서 종류', programCode: '프로그램', programRead: '문서에 적힌 프로그램명', title: '제목', docNo: '문서번호', refNo: '관련 문서번호', date: '일자', dept: '부서', amount: '금액', items: '예산 항목', note: '비고', vendor: '거래처', supply: '공급가액', vat: '부가세', payMethod: '결제 방법', linkId: '짝지은 청구', account: '관·항·목', dates: '발의·납품 등 일자', bimok: '비목', revised: '계획 구분', batch: '일괄 등록 표시', fileName: '파일 이름', filePage: '쪽', source: '등록 경로' };
+const SYNC_LABEL = { reqStatus: '청구상태', resStatus: '결의상태', asOf: '시스템 조회일', type: '문서 종류', programCode: '프로그램', programRead: '문서에 적힌 프로그램명', title: '제목', docNo: '문서번호', refNo: '관련 문서번호', date: '일자', dept: '부서', amount: '금액', items: '예산 항목', note: '비고', vendor: '거래처', supply: '공급가액', vat: '부가세', payMethod: '결제 방법', linkId: '짝지은 청구', account: '관·항·목', dates: '발의·납품 등 일자', bimok: '비목', revised: '계획 구분', batch: '일괄 등록 표시', fileName: '파일 이름', filePage: '쪽', source: '등록 경로' };
 const SIDE_HERE = '이쪽(' + (WEB ? '웹' : 'Claude') + ')', SIDE_THERE = '저쪽(' + (WEB ? 'Claude' : '웹') + ')';
 function syncVal(d, k) {
   const v = d[k];
@@ -3151,6 +3295,107 @@ async function applySync(btn) {
   closeDialog();
   state.sync = null;
   toast(fail ? `${done}건을 반영했고 ${fail}건은 반영하지 못했습니다. 같은 파일을 다시 올리면 남은 것만 다시 보여 줍니다.` : `맞춰 보기를 반영했습니다(${done}건).`);
+}
+
+// ── 자료 기준일 · 시스템 조회 엑셀 올리기 ───────────────────────────
+const md = d => (d ? String(+d.slice(5, 7)) + '/' + String(+d.slice(8, 10)) : '–');
+function sysLine(d) {
+  const st = sysStatus(d);
+  if (!st.req && !st.res) return '';
+  return `<br><span class="muted sm-text">시스템: ${esc([st.req && '청구 ' + st.req, st.res && '결의 ' + st.res].filter(Boolean).join(' · '))}${st.asOf ? ` (${md(st.asOf)} 조회)` : ''}</span>`;
+}
+function renderBasis() {
+  const el = $('#basis');
+  if (!el) return;
+  const b = dataBasis(state.docs);
+  if (!state.docs.length) { el.hidden = true; return; }
+  const part = (k, o) => `<span><b>${k}</b> ${o.n ? `${md(o.last)}까지${o.asOf ? ` · 시스템 조회 ${md(o.asOf)}` : ''}` : '문서 없음'}</span>`;
+  el.hidden = false;
+  el.classList.toggle('warn', b.lag >= 7);
+  el.innerHTML = `<div class="basis-row"><span class="basis-k">자료 기준일</span>${part('계획', b.plan)}${part('청구', b.request)}${part('지출', b.expense)}</div>`
+    + (b.lag >= 7 ? `<p>지출결의 자료가 청구보다 ${b.lag}일 오래되었습니다. 지출률과 「지출결의 대기」가 실제보다 낮거나 많게 보일 수 있습니다. 최근 지출 목록을 올리면 맞춰집니다.</p>` : '')
+    + (b.withStatus ? `<p>시스템에서 결의상태가 집행승인인 청구는 ${b.approved.n}건 ${won(b.approved.amount)}원입니다(상태를 아는 청구 ${b.withStatus}건 중).</p>` : '');
+}
+async function openSystemImport(files) {
+  if (!state.canWrite) return;
+  if (!state.docsLoaded) { toast('등록 문서를 불러오는 중입니다. 잠시 뒤 다시 올려 주세요.'); return; }
+  let X;
+  try { X = await loadSheetJS(); } catch (e) { toast('엑셀을 읽는 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); return; }
+  const sets = { request: [], expense: [] }, names = [], bad = [];
+  let guess = '', dated = 0;
+  for (const f of files) {
+    try {
+      const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+      let hit = 0;
+      for (const n of wb.SheetNames) {
+        const got = readSystemSheet(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }));
+        if (got) { sets[got.kind].push(...got.rows); hit++; }
+      }
+      if (hit) { names.push(f.name); const m = String(f.name).match(/(?:^|[_\s-])(\d{2})(\d{2})(\d{2})(?:\D|$)/); if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) { const d = '20' + m[1] + '-' + m[2] + '-' + m[3]; dated++; if (d > guess) guess = d; } }
+      else bad.push(f.name);
+    } catch (e) { bad.push(f.name); }
+  }
+  if (!names.length) { toast('사업비청구 조회 결과나 지출 목록 엑셀이 아닙니다. 머리글에 청구상태·청구금액 또는 발의번호·발의금액이 있어야 합니다.'); return; }
+  state.xl = { sets, names, bad, asOf: (dated === names.length && guess) || todayISO(), busy: false };
+  renderSystemDlg();
+}
+function renderSystemDlg() {
+  const S = state.xl;
+  S.plans = ['request', 'expense'].filter(k => S.sets[k].length).map(k => planSystemImport(k, S.sets[k], state.docs, state.programs, S.asOf, STD_ITEMS));
+  const sum = a => a.reduce((t, x) => t + toInt(x.doc ? x.doc.amount : x.amount), 0);
+  const li = (title, amount, extra) => `<li><span class="sy-n">${esc(shortText(title, 70))}</span> <span class="muted">${won(amount)}원${extra ? ' · ' + esc(extra) : ''}</span></li>`;
+  const more = (n, lim) => (n > lim ? `<li class="muted">그 밖에 ${n - lim}건</li>` : '');
+  const sec = p => {
+    const noProg = p.add.filter(a => a.noProgram).length;
+    return `<section class="sy-sec"><h3>${p.kind === 'request' ? '사업비 청구' : '지출결의'} · 새로 등록 <b>${p.add.length}건</b> · 상태 갱신 <b>${p.update.length}건</b></h3>
+      <p class="muted">새로 등록 ${won(sum(p.add))}원 · 이미 같은 상태 ${p.same}건 · 건너뜀 ${p.skip.length}건${noProg ? ` · 프로그램을 정하지 못한 ${noProg}건은 등록한 뒤 「점검」에서 지정해 주세요` : ''}</p>
+      ${p.add.length ? `<details><summary>새로 등록할 문서</summary><ul class="sy-list">${p.add.slice(0, 200).map(a => li(a.doc.title, a.doc.amount, (a.doc.programCode || '프로그램 미정') + ' · ' + a.doc.date)).join('')}${more(p.add.length, 200)}</ul></details>` : ''}
+      ${p.update.length ? `<details><summary>상태를 갱신할 문서</summary><ul class="sy-list">${p.update.slice(0, 200).map(u => li(u.doc.title, u.doc.amount, [u.patch.reqStatus && '청구 ' + u.patch.reqStatus, u.patch.resStatus && '결의 ' + u.patch.resStatus].filter(Boolean).join(' · '))).join('')}${more(p.update.length, 200)}</ul></details>` : ''}
+      ${p.skip.length ? `<details${p.skip.some(x => !/작성중/.test(x.why)) ? ' open' : ''}><summary>건너뛴 줄</summary><ul class="sy-list">${p.skip.slice(0, 200).map(x => li(x.title, x.amount, x.why)).join('')}${more(p.skip.length, 200)}</ul></details>` : ''}
+    </section>`;
+  };
+  const todo = S.plans.reduce((t, p) => t + p.add.length + p.update.length, 0);
+  $('#dlg').innerHTML = `<div class="d-head"><h2>시스템 조회 엑셀 올리기</h2><button type="button" class="btn sm" data-act="close">닫기</button></div>
+    <div class="sy-body">
+      <p class="sy-file">${esc(S.names.join(', '))}${S.bad.length ? ` · 알아보지 못한 파일: ${esc(S.bad.join(', '))}` : ''}</p>
+      <label class="xl-asof">시스템에서 조회한 날 <input type="date" class="in sm" id="xlAsOf" value="${esc(S.asOf)}" max="${todayISO()}"></label>
+      <p class="muted">작성중인 건은 넣지 않습니다. 이미 등록된 문서는 다시 넣지 않고 청구상태·결의상태와 조회일만 바꿉니다. 금액·제목 같은 내용은 건드리지 않습니다.</p>
+      ${S.plans.map(sec).join('')}
+      <p class="sy-prog" id="syProgress" role="status"></p>
+      <div class="sy-acts"><button type="button" class="btn primary" data-act="xl-apply"${todo ? '' : ' disabled'}>${todo ? `반영 (${todo}건)` : '반영할 것 없음'}</button><button type="button" class="btn" data-act="close">닫기</button></div>
+    </div>`;
+  const inp = $('#xlAsOf');
+  if (inp) inp.addEventListener('change', () => { if (isoDate(inp.value)) { S.asOf = inp.value; renderSystemDlg(); } });
+  showDialog();
+}
+async function applySystemImport(btn) {
+  const S = state.xl;
+  if (!S || S.busy) return;
+  S.busy = true; btn.disabled = true;
+  const now = new Date().toISOString(), remote = caps.db && !state.dbDead;
+  const strip = d => { const o = Object.assign({}, d); delete o.id; for (const k of Object.keys(o)) if (k[0] === '_') delete o[k]; return o; };
+  const jobs = [], local = [];
+  for (const p of S.plans) {
+    for (const a of p.add) {
+      const data = Object.assign({}, a.doc, { batch: '시스템 조회 · ' + S.asOf, createdAt: now, updatedAt: now });
+      if (caps.uid) data.createdBy = caps.uid;
+      if (remote) jobs.push(() => dbPut(a.id, data)); else local.push(Object.assign({ id: 'local-' + a.id }, data));
+    }
+    for (const u of p.update) {
+      const data = Object.assign(strip(u.doc), u.patch, { updatedAt: now });
+      for (const k of ['reqStatus', 'resStatus']) if (!data[k]) delete data[k];
+      if (remote && !String(u.id).startsWith('local-')) jobs.push(() => dbPut(u.id, data));
+      else state.docs = state.docs.map(d => (d.id === u.id ? Object.assign({ id: u.id }, data) : d));
+    }
+  }
+  let done = 0, fail = 0, i = 0;
+  const prog = () => { const el = $('#syProgress'); if (el) el.textContent = `반영하는 중 ${done + fail}/${jobs.length}${fail ? ` · 실패 ${fail}건` : ''}`; };
+  const worker = async () => { while (i < jobs.length) { const j = jobs[i++]; try { await j(); done++; } catch (e) { fail++; } prog(); } };
+  if (jobs.length) { prog(); await Promise.all([worker(), worker(), worker()]); }
+  if (!remote) { state.docs = state.docs.concat(local); done = local.length + S.plans.reduce((t, p) => t + p.update.length, 0); onDocsChanged(); }
+  state.xl = null;
+  closeDialog();
+  toast(fail ? `${done}건을 반영했고 ${fail}건은 반영하지 못했습니다. 같은 파일을 다시 올리면 남은 것만 다시 보여 줍니다.` : `시스템 조회 자료를 반영했습니다(${done}건).`);
 }
 
 // ── 엑셀 내려받기 ───────────────────────────────────────────────────
@@ -3291,6 +3536,8 @@ function bindGlobal() {
   });
   $('#exportBtn').addEventListener('click', e => exportExcel(e.currentTarget));
   $('#sendBtn').addEventListener('click', e => sendToWeb(e.currentTarget));
+  $('#xlBtn').addEventListener('click', () => $('#xlFile').click());
+  $('#xlFile').addEventListener('change', e => { const f = [...(e.target.files || [])]; e.target.value = ''; if (f.length) openSystemImport(f); });
   $('#syncBtn').addEventListener('click', () => $('#syncFile').click());
   $('#syncFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) openSync(f); });
   $('#bulkBox').addEventListener('click', e => { if (e.target.closest('#bulkGo')) runBulk(); });
@@ -3398,6 +3645,7 @@ function bindGlobal() {
     else if (act === 'save') saveDoc(b);
     else if (act === 'delete') deleteDoc(b);
     else if (state.sync && act === 'sy-apply') applySync(b);
+    else if (state.xl && act === 'xl-apply') applySystemImport(b);
     else if (state.sync && (act === 'sy-all' || act === 'sy-none')) {
       const k = b.dataset.k, list = k === 'add' ? state.sync.cmp.add : k === 'remove' ? state.sync.cmp.remove : state.sync.cmp.deletedHere;
       state.sync.sel[k] = new Set(act === 'sy-all' ? list.map(x => x.id) : []);
@@ -3420,7 +3668,7 @@ function bindGlobal() {
     renderSyncDlg();
     dlg.scrollTop = top; if ($('.sy-body', dlg)) $('.sy-body', dlg).scrollTop = keep;
   });
-  dlg.addEventListener('close', () => { dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; });
+  dlg.addEventListener('close', () => { dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; });
   const z = $('#zoomDlg');
   z.addEventListener('click', e => {
     if (e.target === z || e.target.closest('[data-act="close"]')) { if (z.close) z.close(); else z.removeAttribute('open'); }
