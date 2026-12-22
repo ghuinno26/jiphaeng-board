@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=7bfd944ee5">
-<script type="module" src="web.js?v=7bfd944ee5"></script>
+<link rel="stylesheet" href="web.css?v=a8f5567f92">
+<script type="module" src="web.js?v=a8f5567f92"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
@@ -128,7 +128,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:16px
 .queue:empty{display:none}
 
 /* 흰 판. 표·요약·양식이 모두 같은 판을 쓴다. */
-.card,.sum,.ov-checks,.sheet,.flow,.cgroups,.bulk,.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+.card,.sum,.ov-checks,.fold,.sheet,.flow,.cgroups,.bulk,.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
 .sheet .table-wrap{border:0;border-radius:0;box-shadow:none}
 
 .q{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);gap:20px;padding:16px}
@@ -203,6 +203,25 @@ table.items td.x{width:36px}
 /* 요약 */
 .ov-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,27%,420px);gap:16px;align-items:stretch}
 .ov-top:has(.ov-checks[hidden]){grid-template-columns:minmax(0,1fr)}
+.ov-top:has(.fold:not([open])){align-items:start}
+.fold{min-width:0}
+.fold > summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 20px;border-radius:var(--r-card);cursor:pointer;list-style:none}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary:hover{background:var(--surface-2)}
+.fold > summary:focus-visible{outline-offset:-2px;border-radius:var(--r-card)}
+.fold[open] > summary{border-radius:var(--r-card) var(--r-card) 0 0;border-bottom:1px solid var(--line)}
+.fold-t{flex:none;font-size:16px;font-weight:600;letter-spacing:-.02em}
+.fold-v{flex:1;min-width:0;display:flex;align-items:center;gap:16px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fold-v b{font-size:15px;color:var(--ink)}
+.fold-v .big{font-size:20px;letter-spacing:-.03em;color:var(--accent)}
+.fold-v .big.neg{color:var(--crit)}
+.fold-v .bar{flex:1 1 80px;width:auto;max-width:520px;height:10px}
+.fold-v .where{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fold[open] #sumLine{visibility:hidden}
+.fold .sum,.fold .ov-checks{border:0;box-shadow:none;background:none}
+.fold .ov-checks{padding-top:4px}
+.fold .ov-checks li:first-child{border-top:0}
+.fold .sum-hero .k{display:none}
 .sum{display:grid;grid-template-columns:minmax(190px,auto) minmax(0,1fr);gap:16px 40px;align-items:center;min-width:0;padding:24px 24px}
 .sum-hero{min-width:0;display:flex;flex-direction:column;gap:4px}
 .sum-hero .k{font-size:14px;font-weight:600;color:var(--ink-2)}
@@ -284,8 +303,8 @@ table.ledger{min-width:1040px}
 .ledger .grp th,.ledger .area-row th{padding:0}
 .grp-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px 8px 32px;border:0;background:transparent;cursor:pointer;text-align:left;font-weight:500;line-height:1.4}
 .grp-btn > span:not(.chev):not(.code){min-width:0}
-.grp-btn .chev,.cgrp .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform var(--dur) var(--ease);margin-right:2px}
-.grp-btn[aria-expanded="true"] .chev,.cgrp[open] .chev{transform:rotate(45deg)}
+.grp-btn .chev,.cgrp .chev,.fold .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform var(--dur) var(--ease);margin-right:2px}
+.grp-btn[aria-expanded="true"] .chev,.cgrp[open] .chev,.fold[open] .chev{transform:rotate(45deg)}
 .grp-btn small{flex:none;font-size:13px;font-weight:400;color:var(--muted);white-space:nowrap}
 .grp-btn:focus-visible{outline-offset:-2px}
 .grp:hover > *,.grp:has([aria-expanded="true"]) > *{background:var(--surface-2)}
@@ -471,6 +490,9 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .ov-top{grid-template-columns:minmax(0,1fr)}
 }
 @container main (max-width:700px){
+  .fold > summary{padding:8px 16px}
+  .fold-v{flex-wrap:wrap;gap:0 12px}
+  .fold-v .bar,.fold-v .where{display:none}
   .sum{grid-template-columns:minmax(0,1fr);padding:16px}
   .pd-head{padding:16px}
   .flow{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 0}
@@ -1180,7 +1202,7 @@ const state = {
   hist: [], lastHash: '', navBack: false,
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '' },
-  open: new Set(), seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(),
+  open: new Set(), seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
   docFilter: { type: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
@@ -1490,7 +1512,10 @@ function overviewShell() {
   const f = state.filters;
   $('#view').innerHTML = `
     <div class="basis" id="basis" hidden></div>
-    <div class="ov-top"><section class="sum" id="sum" aria-label="요약"></section><aside class="ov-checks" id="ovChecks" aria-label="확인할 내용" hidden></aside></div>
+    <div class="ov-top">
+      <details class="fold" data-fold="sum"${state.fold.sum ? ' open' : ''}><summary><span class="chev" aria-hidden="true"></span><span class="fold-t">예산 대비 지출</span><span class="fold-v" id="sumLine"></span></summary><section class="sum" id="sum" aria-label="요약"></section></details>
+      <details class="fold" data-fold="checks" id="chkFold"${state.fold.checks ? ' open' : ''} hidden><summary><span class="chev" aria-hidden="true"></span><span class="fold-t">확인할 내용</span><span class="fold-v" id="chkLine"></span></summary><aside class="ov-checks" id="ovChecks" aria-label="확인할 내용" hidden></aside></details>
+    </div>
     <section class="sheet" aria-label="프로그램 장부">
     <div class="pipe" id="pipe" role="group" aria-label="진행 단계별 프로그램 수"></div>
     <div class="filters">
@@ -1511,6 +1536,13 @@ function overviewShell() {
     <div class="legend" aria-hidden="true"><span>진행 단계</span><span><span class="st done">2</span> 등록한 문서 건수</span><span><span class="st skip">!</span> 뒤 단계는 있는데 이 단계 문서가 없음</span><span><span class="st"></span> 아직 없음</span><span class="lg-gap">집행률 막대</span><span><i class="l1"></i>계획</span><span><i class="l2"></i>청구</span><span><i class="l3"></i>지출</span><span>금액 단위: 원</span></div>
     <p class="foot">예산은 올려 주신 「2차년도 프로그램 및 예산」 목록의 예산 계(1차년도 이월금 + 2차년도 예산)입니다. 계획·청구·지출은 이 현황판에 등록한 문서만 더한 값이고, 잔액은 예산에서 지출을 뺀 값입니다. 계획 금액은 추진계획 알림 기준이며, 같은 계획의 보고와 알림은 한 번만 더합니다.</p>
     </section>`;
+  const folds = [...document.querySelectorAll('#view details.fold')];
+  for (const d of folds) d.addEventListener('toggle', () => {
+    state.fold[d.dataset.fold] = d.open;
+    // 나란히 놓인 넓은 화면에서는 한쪽만 펼치면 옆이 비므로 같이 움직인다. 위아래로 쌓이는 좁은 화면에서는 따로 움직인다.
+    const o = folds.find(x => x !== d);
+    if (o && !o.hidden && o.offsetTop === d.offsetTop && o.open !== d.open) o.open = d.open;
+  });
   overviewBody();
 }
 function visiblePrograms(ignoreStage) {
@@ -1581,14 +1613,17 @@ function overviewBody() {
   const f = state.filters;
   const list = visiblePrograms(false);
   const scope = [f.area || '전체 영역', f.dept, f.q.trim() ? `"${f.q.trim()}" 검색` : '', f.onlyDocs ? '문서 등록된 프로그램' : '', f.stage !== '' ? '현재 단계: ' + STAGE_NAMES[+f.stage] : ''].filter(Boolean).join(' · ');
-  $('#sum').innerHTML = sumHTML(totals(list), scope);
+  const tot = totals(list), left = tot.budget - tot.exp;
+  $('#sum').innerHTML = sumHTML(tot, scope);
+  $('#sumLine').innerHTML = `<b class="big${left < 0 ? ' neg' : ''}">${pct(tot.exp, tot.budget)}%</b>${barHTML(tot.budget, tot, true)}<span>잔액 <b${left < 0 ? ' class="neg"' : ''}>${won(left)}원</b></span>${scope !== '전체 영역' ? `<span class="where">${esc(scope)}</span>` : ''}`;
   renderBasis();
   const oc = $('#ovChecks');
   if (oc) {
     const rank = { crit: 0, warn: 1, info: 2 };
     const top = state.checks.slice().sort((a, b) => (rank[a.level] ?? 3) - (rank[b.level] ?? 3)).slice(0, 3);
-    oc.hidden = !top.length;
-    oc.innerHTML = top.length ? `<h3>확인할 내용 ${state.checks.length}건</h3><ul>${top.map(c => `<li>${c.code ? `<a href="#p-${esc(c.code)}">${esc(c.code)}</a>` : '<span>등록 문서</span>'}${esc(c.text)}</li>`).join('')}</ul><a class="more" href="#checks">${state.checks.length}건 모두 보기</a>` : '';
+    oc.hidden = $('#chkFold').hidden = !top.length;
+    $('#chkLine').innerHTML = `<b>${state.checks.length}건</b>`;
+    oc.innerHTML = top.length ? `<ul>${top.map(c => `<li>${c.code ? `<a href="#p-${esc(c.code)}">${esc(c.code)}</a>` : '<span>등록 문서</span>'}${esc(c.text)}</li>`).join('')}</ul><a class="more" href="#checks">${state.checks.length}건 모두 보기</a>` : '';
   }
   for (const b of document.querySelectorAll('.seg-b[data-area]')) b.setAttribute('aria-pressed', String(b.dataset.area === f.area));
 
