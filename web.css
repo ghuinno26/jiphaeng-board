@@ -44,3 +44,11 @@ html.web-empty #tabs,html.web-empty #view,html.web-empty #exportBtn,html.web-emp
 html:not(.web-empty) .wpanel:not(:has(#wpErr:not([hidden]),#wpSetBox:not([hidden]))){display:none}
 .wp-read{margin-left:auto;font-size:13px;color:var(--muted)}
 html.web-empty .topq,html.web-empty .ibs [data-pop="look"]{display:none}
+
+/* 연결이 끊겼을 때·새 버전이 나왔을 때 왼쪽 아래에 뜨는 안내 */
+.net{position:fixed;left:20px;bottom:20px;z-index:85;display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100vw - 28px));padding:12px 14px 12px 16px;border:1px solid var(--line-strong);border-radius:var(--r-card);background:var(--surface);color:var(--ink);font-size:14px;line-height:1.5;box-shadow:var(--shadow-pop)}
+.net[hidden]{display:none}
+.net.warn{border-color:var(--warn-line);background:var(--warn-soft)}
+.net span{flex:1 1 auto;min-width:0}
+.net .btn{flex:none}
+@media (max-width:900px){.net{left:14px;right:14px;bottom:76px;max-width:none}}

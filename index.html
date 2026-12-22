@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=a7c5606ddd">
-<script type="module" src="web.js?v=a7c5606ddd"></script>
+<link rel="stylesheet" href="web.css?v=00c0e1a473">
+<script type="module" src="web.js?v=00c0e1a473"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -673,7 +673,14 @@ dialog.dlg::backdrop{background:var(--backdrop)}
 #chkFold > summary:hover{background:color-mix(in srgb,var(--hl) 40%,var(--stick))}
 #chkFold[open] > summary,#chkFold .ov-checks li{border-color:var(--stick-line)}
 #chkFold a,#chkFold .fold-v b,#chkFold .ov-checks li span{color:var(--stick-ink)}
-.toast{border-radius:14px}
+.toast{border-radius:14px;top:auto;right:auto;margin:0;border:0;z-index:90}
+.to-top{position:fixed;right:4px;bottom:20px;z-index:30;display:grid;place-items:center;width:38px;height:44px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-pop);cursor:pointer}
+@media (max-width:900px){.to-top{right:12px;width:44px}}
+.to-top:hover{background:var(--surface-2)}
+.to-top[hidden],#clearF[hidden]{display:none}
+.to-top svg{width:20px;height:20px;color:var(--accent)}
+#clearF{margin-left:auto}
+.empty .btn{margin-top:12px}
 
 /* 띠지 메모: 고칠 자리에 붙이고, 메모 서류철에서 모아 본다 */
 .c-y{--fb1:var(--f-y);--fk1:var(--fk-y)}.c-p{--fb1:var(--f-p);--fk1:var(--fk-p)}.c-b{--fb1:var(--f-b);--fk1:var(--fk-b)}.c-g{--fb1:var(--f-g);--fk1:var(--fk-g)}
@@ -840,7 +847,7 @@ dialog.memo-dlg::backdrop{background:var(--backdrop)}
         </div>
       </div>
     </section>
-    <div class="topq" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="topQ" type="search" placeholder="프로그램·코드 검색" aria-label="지금 연 서류철에서 검색"></div>
+    <div class="topq" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="topQ" type="search" title="바로 가기: / 키" aria-keyshortcuts="/" placeholder="프로그램·코드 검색" aria-label="지금 연 서류철에서 검색"></div>
     <div class="ibs">
       <button type="button" class="ib" id="exportBtn" title="보고 자료 엑셀 내려받기" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M9 14.5l3 3 3-3"/></svg>보고 자료</button>
       <button type="button" class="ib" data-pop="look" aria-expanded="false" aria-controls="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.900 0-1.500-1.200-1.700-1.200-2.900 0-.9.7-1.600 1.700-1.600H17a4 4 0 0 0 4-4C21 6.300 17 3 12 3z"/><path d="M7.500 11.500h.01M10 7.500h.01M15 7.500h.01"/></svg>꾸미기</button>
@@ -871,6 +878,7 @@ dialog.memo-dlg::backdrop{background:var(--backdrop)}
         <h2 id="viewTitle">집행 현황</h2>
         <p id="mastSub">2차년도(2026) 프로그램 목록을 불러오는 중입니다</p>
       </div>
+      <button type="button" class="btn sm" id="clearF" hidden>조건 지우기</button>
     </header>
 
     <div class="cap-main" id="capMain">
@@ -885,7 +893,8 @@ dialog.memo-dlg::backdrop{background:var(--backdrop)}
 <dialog class="dlg" id="dlg"></dialog>
 <dialog class="dlg" id="zoomDlg"></dialog>
 <dialog class="memo-dlg" id="memoDlg" aria-label="띠지 메모"></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<button type="button" class="to-top" id="toTop" aria-label="맨 위로" title="맨 위로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
 <script>
 (() => {
@@ -1562,7 +1571,7 @@ const state = {
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '', memo: false },
   open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
-  docFilter: { type: '', q: '' }, docShow: 200, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
+  pos: {}, docFilter: { type: '', q: '' }, docShow: 200, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -1574,13 +1583,15 @@ const dash = n => (n ? won(n) : '<span class="dash">–</span>');
 
 let toastTimer = 0;
 let toastAct = null;
+function hideToast() { const el = $('#toast'); el.hidden = true; if (el.hidePopover) { try { el.hidePopover(); } catch (e) { /* 이미 닫혔다 */ } } }
 function toast(text, link, act) {
   const el = $('#toast');
   toastAct = act || null;
   el.innerHTML = `<span>${esc(text)}</span>${link ? `<a href="${esc(link.href)}">${esc(link.label)}</a>` : ''}${act ? `<button type="button" class="toast-btn" id="toastAct">${esc(act.label)}</button>` : ''}`;
   el.hidden = false;
+  if (el.showPopover) { try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (e) { /* 창 뒤에라도 보인다 */ } }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; toastAct = null; }, act ? 12000 : link ? 7000 : 4200);
+  toastTimer = setTimeout(() => { hideToast(); toastAct = null; }, act ? 12000 : link ? 7000 : 4200);
 }
 // 저장소에 쓰기. 지울 때는 지운 기록을 남겨, 다른 쪽 현황판과 맞춰 볼 때 "지운 문서"로 알아볼 수 있게 한다.
 function tombOf(d) { return { at: new Date().toISOString(), title: String(d.title || '').slice(0, 200), type: d.type || '', programCode: d.programCode || '', amount: toInt(d.amount) }; }
@@ -1699,6 +1710,36 @@ function renderSend() {
   $('#syncBtn').hidden = !state.canWrite || !caps.db || state.dbDead || state.local;
 }
 
+// 저장소에 형식이 어긋난 문서가 섞여도 화면이 멈추지 않게 모양만 맞춘다. 저장된 문서는 바꾸지 않는다.
+const TEXT_KEYS = ['type', 'title', 'docNo', 'refNo', 'date', 'dept', 'note', 'programCode', 'programRead', 'vendor', 'payMethod', 'linkId', 'bimok', 'source', 'batch', 'reqStatus', 'resStatus', 'asOf', 'fileName', 'createdAt', 'updatedAt'];
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+function soundDoc(o) {
+  for (const k of TEXT_KEYS) if (o[k] != null && typeof o[k] !== 'string') o[k] = typeof o[k] === 'number' ? String(o[k]) : '';
+  if (o.items != null) o.items = (Array.isArray(o.items) ? o.items : []).filter(isObj).map(i => (typeof i.name === 'string' ? i : Object.assign({}, i, { name: i.name == null || typeof i.name === 'object' ? '' : String(i.name) })));
+  for (const k of ['account', 'dates']) if (o[k] != null && !isObj(o[k])) delete o[k];
+  return o;
+}
+// 여러 문서가 잇달아 들어올 때(엑셀 반영, 여러 사람 동시 등록) 한 건마다 다시 그리지 않고 모아서 그린다.
+let drawnAt = -1e9, drawTimer = 0;
+function docsArrived() {
+  if (drawTimer) return;
+  const run = () => { drawTimer = 0; onDocsChanged(); drawnAt = performance.now(); };
+  const wait = drawnAt + 500 - performance.now();
+  if (wait <= 0) run(); else drawTimer = setTimeout(run, wait);
+}
+// 다른 사람이 등록해 화면이 바뀌어도 보던 자리·커서·펼친 칸은 그대로 둔다.
+function inPlace(draw) {
+  const v = $('#view'), a = document.activeElement;
+  const path = e => (e.id ? '#' + CSS.escape(e.id) : [...e.attributes].filter(x => /^data-|^href$/.test(x.name)).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join(''));
+  const at = a && v.contains(a) ? path(a) : '', sel = at && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
+  const boxes = () => [...v.querySelectorAll('.table-wrap,.pipe')], side = boxes().map(e => e.scrollLeft);
+  const loose = () => [...v.querySelectorAll('details:not([data-fold]):not([data-key])')], name = d => (d.querySelector('summary') || d).textContent.replace(/[\d,]+/g, '');
+  const open = new Set(loose().filter(d => d.open).map(name));
+  draw();
+  boxes().forEach((e, i) => { if (side[i]) e.scrollLeft = side[i]; });
+  for (const d of loose()) if (open.has(name(d))) d.open = true;
+  if (at && !v.contains(document.activeElement)) { const n = v.querySelector(at); if (n) { n.focus({ preventScroll: true }); if (sel && n.setSelectionRange) { try { n.setSelectionRange(sel[0], sel[1]); } catch (e) { /* 자리만 맞춘다 */ } } } }
+}
 function subscribeDocs() {
   const timer = setTimeout(() => {
     if (!state.docsLoaded) { state.docsNote = '등록 문서를 아직 불러오지 못했습니다. 연결되면 바로 표시됩니다.'; renderSync(); }
@@ -1714,10 +1755,10 @@ function subscribeDocs() {
     onMemosChanged();
   }, () => { state.memoDead = true; });
   caps.db.collection('docs').onSnapshot(snap => {
-    state.docs = snap.docs.map(d => { const o = Object.assign({ id: d.id }, d.data()); o.type = fixType(o.type, o.title); return o; });
+    state.docs = snap.docs.map(d => { const o = Object.assign({ id: d.id }, d.data()); soundDoc(o); o.type = fixType(o.type, o.title); return o; });
     if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); state.docsNote = ''; }
     state.docsLoaded = true;
-    onDocsChanged();
+    docsArrived();
   }, () => {
     clearTimeout(timer);
     state.docsLoaded = true; state.dbDead = true;
@@ -1735,7 +1776,11 @@ function recompute() {
   for (const c of state.checks) if (c.code && state.checkByCode.get(c.code) !== 'crit') state.checkByCode.set(c.code, c.level);
   // 세부 내용 묶음은 처음에 모두 접힌 채로 보여 준다.
 }
-function onDocsChanged() { recompute(); renderMast(); renderBody(); renderBulk(); }
+function onDocsChanged() {
+  state.delArm = '';   // 다시 그리면 '한 번 더' 표시가 지워지므로, 눌러 둔 것도 함께 푼다
+  try { recompute(); } catch (e) { console.error('[현황판] 계산 실패', e); state.docsNote = '계산할 수 없는 문서가 섞여 있어 합계가 맞지 않을 수 있습니다.'; }
+  renderMast(); inPlace(renderBody); renderBulk();
+}
 
 // ── 일괄 등록 ───────────────────────────────────────────────────────
 // 대화에서 PDF 묶음을 읽어 만든 문서 목록(bulk.json)이 같이 실려 있으면, 아직 등록되지 않은 것만 한 번에 넣는다.
@@ -1810,6 +1855,7 @@ function renderMast() {
     if (on) { if (a.getAttribute('aria-current') !== 'page') { a.setAttribute('aria-current', 'page'); const n = a.parentNode; n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; } } else a.removeAttribute('aria-current');
   }
   $('#backBtn').disabled = !state.hist.length && state.view === 'overview' && !(state.view === 'depts' && state.deptSel);
+  showClear();
   renderSync();
 }
 function renderSync() {
@@ -1842,6 +1888,18 @@ function searchBox() {
   if (v === 'memos') return { at: state.mf, hint: '메모 검색', run: memosView };
   return { at: state.filters, hint: '프로그램·코드 검색', run: () => { if (state.view === 'overview') overviewBody(); else location.hash = 'overview'; } };
 }
+// 걸어 둔 조건이 있으면 제목 옆에 「조건 지우기」가 나온다.
+function filterSet() {
+  const v = state.view, f = state.filters;
+  if (v === 'overview') return [f, { area: '', dept: '', q: '', onlyDocs: false, stage: '', memo: false }];
+  if (v === 'receipts') return [state.rc, { area: '', dept: '', q: '', miss: '' }];
+  if (v === 'changes') return [state.bc, { area: '', dept: '', q: '', kind: '' }];
+  if (v === 'documents') return [state.docFilter, { type: '', q: '' }];
+  if (v === 'memos') return [state.mf, { color: '', q: '' }];
+  return null;
+}
+function showClear() { const s = filterSet(); $('#clearF').hidden = !s || !Object.keys(s[1]).some(k => s[0][k] !== s[1][k]); }
+function clearFilters() { const s = filterSet(); if (!s) return; Object.assign(s[0], s[1]); state.docShow = 200; renderMast(); renderShell(); $('#topQ').value = ''; showClear(); }
 function renderLook() {
   const L = window.__look, c = L.cur, opt = (k, v, on, inner, cls) => `<button type="button" class="opt${cls || ''}" data-look="${k}" data-v="${v}" aria-pressed="${on}">${inner}</button>`;
   $('#look').innerHTML = `<h2>꾸미기</h2>
@@ -1873,7 +1931,7 @@ function setMemos(list) {
   for (const m of state.memos) if (!m.done && m.target) { const l = state.memoBy.get(m.target); if (l) l.push(m); else state.memoBy.set(m.target, [m]); }
 }
 function onMemosChanged() {
-  renderMast(); renderBody();
+  renderMast(); inPlace(renderBody);
   const el = $('#dlgFlags');
   if (el) el.innerHTML = flagsHTML(el.dataset.t);
 }
@@ -1901,7 +1959,7 @@ function openMemo(target, id) {
   const old = id ? state.memos.find(m => m.id === id) : null, at = memoPlace(old ? old.target : target), dlg = $('#memoDlg'), name = myName();
   const color = old ? old.color : keep.get('jiphaeng-flag') || 'y';
   dlg.innerHTML = `<form id="memoForm"><h2>${old ? '메모 고치기' : '띠지 메모'}<small>${esc([at.code, at.name].filter(Boolean).join(' '))}</small></h2>
-    <textarea id="memoText" maxlength="600" placeholder="예: 금액이 청구서와 다름, 확인 필요" aria-label="메모">${old ? esc(old.text) : ''}</textarea>
+    <textarea id="memoText" maxlength="600" placeholder="예: 금액이 청구서와 다름, 확인 필요" aria-label="메모">${esc(old ? old.text : state.memoDraft && state.memoDraft.target === (target || '') ? state.memoDraft.text : '')}</textarea>
     <div class="row"><fieldset class="dots" aria-label="띠지 색">${FLAG_COLORS.map(([k, n]) => `<label class="c-${k}" title="${n}"><input type="radio" name="mc" value="${k}" aria-label="${n}"${color === k ? ' checked' : ''}></label>`).join('')}</fieldset>${old ? '' : `<input class="in" id="memoBy" maxlength="12" placeholder="이름(적지 않아도 됩니다)" aria-label="이름" value="${esc(name)}">`}</div>
     <p class="err" id="memoErr" role="alert" hidden></p>
     <div class="row"><button type="submit" class="btn primary">${old ? '저장' : '붙이기'}</button><button type="button" class="btn ghost" data-mclose>닫기</button>${old ? `<button type="button" class="btn danger" data-mdel="${esc(old.id)}" style="margin-left:auto">떼어 버리기</button>` : ''}</div></form>`;
@@ -1915,13 +1973,15 @@ function openMemo(target, id) {
     if (old) m = Object.assign({}, old, { text, color: c, updatedAt: now });
     else { const by = $('#memoBy').value.trim(); if (by !== name) keep.set('jiphaeng-name', by); m = { target: target || '', view: state.view, text, color: c, by, createdAt: now, done: false }; }
     const b = e.submitter || dlg.querySelector('[type=submit]'); b.disabled = true;
-    try { await saveMemo(m); dlg.close(); toast(old ? '메모를 고쳤습니다.' : '띠지를 붙였습니다. 「메모」에서 모아 볼 수 있습니다.'); }
+    try { await saveMemo(m); $('#memoText').value = ''; dlg.close(); toast(old ? '메모를 고쳤습니다.' : '띠지를 붙였습니다. 「메모」에서 모아 볼 수 있습니다.'); }
     catch (err) { b.disabled = false; $('#memoErr').textContent = writeError(err); $('#memoErr').hidden = false; }
   });
   $('#memoText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); $('#memoForm').requestSubmit(); } });
+  dlg.dataset.id = old ? old.id : ''; dlg.dataset.t = target || '';
   if (!dlg.open) dlg.showModal();
   $('#memoText').focus();
 }
+const memoTyped = () => { const d = $('#memoDlg'), x = $('#memoText'); return !!(d.open && x && x.value.trim() && x.value !== x.defaultValue); };
 const memoRemote = () => caps.db && !state.dbDead && !state.local;
 async function saveMemo(m) {
   const data = Object.assign({}, m); delete data.id;
@@ -1968,6 +2028,7 @@ function goMemo(id) {
 }
 // 메모 서류철: 붙여 둔 메모만 모아 본다.
 function memosView() {
+  showClear();
   const f = state.mf, qn = normText(f.q), open = state.memos.filter(m => !m.done), done = state.memos.filter(m => m.done);
   const list = (f.done ? done : open).filter(m => (!f.color || (m.color || 'y') === f.color) && (!qn || normText([m.text, m.by, m.target, memoPlace(m.target).name].join(' ')).includes(qn)));
   const row = m => {
@@ -1979,7 +2040,7 @@ function memosView() {
       <div class="seg" role="group" aria-label="메모 상태"><button type="button" class="seg-b" data-mf="open" aria-pressed="${!f.done}">남은 메모 ${open.length}</button><button type="button" class="seg-b" data-mf="done" aria-pressed="${f.done}">다 고친 메모 ${done.length}</button></div>
       <div class="seg" role="group" aria-label="띠지 색"><button type="button" class="seg-b" data-mcolor="" aria-pressed="${!f.color}">모든 색</button>${FLAG_COLORS.map(([k, n]) => `<button type="button" class="seg-b" data-mcolor="${k}" aria-pressed="${f.color === k}">${n}</button>`).join('')}</div>
       <span class="spacer"></span>${state.canWrite ? `<button type="button" class="fl-b" data-flag="">${FLAG_ICON}새 메모</button>` : ''}</div>
-    ${list.length ? `<ul class="memo-list">${list.map(row).join('')}</ul>` : `<p class="empty">${state.memoDead ? '메모 저장소에 연결하지 못했습니다. 페이지를 다시 열어 주세요.' : f.done ? '다 고친 메모가 없습니다.' : state.memos.length && (f.color || qn) ? '조건에 맞는 메모가 없습니다.' : '붙여 둔 메모가 없습니다. 장부나 문서 줄에 커서를 올리면 나오는 노란 띠지를 눌러 붙입니다.'}</p>`}`;
+    ${list.length ? `<ul class="memo-list">${list.map(row).join('')}</ul>` : `<p class="empty">${state.memoDead ? '메모 저장소에 연결하지 못했습니다. 페이지를 다시 열어 주세요.' : f.done ? '다 고친 메모가 없습니다.' : state.memos.length && (f.color || qn) ? '조건에 맞는 메모가 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>' : '붙여 둔 메모가 없습니다. 장부나 문서 줄에 커서를 올리면 나오는 노란 띠지를 눌러 붙입니다.'}</p>`}`;
 }
 
 // ── 화면 전환 ───────────────────────────────────────────────────────
@@ -1993,7 +2054,12 @@ function goBack() {
 }
 function route() {
   const now = location.hash || '#overview';
-  if (state.navBack) state.navBack = false;
+  if (state.lastHash && state.lastHash !== now) state.pos[state.lastHash] = window.scrollY;
+  // 브라우저의 뒤로 단추로 온 때도 되돌아온 것으로 본다
+  const back = state.navBack || (state.hist.length > 0 && state.lastHash !== now && state.hist[state.hist.length - 1] === now);
+  if (back && !state.navBack) state.hist.pop();
+  state.navBack = false;
+  if (back) { /* 지나온 길은 이미 하나 줄였다 */ }
   else if (state.lastHash && state.lastHash !== now) { state.hist.push(state.lastHash); if (state.hist.length > 50) state.hist.shift(); }
   state.lastHash = now;
   const h = (location.hash || '').slice(1);
@@ -2001,21 +2067,32 @@ function route() {
   let v = 'overview', code = '';
   if (h === 'documents' || h === 'checks' || h === 'depts' || h === 'receipts' || h === 'changes' || h === 'memos') v = h;
   else if (h.startsWith('p-') && state.byCode.has(h.slice(2))) { v = 'program'; code = h.slice(2); }
-  if (prev === 'overview' && v !== 'overview') state.ovScroll = window.scrollY;
   state.view = v; state.code = code;
   renderMast();
   renderShell();
-  if (v === 'overview' && prev === 'program') window.scrollTo(0, state.ovScroll || 0);
-  else if (v === 'program') window.scrollTo(0, 0);
+  if (back || (v === 'overview' && prev === 'program')) window.scrollTo(0, state.pos[now] || 0);
+  else if (v === 'program' || window.scrollY > $('#mainTop').offsetTop) window.scrollTo(0, 0);
 }
-function renderShell() {
+// 한 화면을 그리다 문제가 생겨도 나머지 화면과 등록은 그대로 쓸 수 있게 한다.
+let brokenView = false;
+function safely(draw) {
+  try { draw(); brokenView = false; }
+  catch (e) {
+    console.error('[현황판] 화면을 그리지 못했습니다', state.view, e);
+    brokenView = true;
+    $('#view').innerHTML = '<p class="empty">이 화면을 그리지 못했습니다. 다른 탭은 그대로 쓸 수 있습니다.<br><button type="button" class="btn" id="redraw">다시 그리기</button></p>';
+  }
+}
+function renderShell() { safely(drawShell); }
+function renderBody() { safely(brokenView ? drawShell : drawBody); }
+function drawShell() {
   if (state.view === 'overview') overviewShell();
   else if (state.view === 'documents') documentsShell();
   else if (state.view === 'receipts') receiptsShell();
   else if (state.view === 'changes') changesShell();
-  else renderBody();
+  else drawBody();
 }
-function renderBody() {
+function drawBody() {
   if (state.view === 'overview') overviewBody();
   else if (state.view === 'documents') documentsBody();
   else if (state.view === 'receipts') receiptsBody();
@@ -2154,6 +2231,7 @@ function progRowHTML(p) {
 }
 const STAGE_NAMES = ['문서 없음', '추진계획 보고', '추진계획 알림', '사업비 청구', '지출결의', '결과보고'];
 function overviewBody() {
+  showClear();
   if (!$('#ledger')) return;
   const f = state.filters;
   const list = visiblePrograms(false);
@@ -2211,7 +2289,7 @@ function overviewBody() {
 
   let html = ledgerHeadHTML();
   if (!list.length) {
-    html += `<tbody><tr><td colspan="8" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : '조건에 맞는 프로그램이 없습니다. 검색어나 필터를 바꿔 보세요.'}</td></tr></tbody>`;
+    html += `<tbody><tr><td colspan="8" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : '조건에 맞는 프로그램이 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>'}</td></tr></tbody>`;
   }
   for (const [area, ps] of bucket(list, 'area')) {
     const aOpen = forceOpen || !state.closedAreas.has(area);
@@ -2445,6 +2523,7 @@ function receiptsShell() {
   receiptsBody();
 }
 function receiptsBody() {
+  showClear();
   const box = $('#rcTable');
   if (!box) return;
   if (!state.docsLoaded) { $('#rcTiles').innerHTML = '<span class="pipe-k">세부 프로그램별 접수 현황</span>'; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
@@ -2485,7 +2564,7 @@ function receiptsBody() {
     return out.map(esc).join('<br>');
   };
   let html = `<thead><tr><th scope="col">세부 프로그램 · 주관 부서</th><th scope="col" class="num">예산</th>${RECEIPTS.map(c => `<th scope="col" class="rc-c">${c.label}</th>`).join('')}<th scope="col">비고</th></tr></thead>`;
-  if (!list.length) html += `<tbody><tr><td colspan="7" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : !state.docsLoaded ? '등록 문서를 불러오는 중입니다.' : rows.length ? '여기에 해당하는 프로그램이 없습니다.' : '조건에 맞는 프로그램이 없습니다. 검색어나 필터를 바꿔 보세요.'}</td></tr></tbody>`;
+  if (!list.length) html += `<tbody><tr><td colspan="7" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : !state.docsLoaded ? '등록 문서를 불러오는 중입니다.' : rows.length ? '여기에 해당하는 프로그램이 없습니다.' : '조건에 맞는 프로그램이 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>'}</td></tr></tbody>`;
   for (const area of state.areas) {
     const l = list.filter(x => x.p.area === area);
     if (!l.length) continue;
@@ -2517,6 +2596,7 @@ function changesShell() {
   changesBody();
 }
 function changesBody() {
+  showClear();
   const box = $('#bcTable');
   if (!box) return;
   if (!state.docsLoaded) { $('#bcTiles').innerHTML = '<span class="pipe-k">예산이 바뀐 세부 프로그램</span>'; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
@@ -2573,6 +2653,7 @@ function documentsShell() {
   documentsBody();
 }
 function documentsBody() {
+  showClear();
   const box = $('#docBody');
   if (!box) return;
   const f = state.docFilter, qn = normText(f.q);
@@ -2585,7 +2666,7 @@ function documentsBody() {
   }).sort(byDateDesc);
   if (!state.docsLoaded) { box.innerHTML = '<div class="card empty">등록 문서를 불러오는 중입니다.</div>'; return; }
   if (!list.length) {
-    box.innerHTML = `<div class="card empty">${state.docs.length ? '조건에 맞는 문서가 없습니다.' : ('아직 등록한 문서가 없습니다.' + (state.canWrite ? ' 위에서 결재 화면 캡처나 PDF를 올려 보세요.' : ''))}</div>`;
+    box.innerHTML = `<div class="card empty">${state.docs.length ? '조건에 맞는 문서가 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>' : ('아직 등록한 문서가 없습니다.' + (state.canWrite ? ' 위에서 결재 화면 캡처나 PDF를 올려 보세요.' : ''))}</div>`;
     return;
   }
   const sum = list.reduce((s, d) => s + toInt(d.amount), 0);
@@ -3405,6 +3486,18 @@ async function registerItem(item, btn) {
 // ── 문서 열기·고치기 ────────────────────────────────────────────────
 function showDialog() { const dlg = $('#dlg'); if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
 function closeDialog() { const dlg = $('#dlg'); if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; }
+// 문서 내용을 견줄 수 있는 한 줄로. 고친 것이 있는지, 그 사이 다른 사람이 고쳤는지 본다.
+const docPrint = doc => JSON.stringify(cleanDoc(draftFromDoc(doc)));
+const dlgDirty = () => { const s = state.dlg; return !!(s && s.base && state.canWrite && JSON.stringify(cleanDoc(s.draft)) !== s.base); };
+function leaveDialog(why) {
+  const s = state.dlg, b = $('#dlg .d-head [data-act="close"]');
+  if (why === 'outside' && (state.sync || state.xl)) return;   // 맞춰 보기·엑셀 반영은 바깥을 눌러서는 닫지 않는다
+  if (!dlgDirty() || (s.leaveArm && why !== 'outside')) { closeDialog(); return; }
+  s.leaveArm = true;
+  if (b) b.textContent = '저장하지 않고 닫기';
+  toast('고친 내용을 아직 저장하지 않았습니다.');
+  setTimeout(() => { if (state.dlg === s) { s.leaveArm = false; if (b && b.isConnected) b.textContent = '닫기'; } }, 6000);
+}
 function openDoc(id) {
   const doc = state.docs.find(d => d.id === id);
   if (!doc) return;
@@ -3417,7 +3510,7 @@ function openDoc(id) {
     <div class="flags d-flags" id="dlgFlags" data-t="d:${esc(id)}">${flagsHTML('d:' + id)}</div>
     <div class="d-grid">${img}<div class="q-body">${state.canWrite ? '' : `<p class="msg info">${WEB ? '웹 현황판에서는 볼 수만 있습니다. 고칠 내용은 Claude 현황판에서 고친 뒤 다시 보내면 반영됩니다.' : '보기 전용으로 열려 있어 고칠 수 없습니다.'}</p>`}<div class="q-form"${state.canWrite ? '' : ' inert'}></div>
     ${state.canWrite ? '<div class="q-actions"><button type="button" class="btn primary" data-act="save">고친 내용 저장</button><button type="button" class="btn danger" data-act="delete">이 문서 삭제</button></div>' : ''}</div></div>`;
-  state.dlg = { id, draft, doc, armed: false, form: mountForm($('.q-form', dlg), draft, 'e', id) };
+  state.dlg = { id, draft, doc, armed: false, base: docPrint(doc), form: mountForm($('.q-form', dlg), draft, 'e', id) };
   showDialog();
 }
 function zoom(src) {
@@ -3429,6 +3522,12 @@ async function saveDoc(btn) {
   const s = state.dlg;
   const v = validateDraft(s.draft, s.id);
   if (v.block.length) { toast(v.block[0]); return; }
+  const cur = state.docs.find(d => d.id === s.id), seen = cur ? docPrint(cur) : '';
+  if (seen !== s.base && s.over !== seen) {
+    s.over = seen; btn.textContent = cur ? '내 내용으로 덮어쓰기' : '다시 등록하기';
+    toast(cur ? '이 문서를 여는 동안 다른 사람이 먼저 고쳤습니다. 한 번 더 누르면 내 내용으로 바뀝니다.' : '이 문서를 여는 동안 다른 사람이 지웠습니다. 한 번 더 누르면 다시 등록됩니다.');
+    return;
+  }
   btn.disabled = true;
   const data = cleanDoc(s.draft);
   data.updatedAt = new Date().toISOString();
@@ -3839,8 +3938,25 @@ function bindGlobal() {
     else if (d.mf) { state.mf.done = d.mf === 'done'; memosView(); }
     else if (d.mcolor !== undefined) { state.mf.color = d.mcolor; memosView(); }
   }, true);
-  $('#memoDlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-  $('#toast').addEventListener('click', e => { if (e.target.id === 'toastAct' && toastAct) { const fn = toastAct.fn; toastAct = null; $('#toast').hidden = true; fn(); } });
+  $('#memoDlg').addEventListener('click', e => { if (e.target === e.currentTarget && !memoTyped()) e.currentTarget.close(); });
+  $('#memoDlg').addEventListener('close', e => { const x = $('#memoText'); if (x && e.target.dataset.id === '') state.memoDraft = x.value.trim() ? { target: e.target.dataset.t, text: x.value } : null; });
+  $('#clearF').addEventListener('click', clearFilters);
+  $('#toTop').addEventListener('click', () => { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+  let topT = 0;
+  window.addEventListener('scroll', () => { if (!topT) topT = requestAnimationFrame(() => { topT = 0; $('#toTop').hidden = window.scrollY < 700; }); }, { passive: true });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // / 키로 검색칸에 바로 간다
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    e.preventDefault(); window.scrollTo(0, 0); $('#topQ').focus(); $('#topQ').select();
+  });
+  // 저장하지 않은 것이 있을 때만 닫기 전에 묻는다
+  window.addEventListener('beforeunload', e => {
+    const typed = q => q.file || cleanDoc(q.draft).title || cleanDoc(q.draft).amount || cleanDoc(q.draft).programCode;
+    if (state.queue.some(typed) || dlgDirty() || memoTyped() || (state.sync && state.sync.busy) || (state.xl && state.xl.busy)) { e.preventDefault(); e.returnValue = ''; }
+  });
+  $('#toast').addEventListener('click', e => { if (e.target.id === 'toastAct' && toastAct) { const fn = toastAct.fn; toastAct = null; hideToast(); fn(); } });
   $('#pickBtn').addEventListener('click', () => $('#fileInput').click());
   $('#fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
   $('#manualBtn').addEventListener('click', () => {
@@ -3887,7 +4003,7 @@ function bindGlobal() {
 
   const view = $('#view');
   view.addEventListener('click', e => {
-    const pb = e.target.closest('.pipe-b');
+    const pb = e.target.closest('#pipe .pipe-b');
     if (pb) { state.filters.stage = state.filters.stage === pb.dataset.stage ? '' : pb.dataset.stage; overviewBody(); return; }
     const seg = e.target.closest('.seg-b');
     if (seg && seg.dataset.area !== undefined) { state.filters.area = seg.dataset.area; overviewBody(); return; }
@@ -3912,6 +4028,8 @@ function bindGlobal() {
       else { state.delArm = ''; removeDocs([del.dataset.del]); }
       return;
     }
+    if (e.target.closest('[data-clear]')) { clearFilters(); return; }
+    if (e.target.id === 'redraw') { renderShell(); return; }
     if (e.target.closest('.doc-chk') || e.target.id === 'chkAll') return;
     if (e.target.id === 'clearSel') { state.docSel.clear(); docBar(); return; }
     if (e.target.id === 'delSel') {
@@ -3945,11 +4063,11 @@ function bindGlobal() {
 
   const dlg = $('#dlg');
   dlg.addEventListener('click', e => {
-    if (e.target === dlg) { closeDialog(); return; }
+    if (e.target === dlg) { leaveDialog('outside'); return; }
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const act = b.dataset.act;
-    if (act === 'close') closeDialog();
+    if (act === 'close') leaveDialog('button');
     else if (act === 'zoom-saved') zoom(b.querySelector('img').getAttribute('src'));
     else if (act === 'save') saveDoc(b);
     else if (act === 'delete') deleteDoc(b);
@@ -3977,6 +4095,7 @@ function bindGlobal() {
     renderSyncDlg();
     dlg.scrollTop = top; if ($('.sy-body', dlg)) $('.sy-body', dlg).scrollTop = keep;
   });
+  dlg.addEventListener('cancel', e => { if (e.target === dlg && dlgDirty() && !state.dlg.leaveArm) { e.preventDefault(); leaveDialog('key'); } });
   dlg.addEventListener('close', () => { dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; });
   const z = $('#zoomDlg');
   z.addEventListener('click', e => {

@@ -36,6 +36,45 @@ function when(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 const newId = () => "w" + Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join("");
+/* 저장이 서버에 닿았는지 지켜본다. 인터넷이 끊기면 Firebase는 저장을 쥐고 있다가 다시 연결될 때 보내므로,
+   오래 기다리게 하지 않고 '밀린 저장'으로 알린다. 그동안 이 창을 닫으면 사라지므로 닫기 전에 묻는다. */
+let sending = 0, late = 0, newVer = "", verHidden = false;
+async function sent(job) {
+  sending++;
+  let isLate = false, over = false, timer = 0;
+  const p = job.then(() => { over = true; }, e => { over = true; throw e; });
+  p.catch(e => { if (isLate) { console.error("[현황판] 밀린 저장 실패", e); note("밀려 있던 저장 가운데 서버가 받지 않은 것이 있습니다. 방금 넣은 내용을 확인해 주세요."); return true; } })
+    .then(bad => { sending--; if (isLate) { late--; if (!late && !bad) note("밀려 있던 저장을 모두 마쳤습니다."); } renderNet(); });
+  const wait = new Promise(done => { timer = setTimeout(done, late || navigator.onLine === false ? 300 : 7000); });
+  await Promise.race([p, wait]);
+  clearTimeout(timer);
+  if (!over) { isLate = true; late++; renderNet(); }
+}
+function renderNet() {
+  const el = $("wNet");
+  if (!el) return;
+  const off = navigator.onLine === false;
+  const text = !started ? "" : late ? `인터넷 연결이 고르지 않아 ${late}건이 아직 저장되지 않았습니다. 이 창을 닫지 마세요. 연결되면 저절로 저장됩니다.`
+    : off ? "인터넷이 끊겼습니다. 지금 보이는 자료는 마지막으로 받은 것입니다."
+    : newVer && !verHidden ? "현황판이 새로 고쳐졌습니다. 새로고침하면 바뀐 화면을 씁니다." : "";
+  if ((el.dataset.t || "") === text) return;
+  el.dataset.t = text;
+  el.hidden = !text;
+  el.classList.toggle("warn", !!(late || off));
+  el.innerHTML = text ? `<span>${text}</span>` + (late || off ? "" : '<button type="button" class="btn sm primary" id="wReload">새로고침</button><button type="button" class="btn sm ghost" id="wLater">나중에</button>') : "";
+}
+/* 새 버전 확인: 10분마다, 그리고 이 창으로 돌아올 때(2분에 한 번까지) */
+const MYV = (import.meta.url.match(/[?&]v=([0-9a-f]+)/) || [])[1] || "";
+let verAt = Date.now();
+async function checkVersion() {
+  if (!MYV || newVer || document.visibilityState !== "visible" || navigator.onLine === false || Date.now() - verAt < 12e4) return;
+  verAt = Date.now();
+  try {
+    const r = await fetch(location.pathname + "?t=" + verAt, { cache: "no-store" });
+    const v = r.ok ? (((await r.text()).match(/web\.js\?v=([0-9a-f]+)/) || [])[1] || "") : "";
+    if (v && v !== MYV) { newVer = v; renderNet(); }
+  } catch (e) { /* 다음에 다시 본다 */ }
+}
 const denied = e => !!e && (e.code === "permission-denied" || e.code === "unauthenticated");
 
 let db = null;
@@ -80,6 +119,18 @@ function build() {
   load.className = "wload"; load.id = "wLoad"; load.hidden = true;
   load.innerHTML = `<p id="wLoadText" role="status">현황판을 불러오는 중입니다.</p><button type="button" class="btn" id="wLoadLeave" hidden>팀 암호 다시 넣기</button>`;
   document.body.insertBefore(load, document.body.firstChild);
+
+  const net = document.createElement("div");
+  net.className = "net"; net.id = "wNet"; net.hidden = true; net.setAttribute("role", "status");
+  document.body.append(net);
+  net.addEventListener("click", e => {
+    if (e.target.id === "wReload") location.replace(location.pathname + "?r=" + newVer + location.hash);
+    if (e.target.id === "wLater") { verHidden = true; renderNet(); }
+  });
+  for (const t of ["online", "offline"]) window.addEventListener(t, renderNet);
+  window.addEventListener("beforeunload", e => { if (sending) { e.preventDefault(); e.returnValue = ""; } });
+  document.addEventListener("visibilitychange", checkVersion);
+  setInterval(checkVersion, 6e5);
 
   const panel = document.createElement("section");
   panel.className = "wpanel"; panel.id = "wPanel"; panel.setAttribute("aria-label", "웹 현황판 상태");
@@ -216,6 +267,7 @@ function maybeStart() {
   mode("app");
   renderPanel();
   window.__boardApp.start();
+  renderNet();
 }
 // 예전 방식(전송 파일을 통째로 조각내 담던 것)의 자료가 남아 있으면 문서별로 옮긴다.
 const isLegacy = (id, d) => (id === "head" && d && d.kind === "head") || (/^p-/.test(id) && d && d.kind === "part");
@@ -259,7 +311,7 @@ async function checkLegacy(m) {
 }
 async function savePrograms(list) {
   const clean = list.map(p => { const o = {}; for (const k of Object.keys(p)) if (k[0] !== "_") o[k] = p[k]; return o; });
-  await setDoc(ref("meta", "programs"), { json: JSON.stringify(clean), updatedAt: new Date().toISOString(), count: clean.length });
+  await sent(setDoc(ref("meta", "programs"), { json: JSON.stringify(clean), updatedAt: new Date().toISOString(), count: clean.length }));
 }
 
 /* ---------- 위쪽 띠 ---------- */
@@ -305,7 +357,7 @@ async function saveRelay() {
   if (url === null) { $("wpRes").textContent = "주소가 올바르지 않습니다. https://로 시작하는 주소를 넣어 주세요."; return; }
   if (url && !(await testRelay(url))) return;
   try {
-    await setDoc(ref("meta", "config"), Object.assign({}, config, { relayUrl: url, updatedAt: new Date().toISOString() }));
+    await sent(setDoc(ref("meta", "config"), Object.assign({}, config, { relayUrl: url, updatedAt: new Date().toISOString() })));
     $("wpRes").textContent = url ? "저장했습니다. 이제 캡처·PDF를 올리면 Claude가 읽습니다." : "자동 읽기를 껐습니다.";
   } catch (e) {
     $("wpRes").textContent = denied(e) ? "저장 공간에 쓸 권한이 없어 저장하지 못했습니다." : "저장하지 못했습니다. 다시 눌러 주세요.";
@@ -369,15 +421,25 @@ async function askClaude(prompt, opts) {
   }
   content.push({ type: "text", text: prompt });
   const body = JSON.stringify({ model: MODEL, max_tokens: 4096, messages: [{ role: "user", content }] });
-  let r;
+  // 중계 서버가 대답하지 않으면 끝없이 기다리지 않는다
+  let r, slow = false;
+  const ctl = new AbortController(), stop = () => ctl.abort(), limit = setTimeout(() => { slow = true; stop(); }, 150000);
+  if (o.signal) { if (o.signal.aborted) stop(); else o.signal.addEventListener("abort", stop); }
+  const tooSlow = () => Object.assign(new Error("timeout"), { userMessage: "문서를 읽는 데 너무 오래 걸려 멈췄습니다. 다시 읽기를 누르거나 직접 입력해 주세요." });
   try {
-    r = await fetch(url + "/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-team-code": room }, body, signal: o.signal });
+    r = await fetch(url + "/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-team-code": room }, body, signal: ctl.signal });
   } catch (e) {
+    clearTimeout(limit);
+    if (slow) throw tooSlow();
     if (o.signal && o.signal.aborted) throw { code: "cancelled" };
     throw Object.assign(new Error("network"), { userMessage: "중계 서버에 연결하지 못했습니다. 인터넷 연결과 「읽기 설정」의 주소를 확인한 뒤 다시 읽기를 눌러 주세요." });
   }
   let j = null;
   try { j = await r.json(); } catch (e) { j = null; }
+  clearTimeout(limit);
+  if (o.signal) o.signal.removeEventListener("abort", stop);
+  if (slow) throw tooSlow();
+  if (o.signal && o.signal.aborted) throw { code: "cancelled" };
   if (!r.ok) throw relayError(r.status, j);
   if (!j) throw { code: "empty_completion" };
   if (j.stop_reason === "refusal") throw { code: "refused" };
@@ -395,10 +457,10 @@ function wref(coll, id, isNew) {
       const d = clone(data || {});
       delete d.imageId;          // 원본 그림은 웹에 두지 않는다
       if (isNew && coll === "docs" && !d.source) d.source = "web";   // 웹에서 새로 등록한 문서 표시
-      try { await setDoc(ref(coll, id), d); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
+      try { await sent(setDoc(ref(coll, id), d)); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
     },
     async delete() {
-      try { await deleteDoc(ref(coll, id)); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
+      try { await sent(deleteDoc(ref(coll, id))); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
     }
   };
 }
@@ -437,6 +499,7 @@ window.claude = { use: name => Promise.resolve(name === "sample" ? (config.relay
 window.__board = { programs: () => clone(programs || []), savePrograms };
 
 /* ---------- 시작 ---------- */
+if (/^\?r=[0-9a-f]+$/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);   // 새로고침 안내로 다시 연 주소는 원래대로
 build();
 try {
   db = getFirestore(initializeApp(CFG));
