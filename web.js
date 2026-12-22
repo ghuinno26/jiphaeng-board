@@ -60,7 +60,7 @@ function build() {
   const gate = document.createElement("section");
   gate.className = "wgate"; gate.id = "wGate"; gate.hidden = true;
   gate.innerHTML = `<div class="wgate-card">
-    <div class="wgate-brand"><span class="seal" aria-hidden="true">집행</span><h1>혁신지원사업 집행 현황판</h1></div>
+    <div class="wgate-brand"><span class="mark" aria-hidden="true"></span><h1>혁신지원사업 집행 현황판</h1></div>
     <p>팀 암호를 넣으면 현황판이 열립니다. 이 기기에서는 한 번만 넣으면 됩니다.</p>
     <form id="wPassForm" class="wgate-form" autocomplete="off">
       <label for="wPass">팀 암호</label>
