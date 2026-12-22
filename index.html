@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=ea7fa361d3">
-<script type="module" src="web.js?v=ea7fa361d3"></script>
+<link rel="stylesheet" href="web.css?v=256c346cb5">
+<script type="module" src="web.js?v=256c346cb5"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
@@ -410,11 +410,38 @@ table.rc{min-width:1020px}
 .ledger.rc .num{padding-right:20px}
 .rc .linkish{color:var(--ink);text-decoration-color:var(--line-strong)}
 .rc .linkish:hover{color:var(--accent);text-decoration-color:currentColor}
-.rc .rc-n{margin-left:6px;font-size:13px;color:var(--muted)}
-.rc .chip{margin-left:0}
-.rc .rc-c .linkish + .chip,.rc .rc-c .rc-n + .chip{margin-left:6px}
+.rc-n{margin-left:6px;font-weight:400;letter-spacing:0;font-size:13px;color:var(--muted)}
+.vers{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 10px;align-items:center;min-height:24px}
+.vers .v-k{font-size:13px;color:var(--muted)}
+.vers .v-k.now{color:var(--ink-2);font-weight:500}
 .rc .rc-note{min-width:180px;font-size:13.5px;color:var(--muted);line-height:1.45}
 .rc-list > b{font-weight:600;color:var(--ink-2)}
+
+/* 예산 변경 */
+table.bc{min-width:980px}
+.bc .linkish{color:var(--ink);text-decoration-color:var(--line-strong)}
+.bc .linkish:hover{color:var(--accent);text-decoration-color:currentColor}
+.bc .vers{grid-template-columns:auto auto auto;gap:3px 14px}
+.bc .vers .num{padding:0;width:auto;min-width:92px}
+.bc .vers .num.old{color:var(--muted)}
+.bc .area-row th{padding:8px 16px;font-size:15px;font-weight:600}
+.bc .bc-p > *{background:var(--surface-2);font-size:13.5px;color:var(--ink-2)}
+.bc .bc-p th{font-weight:500}
+.bc .bc-p .code{margin-right:8px}
+.ledger.bc .prow .bc-h{padding-left:32px}
+.bc .bc-p .neg{color:var(--crit)}
+.ledger.bc .prow td{vertical-align:top;padding-block:10px}
+.ledger.bc .num{width:auto;padding-inline:10px}
+.bc .rate{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.bc-t{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:2px 0;border:0;background:none;color:var(--accent);font-size:13px;cursor:pointer}
+.bc-t:hover{text-decoration:underline}
+.bc .bc-d > td{padding:0 16px 16px 32px;background:var(--surface)}
+.bc .prow:has([aria-expanded="true"]) > td{border-bottom-color:transparent}
+.bc-items{width:auto;min-width:min(100%,520px);border-collapse:separate;border-spacing:0;font-size:13.5px;border:1px solid var(--line);border-radius:var(--r)}
+.ledger .bc-items th,.ledger .bc-items td{padding:6px 14px;width:auto;min-width:0;border-bottom:1px solid var(--line);position:static;background:none}
+.ledger .bc-items thead th{font-size:13px;border-top:0;border-bottom-color:var(--line-strong)}
+.ledger .bc-items tbody tr:last-child > *{border-bottom:0}
+.bc-items .hit{background:var(--accent-soft)!important;font-weight:600}
 
 /* 프로그램 상세 */
 .pd-head{display:flex;flex-direction:column;gap:8px;padding:20px 24px}
@@ -572,8 +599,8 @@ dialog.dlg::backdrop{background:var(--backdrop)}
 }
 @media (max-width:560px){
   .drop-text span,.tabs a svg,#tabDocs{display:none}
-  .tabs{gap:0;justify-content:space-between}
-  .tabs a{padding:0 6px;gap:4px;font-size:14.5px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}
+  .tabs a{padding:0 6px;gap:6px;justify-content:center}
   #fDept,#fQ,#dQ{width:auto;flex:1 1 140px}
   .sum-row{grid-template-columns:34px minmax(0,1fr);gap:2px 12px}
   .sum-row .v{grid-column:2;text-align:left;min-width:0}
@@ -608,6 +635,7 @@ dialog.dlg::backdrop{background:var(--backdrop)}
       <a href="#overview" data-view="overview"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg><span class="t">집행 현황</span></a>
       <a href="#depts" data-view="depts"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path></svg><span class="t">부서별</span></a>
       <a href="#receipts" data-view="receipts"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 13h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.5L2 13v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5l-3.5-7.5A2 2 0 0 0 16.7 4.4H7.3a2 2 0 0 0-1.8 1.1z"></path></svg><span class="t">접수 현황</span></a>
+      <a href="#changes" data-view="changes"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V5"></path><path d="M3 9l4-4 4 4"></path><path d="M17 4v15"></path><path d="M13 15l4 4 4-4"></path></svg><span class="t">예산 변경</span></a>
       <a href="#documents" data-view="documents"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg><span class="t">등록 문서</span><span class="count" id="tabDocs">0</span></a>
       <a href="#checks" data-view="checks"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span class="t">점검</span><span class="count" id="tabChecks">0</span></a>
     </nav>
@@ -827,30 +855,87 @@ function aggregate(docs) {
   }
   return agg;
 }
+// 계획의 차수. 0은 당초 계획, 1부터 수정 계획이다. 제목에 「2차 수정」처럼 숫자가 있으면 그 숫자를,
+// 「수정」이라고만 적혀 있으면 앞선 수정 다음 차수로 본다. 알림은 짝이 되는 보고의 차수를 따른다.
+function revNo(title) {
+  const m = String(title || '').replace(/\s+/g, '').match(/(\d{1,2})차(?:수정|변경)|(?:수정|변경)\(?(\d{1,2})차/);
+  return m ? +(m[1] || m[2]) : 0;
+}
+// 결재 문서 없이 계획 금액만 고쳐 둔 기록. 접수한 문서로 세지 않는다.
+const isAdjust = d => /^\s*\[계획 금액 조정\]/.test(String((d && d.title) || ''));
+const revLabel = n => (n % 1 ? '금액 조정' : n ? n + '차 수정' : '당초');
+function planVersions(docs) {
+  const order = (a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999'));
+  const every = (docs || []).filter(d => d.type === 'report' || d.type === 'notice'), plans = every.filter(d => !isAdjust(d));
+  const no = new Map(), used = new Set();
+  let last = 0;
+  const reports = plans.filter(d => d.type === 'report').sort(order), notices = plans.filter(d => d.type === 'notice').sort(order);
+  for (const d of reports) { if (!d.revised) { no.set(d, 0); continue; } const n = revNo(d.title) || last + 1; no.set(d, n); last = Math.max(last, n); }
+  last = 0;
+  for (const d of notices) {
+    if (!d.revised) { no.set(d, 0); continue; }
+    let n = revNo(d.title);
+    if (!n) {
+      const ref = normText(d.refNo), free = reports.filter(r => r.revised && !used.has(r) && !revNo(r.title));
+      const r = (ref && free.find(x => normText(x.docNo) === ref)) || free.find(x => toInt(x.amount) === toInt(d.amount) && (!x.date || !d.date || x.date <= d.date)) || null;
+      if (r) used.add(r);
+      n = r ? no.get(r) : last + 1;
+    }
+    no.set(d, n); last = Math.max(last, n);
+  }
+  // 조정 기록은 그날까지의 마지막 차수 바로 뒤에 둔다.
+  for (const d of every) if (isAdjust(d)) no.set(d, Math.max(0, ...plans.filter(x => (x.date || '') <= (d.date || '9999')).map(x => no.get(x))) + 0.5);
+  const by = new Map();
+  for (const d of every) { const n = no.get(d); let v = by.get(n); if (!v) { v = { no: n, label: revLabel(n), adjust: n % 1 !== 0, docs: [] }; by.set(n, v); } v.docs.push(d); }
+  const out = [...by.values()].sort((a, b) => a.no - b.no);
+  for (const v of out) {
+    const paired = pairPlans(v.docs);
+    v.reports = v.docs.filter(d => d.type === 'report').sort(order); v.notices = v.docs.filter(d => d.type === 'notice').sort(order);
+    v.date = v.docs.map(d => d.date).filter(Boolean).sort()[0] || '';
+    v.amount = 0; v.items = new Map();
+    for (const d of v.docs) {
+      if (paired.has(d)) continue;
+      v.amount += toInt(d.amount);
+      for (const it of (Array.isArray(d.items) ? d.items : [])) { const a = toInt(it && it.amount); if (!a) continue; const name = String((it && it.name) || '').trim(), k = normItem(name) || '_none', o = v.items.get(k) || { name: name || '항목 미지정', amount: 0 }; o.amount += a; v.items.set(k, o); }
+    }
+  }
+  return out;
+}
+// 예산 변경: 수정 계획이 있는 프로그램에서 처음과 지금의 총액, 항목별 금액을 견준다.
+// kind는 up(늘어남) · down(줄어듦) · items(총액은 같고 항목만 바뀜) · same(금액은 그대로) · alone(견줄 앞선 계획이 없음).
+function budgetChange(docs) {
+  const vs = planVersions(docs);
+  if (!vs.some(v => v.no > 0)) return null;
+  const a = vs[0], z = vs[vs.length - 1], keys = [];
+  for (const v of vs) for (const k of v.items.keys()) if (!keys.includes(k)) keys.push(k);
+  const rows = keys.map(k => { const at = vs.map(v => (v.items.get(k) || { amount: 0 }).amount); return { name: [...vs].reverse().map(v => v.items.get(k)).find(Boolean).name, at, diff: at[at.length - 1] - at[0], moved: at.some((x, i) => i && x !== at[i - 1]) }; });
+  const diff = z.amount - a.amount, moved = vs.some((v, i) => i && v.amount !== vs[i - 1].amount);
+  const kind = vs.length < 2 ? 'alone' : diff > 0 ? 'up' : diff < 0 ? 'down' : moved || rows.some(r => r.moved) ? 'items' : 'same';
+  return { versions: vs, rows, first: a.amount, now: z.amount, diff, kind };
+}
 // 접수 현황: 세부 프로그램 하나에 계획 보고·계획 알림·결과 보고·결과 알림이 들어왔는지.
-// state는 ok(들어옴) · part(짝이 되는 문서보다 건수가 적음) · gap(뒤 문서는 있는데 없음) · none(아직 없음).
+// 계획은 차수(당초·1차 수정…)마다 보고와 알림을 맞춰 본다. state는 ok(모두 들어옴) · part(어느 차수가 빠짐) ·
+// gap(뒤 문서는 있는데 하나도 없음) · none(아직 없음).
 const RECEIPTS = [
-  { key: 'planReport', label: '계획 보고', pair: 'planNotice' },
-  { key: 'planNotice', label: '계획 알림', pair: 'planReport' },
-  { key: 'resReport', label: '결과 보고', pair: 'resNotice' },
-  { key: 'resNotice', label: '결과 알림', pair: 'resReport' }
+  { key: 'planReport', label: '계획 보고', type: 'report' },
+  { key: 'planNotice', label: '계획 알림', type: 'notice' },
+  { key: 'resReport', label: '결과 보고' },
+  { key: 'resNotice', label: '결과 알림' }
 ];
 function receiptOf(docs) {
-  const by = { planReport: [], planNotice: [], resReport: [], resNotice: [] };
-  let spent = 0;
-  for (const d of docs || []) {
-    if (d.type === 'report') by.planReport.push(d);
-    else if (d.type === 'notice') by.planNotice.push(d);
-    else if (d.type === 'result') by[resultKind(d.title) === 'notice' ? 'resNotice' : 'resReport'].push(d);
-    else if (d.type === 'request' || d.type === 'expense') spent++;
-  }
+  const all = docs || [], late = (a, b) => String(b.date || '').localeCompare(String(a.date || ''));
+  const spent = all.filter(d => d.type === 'request' || d.type === 'expense').length;
+  const versions = planVersions(all), plans = versions.filter(v => !v.adjust), adjusts = versions.filter(v => v.adjust);
+  const res = k => all.filter(d => d.type === 'result' && resultKind(d.title) === k).sort(late);
+  const by = { planReport: plans.flatMap(v => v.reports), planNotice: plans.flatMap(v => v.notices), resReport: res('report'), resNotice: res('notice') };
   const n = k => by[k].length, results = n('resReport') + n('resNotice');
   const later = { planReport: n('planNotice') + spent + results, planNotice: spent + results, resReport: n('resNotice'), resNotice: 0 };
-  const out = { spent, slots: {} };
+  const out = { spent, plans, adjusts, slots: {} };
   for (const r of RECEIPTS) {
-    const list = by[r.key].slice().sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
-    const short = n(r.key) ? Math.max(0, n(r.pair) - n(r.key)) : 0;
-    out.slots[r.key] = { docs: list, n: list.length, short, state: list.length ? (short ? 'part' : 'ok') : later[r.key] ? 'gap' : 'none' };
+    // 보고가 없는 차수의 알림은 빠진 것이고, 알림이 없는 차수는 뒤 차수의 문서가 이미 있을 때만 빠진 것이다.
+    const rows = r.type ? plans.map((v, i) => { const l = (r.type === 'report' ? v.reports : v.notices).slice().sort(late), other = r.type === 'report' ? v.notices : v.reports; return { label: v.label, docs: l, less: l.length ? Math.max(0, other.length - l.length) : 0, state: l.length ? 'ok' : r.type === 'report' || i < plans.length - 1 ? 'gap' : 'none' }; }) : [];
+    const have = n(r.key), short = rows.filter(x => !x.docs.length || x.less).length;
+    out.slots[r.key] = { docs: by[r.key], n: have, rows, short: have ? short : 0, state: have ? (short ? 'part' : 'ok') : later[r.key] ? 'gap' : 'none' };
   }
   out.check = RECEIPTS.some(r => out.slots[r.key].state === 'gap' || out.slots[r.key].state === 'part');
   return out;
@@ -1277,7 +1362,7 @@ const state = {
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '' },
   open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
-  docFilter: { type: '', q: '' }, rc: { area: '', dept: '', q: '', miss: '', zero: false }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
+  docFilter: { type: '', q: '' }, rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -1505,7 +1590,7 @@ function renderMast() {
   $('#mastSub').textContent = state.loadError
     ? '프로그램 목록을 불러오지 못했습니다. 페이지를 다시 열어 주세요.'
     : `2차년도(2026) · 세부 프로그램 ${n}개 중 예산 편성 ${nb}개 · 등록 문서 ${state.docsLoaded ? state.docs.length + '건' : '불러오는 중'}`;
-  $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', documents: '등록 문서', checks: '점검', program: '프로그램 상세' })[state.view] || '집행 현황';
+  $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', changes: '예산 변경', documents: '등록 문서', checks: '점검', program: '프로그램 상세' })[state.view] || '집행 현황';
   $('#tabDocs').textContent = state.docs.length;
   const tc = $('#tabChecks');
   tc.textContent = state.checks.length;
@@ -1555,7 +1640,7 @@ function route() {
   const h = (location.hash || '').slice(1);
   const prev = state.view;
   let v = 'overview', code = '';
-  if (h === 'documents' || h === 'checks' || h === 'depts' || h === 'receipts') v = h;
+  if (h === 'documents' || h === 'checks' || h === 'depts' || h === 'receipts' || h === 'changes') v = h;
   else if (h.startsWith('p-') && state.byCode.has(h.slice(2))) { v = 'program'; code = h.slice(2); }
   if (prev === 'overview' && v !== 'overview') state.ovScroll = window.scrollY;
   state.view = v; state.code = code;
@@ -1568,12 +1653,14 @@ function renderShell() {
   if (state.view === 'overview') overviewShell();
   else if (state.view === 'documents') documentsShell();
   else if (state.view === 'receipts') receiptsShell();
+  else if (state.view === 'changes') changesShell();
   else renderBody();
 }
 function renderBody() {
   if (state.view === 'overview') overviewBody();
   else if (state.view === 'documents') documentsBody();
   else if (state.view === 'receipts') receiptsBody();
+  else if (state.view === 'changes') changesBody();
   else if (state.view === 'checks') checksView();
   else if (state.view === 'depts') deptsView();
   else programView();
@@ -1969,6 +2056,9 @@ function deptsView() {
     ${detail}`;
 }
 
+// 문서 날짜를 누르면 그 문서가 열린다. 같은 칸에 여러 건이면 가장 늦은 것을 열고 건수를 적는다.
+const docDate = l => `<button type="button" class="linkish" data-open-doc="${esc(l[0].id)}" title="${esc(l[0].title || '')}">${l[0].date ? md(l[0].date) : '날짜 없음'}</button>${l.length > 1 ? `<span class="rc-n">${l.length}건</span>` : ''}`;
+
 // ── 접수 현황 ───────────────────────────────────────────────────────
 function receiptsShell() {
   const f = state.rc;
@@ -1982,8 +2072,8 @@ function receiptsShell() {
       <label class="chk" for="rZero"><input type="checkbox" id="rZero"${f.zero ? ' checked' : ''}> 예산 없는 프로그램 포함</label>
     </div>
     <div class="table-wrap"><table class="ledger rc" id="rcTable"></table></div>
-    <div class="legend rc-list" aria-hidden="true"><span>표시</span><span><b>10/12</b> 접수한 문서의 날짜(누르면 열림)</span><span><span class="chip late">빠짐</span> 뒤 단계 문서는 있는데 이 문서가 없음</span><span><span class="chip late">1건 부족</span> 보고와 알림의 건수가 맞지 않음</span><span><span class="chip">미접수</span> 아직 없음</span></div>
-    <p class="foot">현황판에 등록한 문서만 셉니다. 접수했더라도 등록하지 않은 문서는 없는 것으로 나옵니다. 결과 문서는 제목에 「알림」이 있으면 결과 알림, 없으면 결과 보고로 셉니다.</p>
+    <div class="legend rc-list" aria-hidden="true"><span>표시</span><span><b>10/12</b> 접수한 문서의 날짜(누르면 열림)</span><span><b>1차 수정</b> 수정 계획의 차수</span><span><span class="chip late">빠짐</span> 뒤 단계나 뒤 차수 문서는 있는데 이 문서가 없음</span><span><span class="chip">미접수</span> 아직 없음</span></div>
+    <p class="foot">현황판에 등록한 문서만 셉니다. 접수했더라도 등록하지 않은 문서는 없는 것으로 나옵니다. 결과 문서는 제목에 「알림」이 있으면 결과 알림, 없으면 결과 보고로 셉니다. 수정 계획의 차수는 제목의 숫자를 따르고, 숫자가 없으면 날짜 순서로 셉니다.</p>
     </section>`;
   for (const b of document.querySelectorAll('#view [data-rarea]')) b.addEventListener('click', () => { f.area = b.dataset.rarea; receiptsBody(); });
   $('#rDept').addEventListener('change', e => { f.dept = e.target.value; receiptsBody(); });
@@ -2009,7 +2099,7 @@ function receiptsBody() {
   $('#rcTiles').innerHTML = '<span class="pipe-k">세부 프로그램별 접수 현황<small>문서를 누르면 아직 접수되지 않은 프로그램만 봅니다</small></span>'
     + tile('', '전체', rows.length, '')
     + RECEIPTS.map(c => { const n = got(rows, c.key); return tile(c.key, c.label, n, `접수 · 미접수 ${rows.length - n}`, pct(n, rows.length)); }).join('')
-    + tile('check', '확인 필요', rows.filter(x => x.r.check).length, '빠짐·부족');
+    + tile('check', '확인 필요', rows.filter(x => x.r.check).length, '빠짐 등');
   const list = rows.filter(x => !f.miss || (f.miss === 'check' ? x.r.check : !x.r.slots[f.miss].n));
 
   // 계획서는 프로그램(N-1-1-1) 단위로 묶어 짜기도 하므로, 같은 프로그램의 다른 세부 프로그램에 계획이 있으면 비고에 적는다.
@@ -2019,14 +2109,16 @@ function receiptsBody() {
     const s = r.slots[c.key];
     if (s.state === 'gap') return '<td class="rc-c"><span class="chip late">빠짐</span></td>';
     if (s.state === 'none') return c.key.startsWith('plan') ? '<td class="rc-c"><span class="chip">미접수</span></td>' : '<td class="rc-c"><span class="dash" aria-label="아직 없음">–</span></td>';
-    const d = s.docs[0];
-    return `<td class="rc-c"><button type="button" class="linkish" data-open-doc="${esc(d.id)}" title="${esc(d.title || '')}">${d.date ? md(d.date) : '날짜 없음'}</button>${s.n > 1 ? `<span class="rc-n">${s.n}건</span>` : ''}${s.short ? `<span class="chip late">${s.short}건 부족</span>` : ''}</td>`;
+    const lack = v => (v && v.less ? ` <span class="chip late">${v.less}건 부족</span>` : '');
+    if (s.rows.length < 2) return `<td class="rc-c">${docDate(s.docs)}${lack(s.rows[0])}</td>`;
+    return `<td class="rc-c"><div class="vers">${s.rows.map((v, i) => `<span class="v-k${i === s.rows.length - 1 ? ' now' : ''}">${v.label}</span><span>${v.docs.length ? docDate(v.docs) + lack(v) : v.state === 'gap' ? '<span class="chip late">빠짐</span>' : '<span class="chip">미접수</span>'}</span>`).join('')}</div></td>`;
   };
   const note = (p, r) => {
     const out = [], none = !r.slots.planReport.n && !r.slots.planNotice.n;
     if (none && /접수/.test(p.status || '')) out.push(`목록 엑셀에는 「${p.status}」로 적혀 있음`);
     if (none && r.spent) out.push(`계획 없이 청구·지출 ${r.spent}건`);
     if (none && planned.get(p.pCode)) out.push(`같은 프로그램(${p.pCode})의 다른 세부 프로그램 ${planned.get(p.pCode)}개에 계획 있음`);
+    for (const v of r.adjusts) out.push(`결재 문서 없이 계획 금액만 조정한 기록 있음(${v.date ? md(v.date) : '날짜 없음'})`);
     if (p.budget === 0) out.push('예산 없음');
     return out.map(esc).join('<br>');
   };
@@ -2039,6 +2131,73 @@ function receiptsBody() {
       + l.map(({ p, r }) => `<tr class="prow"><td class="c-name"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a></td><td class="num">${dash(p.budget)}</td>${RECEIPTS.map(c => cell(r, c)).join('')}<td class="rc-note">${note(p, r)}</td></tr>`).join('') + '</tbody>';
   }
   box.innerHTML = html;
+}
+
+// ── 예산 변경 ───────────────────────────────────────────────────────
+const BC_KINDS = [['', '전체'], ['up', '늘어남'], ['down', '줄어듦'], ['items', '항목만 바뀜'], ['off', '목록 예산과 다름']];
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n));
+function changesShell() {
+  const f = state.bc;
+  $('#view').innerHTML = `
+    <section class="sheet" aria-label="예산이 바뀐 세부 프로그램">
+    <div class="pipe rc-tiles" id="bcTiles" role="group" aria-label="변경 종류별 프로그램 수"></div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="영역">${[''].concat(state.areas).map(a => `<button type="button" class="seg-b" data-barea="${esc(a)}">${a ? esc(a) : '전체 영역'}</button>`).join('')}</div>
+      <select class="in sm" id="bDept" aria-label="주관 부서"><option value="">주관 부서 전체</option>${deptOptions().map(([d, n]) => `<option value="${esc(d)}"${f.dept === d ? ' selected' : ''}>${esc(d)} (${n})</option>`).join('')}</select>
+      <input class="in sm" id="bQ" type="search" placeholder="프로그램 이름·코드 검색" aria-label="프로그램 검색" value="${esc(f.q)}">
+    </div>
+    <div class="table-wrap"><table class="ledger bc" id="bcTable"></table></div>
+    <p class="foot" id="bcFoot"></p>
+    </section>`;
+  for (const b of document.querySelectorAll('#view [data-barea]')) b.addEventListener('click', () => { f.area = b.dataset.barea; changesBody(); });
+  $('#bDept').addEventListener('change', e => { f.dept = e.target.value; changesBody(); });
+  let wait = 0;
+  $('#bQ').addEventListener('input', e => { f.q = e.target.value; clearTimeout(wait); wait = setTimeout(changesBody, 120); });
+  $('#bcTiles').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b) return; const k = b.dataset.kind; f.kind = f.kind === k ? '' : k; changesBody(); const again = $(`#bcTiles [data-kind="${k}"]`); if (again) again.focus({ preventScroll: true }); });
+  $('#bcTable').addEventListener('click', e => { const b = e.target.closest('[data-items]'); if (!b) return; const c = b.dataset.items; if (f.open.has(c)) f.open.delete(c); else f.open.add(c); changesBody(); const again = [...document.querySelectorAll('#bcTable [data-items]')].find(x => x.dataset.items === c); if (again) again.focus({ preventScroll: true }); });
+  changesBody();
+}
+function changesBody() {
+  const box = $('#bcTable');
+  if (!box) return;
+  const f = state.bc, qn = normText(f.q), qu = f.q.trim().toUpperCase();
+  for (const b of document.querySelectorAll('#view [data-barea]')) b.setAttribute('aria-pressed', String(b.dataset.barea === f.area));
+  const found = state.programs.filter(p => {
+    if (f.area && p.area !== f.area) return false;
+    if (f.dept && !p._depts.includes(f.dept)) return false;
+    return !qu || p.code.startsWith(qu) || (qn && (p._n.includes(qn) || p._dept.includes(qn)));
+  }).map(p => ({ p, a: state.agg.get(p.code) })).filter(x => x.a).map(x => Object.assign(x, { c: budgetChange(x.a.docs) })).filter(x => x.c);
+  const same = found.filter(x => x.c.kind === 'same'), rows = found.filter(x => x.c.kind !== 'same');
+  const is = (x, k) => !k || (k === 'off' ? x.c.now !== x.p.budget : x.c.kind === k);
+  const add = l => l.reduce((s, x) => s + x.c.diff, 0);
+  const sumCell = l => `<td class="num">${l.every(x => x.c.kind === 'alone') ? '<span class="dash">–</span>' : signed(add(l))}</td>`;
+  $('#bcTiles').innerHTML = '<span class="pipe-k">예산이 바뀐 세부 프로그램<small>수정 계획을 당초 계획과 견준 결과입니다</small></span>'
+    + BC_KINDS.map(([k, label]) => { const l = rows.filter(x => is(x, k)); return `<button type="button" class="pipe-b" data-kind="${k}" aria-pressed="${f.kind === k}"><span>${label}</span><b>${l.length}${(k === 'up' || k === 'down') && l.length ? `<small>${signed(add(l))}원</small>` : ''}</b></button>`; }).join('');
+  const list = rows.filter(x => is(x, f.kind));
+
+  const history = c => `<div class="vers">${c.versions.map((v, i) => `<span class="v-k${i === c.versions.length - 1 ? ' now' : ''}">${v.label}</span><span>${docDate((v.notices.length ? v.notices : v.reports).slice().reverse())}</span><span class="num${i === c.versions.length - 1 ? '' : ' old'}">${won(v.amount)}</span>`).join('')}</div>`;
+  const items = c => `<table class="bc-items"><thead><tr><th scope="col">예산 항목</th>${c.versions.map(v => `<th scope="col" class="num">${v.label}</th>`).join('')}${c.versions.length > 1 ? '<th scope="col" class="num">증감</th>' : ''}</tr></thead><tbody>${c.rows.map(r => `<tr><td>${esc(r.name)}</td>${r.at.map((n, i) => `<td class="num${i && n !== r.at[i - 1] ? ' hit' : ''}">${dash(n)}</td>`).join('')}${c.versions.length > 1 ? `<td class="num">${r.diff ? signed(r.diff) : '<span class="dash">–</span>'}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+  const gapCell = n => `<td class="num${n ? ' neg' : ''}">${n ? signed(n) : '<span class="dash">–</span>'}</td>`;
+  let html = '<thead><tr><th scope="col">세부 프로그램 · 주관 부서</th><th scope="col">계획 금액이 바뀐 과정</th><th scope="col" class="num">증감</th><th scope="col" class="num">목록 예산</th><th scope="col" class="num">지금 계획 − 목록 예산</th></tr></thead>';
+  if (!list.length) html += `<tbody><tr><td colspan="5" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : !state.docsLoaded ? '등록 문서를 불러오는 중입니다.' : '여기에 해당하는 프로그램이 없습니다.'}</td></tr></tbody>`;
+  for (const area of state.areas) {
+    const l = list.filter(x => x.p.area === area);
+    if (!l.length) continue;
+    html += `<tbody><tr class="area-row"><th scope="rowgroup" colspan="2">${esc(area || '영역 미지정')} <span class="rc-n">${l.length}개</span></th>${sumCell(l)}<td></td><td></td></tr>`;
+    for (const code of [...new Set(l.map(x => x.p.pCode))]) {
+      const g = l.filter(x => x.p.pCode === code), t = totals(state.programs.filter(p => p.pCode === code));
+      html += `<tr class="bc-p"><th scope="row" colspan="2"><span class="code">${esc(code)}</span>${esc(g[0].p.pName)}</th>${sumCell(g)}<td class="num">${dash(t.budget)}</td>${gapCell(t.plan - t.budget > 0 ? t.plan - t.budget : 0)}</tr>`;
+      for (const { p, c } of g) {
+        const open = f.open.has(p.code), rate = c.first > 0 && pct(Math.abs(c.diff), c.first) > 0 ? `<span class="rate">${c.diff > 0 ? '+' : '−'}${pct(Math.abs(c.diff), c.first)}%</span>` : '';
+        html += `<tr class="prow"><td class="c-name bc-h"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a><button type="button" class="bc-t" data-items="${esc(p.code)}" aria-expanded="${open}">${open ? '항목별 금액 접기' : '항목별 금액 보기'}</button></td>
+          <td>${history(c)}</td><td class="num strong">${c.kind === 'alone' ? '<span class="rate">앞선 계획 문서 없음</span>' : c.kind === 'items' ? '0<span class="rate">항목만 바뀜</span>' : signed(c.diff) + rate}</td><td class="num">${dash(p.budget)}</td>${gapCell(c.now - p.budget)}</tr>`;
+        if (open) html += `<tr class="bc-d"><td colspan="5">${items(c)}</td></tr>`;
+      }
+    }
+    html += '</tbody>';
+  }
+  box.innerHTML = html;
+  $('#bcFoot').textContent = `추진계획 보고·알림에 적힌 금액으로 견줍니다. 회색 줄은 프로그램(N-1-1-1) 합계이고, 그 줄의 마지막 칸은 묶음 전체 계획이 예산을 넘은 만큼입니다.${same.length ? ` 수정 계획은 있지만 금액이 그대로인 ${same.length}개는 뺐습니다(${same.map(x => x.p.code).join(', ')}).` : ''}`;
 }
 
 // ── 등록 문서 ───────────────────────────────────────────────────────
