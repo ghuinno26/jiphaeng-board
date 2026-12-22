@@ -21,7 +21,7 @@ const KEY = "jiphaeng-board";
 const SALT = "jiphaeng-board|";          // 검토노트와 같은 암호를 넣어도 다른 공간이 된다. 중계 서버도 같은 값을 쓴다.
 const MIN_PASS = 4;
 const MODEL = "claude-sonnet-5-5";       // 문서 읽기에 쓰는 Claude 모델
-const COLLS = ["docs", "deleted"];       // 현황판 화면이 쓰는 저장 칸
+const COLLS = ["docs", "deleted", "memos"];       // 현황판 화면이 쓰는 저장 칸
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -43,8 +43,8 @@ let room = "";
 let started = false;
 let passCode = "";
 const unsubs = [];
-const live = { docs: null, deleted: null };      // 저장 칸별 최근 내용(Map id → data)
-const cbs = { docs: [], deleted: [] };            // 현황판 화면이 걸어 둔 받기 함수
+const live = { docs: null, deleted: null, memos: null };      // 저장 칸별 최근 내용(Map id → data)
+const cbs = { docs: [], deleted: [], memos: [] };            // 현황판 화면이 걸어 둔 받기 함수
 let programs = null;                              // null: 아직 못 읽음
 let programsAt = "";
 let config = {};
@@ -60,7 +60,7 @@ function build() {
   const gate = document.createElement("section");
   gate.className = "wgate"; gate.id = "wGate"; gate.hidden = true;
   gate.innerHTML = `<div class="wgate-card">
-    <div class="wgate-brand"><span class="mark" aria-hidden="true"></span><h1>혁신지원사업 집행 현황판</h1></div>
+    <div class="wgate-brand"><h1>혁신지원사업 집행 현황판</h1></div>
     <p>팀 암호를 넣으면 현황판이 열립니다. 이 기기에서는 한 번만 넣으면 됩니다.</p>
     <form id="wPassForm" class="wgate-form" autocomplete="off">
       <label for="wPass">팀 암호</label>
@@ -96,7 +96,7 @@ function build() {
       <div class="wgate-acts"><button type="button" class="btn sm" id="wpClose">닫기</button></div>
       <p class="hint">주소를 비우고 저장하면 자동 읽기가 꺼집니다. 그때는 캡처·PDF를 띄워 두고 직접 입력합니다.</p>
     </div>`;
-  // 자주 쓰지 않는 단추는 왼쪽 메뉴 맨 아래에 둔다. 위쪽 띠는 처음 여는 때·오류·읽기 설정에서만 보인다(web.css).
+  // 자주 쓰지 않는 단추는 오른쪽 위 메뉴에 둔다. 위쪽 띠는 처음 여는 때·오류·읽기 설정에서만 보인다(web.css).
   document.querySelector(".mast-side").insertAdjacentHTML("beforeend", `<button type="button" class="btn" id="wpSet" aria-expanded="false">읽기 설정<span class="wp-read" id="wpRead"></span></button><button type="button" class="btn" id="wpLeave">이 기기에서 나가기</button>`);
   const cap = $("capMain") || $("capture");
   cap.parentNode.insertBefore(panel, cap);
@@ -272,7 +272,7 @@ function renderPanel() {
   const reading = config.relayUrl ? "자동 읽기 켜짐" : "자동 읽기 꺼짐(읽기 설정에서 켭니다)";
   if (empty) {
     t.textContent = "아직 프로그램 목록이 없습니다";
-    hp.textContent = "Claude 현황판에서 「웹 현황판으로 보내기」로 받은 파일을 왼쪽 메뉴의 「Claude 자료 맞춰 보기」로 올리면 프로그램 목록과 문서가 들어옵니다.";
+    hp.textContent = "Claude 현황판에서 「웹 현황판으로 보내기」로 받은 파일을 오른쪽 위 메뉴의 「Claude 자료 맞춰 보기」로 올리면 프로그램 목록과 문서가 들어옵니다.";
     return;
   }
   t.textContent = `등록 문서 ${won(n)}건 · ${reading}`;

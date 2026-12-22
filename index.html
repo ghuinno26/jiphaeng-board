@@ -7,36 +7,66 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=bdb3bba5f2">
-<script type="module" src="web.js?v=bdb3bba5f2"></script>
+<link rel="stylesheet" href="web.css?v=a7c5606ddd">
+<script type="module" src="web.js?v=a7c5606ddd"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<script>
+// 꾸미기: 업무노트와 같은 색·글꼴·펜. 여기서 고른 것이 없으면 업무노트에서 고른 것을 따라간다(두 사이트의 주소가 같아 서로 읽을 수 있다).
+(function(){
+var P={"sky":{"n":"하늘","b":"#F3F5FB","a":"#4D6CE1","p":["#CFE0FF","#FFD9C7","#C7EEDB","#E1D7FF","#FBD9E8"],"k":["#2B4FB3","#9D4721","#1B6E4A","#5A3FB0","#A33A6B"]},"peach":{"n":"복숭아","b":"#FCF5F3","a":"#C54A64","p":["#FFDCCB","#FFE9B8","#D9EFC9","#F9D3DE","#D9E6FA"],"k":["#A24528","#8A5A00","#3E7226","#A53658","#2F5A9A"]},"mint":{"n":"민트","b":"#F1F7F5","a":"#1A8369","p":["#C9EFE3","#FCE3B5","#CDE6F7","#E3DCF5","#F7D9E3"],"k":["#17705A","#895A0A","#1F5F8F","#5B45A0","#A23A62"]},"lav":{"n":"라벤더","b":"#F6F4FB","a":"#7B5BE0","p":["#E2D9FF","#FFD7E4","#CFE5FF","#D8F0E0","#FFE9BF"],"k":["#553BB0","#A83763","#2A569F","#237048","#8A5A00"]},"butter":{"n":"버터","b":"#FBF8EE","a":"#A96500","p":["#FFEDB3","#FFD9C2","#DDEFC4","#CFE6F5","#E6DCF7"],"k":["#7D5A00","#9B4821","#4A7020","#1F5E86","#5B45A0"]},"mono":{"n":"모노","b":"#F5F5F4","a":"#2F3441","p":["#E4E6EA","#EDE7DD","#DFE8E3","#E7E2EC","#E9E4DF"],"k":["#3A4050","#5F5140","#3C5548","#51475E","#57504A"]}};
+var F={pair:{n:"기본 조합"},pretendard:{n:"프리텐다드"},gowun:{n:"고운돋움"},jua:{n:"주아",u:"family=Jua"},batang:{n:"고운바탕",u:"family=Gowun+Batang:wght@400;700"},plex:{n:"IBM 플렉스",u:"family=IBM+Plex+Sans+KR:wght@400;500;600;700"}};
+var T=["plan","exp","bud","etc","etc2"],R=document.documentElement,loaded={},KEY="jiphaeng-look",NOTE="reviewnote-look",look;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function obj(s){try{var r=JSON.parse(s||"null");return r&&typeof r==="object"?r:null}catch(e){return null}}
+function read(){var mine=obj(get(KEY)),s=mine||obj(get(NOTE))||{};look={pal:P[s.pal]?s.pal:"sky",font:F[s.font]?s.font:"pair",pen:(mine?mine.pen:get("reviewnote-pen"))==="hl"?"hl":"red",follow:!mine};apply()}
+function apply(){
+  var p=P[look.pal],s=R.style,u=F[look.font].u;
+  s.setProperty("--b",p.b);s.setProperty("--a",p.a);T.forEach(function(t,i){s.setProperty("--p-"+t,p.p[i]);s.setProperty("--k-"+t,p.k[i])});
+  if(look.font==="pair")R.removeAttribute("data-font");else R.setAttribute("data-font",look.font);
+  R.setAttribute("data-pen",look.pen);
+  if(u&&!loaded[look.font]){loaded[look.font]=1;var k=document.createElement("link");k.rel="stylesheet";k.href="https://fonts.googleapis.com/css2?"+u+"&display=swap";document.head.appendChild(k)}
+}
+read();
+addEventListener("storage",function(e){if(e.key===KEY||e.key===NOTE||e.key==="reviewnote-pen"){read();dispatchEvent(new Event("look"))}});
+window.__look={P:P,F:F,PENS:{red:"빨간펜",hl:"형광펜"},get cur(){return look},set:function(k,v){look[k]=v;look.follow=false;put(KEY,JSON.stringify({pal:look.pal,font:look.font,pen:look.pen}));apply()},follow:function(){put(KEY,null);read()}};
+})();
+</script>
 <style>
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (picked over the deal: the user asked for a bright board, and the team's sister site is white with blue) · redesign: full
- * nav: kept sidebar, white · signature: the ledger, 영역 to 세부 내용 to 프로그램, one sheet with its stage tabs and filters · states: loading, empty, error, full (as the app draws them)
- * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, one family (Pretendard) because every label is Hangul; weight and size carry the ranks */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (업무노트의 색 서류철: 색 서류철 안에 흰 종이, 고운돋움 제목, 노란 쪽지, 빨간 펜) · redesign: full
+ * nav: folder tabs, one colour each · signature: the ledger as the sheet inside the open folder, 띠지 메모 sticking out of its edge · states: loading, empty, error, full (as the app draws them)
+ * axes: light/humanist-sans/cool · posture: full-palette, the document colours of the sister site · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S4 R4 V4 · weakest: E, seven folders share one row and scroll sideways on a phone */
+/* 색의 뜻은 업무노트와 같다: 추진계획=plan, 지출결의=exp, 예산청구=bud, 그 밖=etc·etc2, 메모=노란 쪽지. --b·--a·--p-*·--k-*와 글꼴(data-font)은 꾸미기에서 바뀐다. */
 /* Hallmark · waive 39b · .pipe-b · a stage tab holds its label and its count, so it stands taller than a button */
 /* Hallmark · waive 24b · .ledger, .st, .pill, .lv · tags, step marks and ledger columns sit off the 4px scale so eight columns fit at 1440 without a scrollbar */
 /* Hallmark · answered F25 · the program column is pinned under 820px */
 :root{
   color-scheme:light;
-  --bg:oklch(97.8% .006 252); --surface:oklch(100% 0 0); --surface-2:oklch(96.6% .009 252); --surface-3:oklch(93.6% .013 252);
-  --line:oklch(91.5% .009 252); --line-strong:oklch(82% .015 254); --field:oklch(63% .025 257);
-  --ink:oklch(22% .03 262); --ink-2:oklch(36% .025 260); --muted:oklch(49% .02 258);
-  --accent:oklch(52% .19 258); --accent-ink:oklch(99% .003 250); --accent-soft:oklch(95.6% .025 256); --accent-mid:oklch(72% .115 256); --accent-deep:oklch(42% .18 261);
-  --bar-budget:oklch(38% .03 260); --bar-plan:oklch(86% .05 255); --bar-req:oklch(71% .12 256); --bar-exp:oklch(50% .19 259); --bar-track:oklch(94% .008 252);
-  --good:oklch(46% .1 155); --good-soft:oklch(95.5% .03 155);
-  --warn:oklch(48% .105 66); --warn-soft:oklch(97% .032 86); --warn-line:oklch(86% .07 82);
-  --crit:oklch(50% .19 25); --crit-soft:oklch(96% .022 20); --crit-line:oklch(84% .07 22);
-  --shadow:0 1px 2px oklch(22% .03 262 / .05);
-  --shadow-pop:0 1px 2px oklch(22% .03 262 / .08), 0 14px 34px -12px oklch(22% .03 262 / .26);
-  --backdrop:oklch(22% .03 262 / .42);
-  --font-body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-  --font-display:var(--font-body); --font-num:var(--font-body);
-  --r-card:10px; --r:7px; --r-sm:5px;
-  --dur:140ms; --ease:cubic-bezier(.16,1,.3,1);
+  --b:#F3F5FB;--a:#4D6CE1;--p-plan:#CFE0FF;--k-plan:#2B4FB3;--p-exp:#FFD9C7;--k-exp:#9D4721;--p-bud:#C7EEDB;--k-bud:#1B6E4A;--p-etc:#E1D7FF;--k-etc:#5A3FB0;--p-etc2:#FBD9E8;--k-etc2:#A33A6B;
+  --m-plan:color-mix(in oklch,var(--p-plan) 52%,var(--k-plan));--m-exp:color-mix(in oklch,var(--p-exp) 52%,var(--k-exp));--m-bud:color-mix(in oklch,var(--p-bud) 52%,var(--k-bud));--m-etc:color-mix(in oklch,var(--p-etc) 60%,var(--k-etc));
+  --bg:var(--b);--surface:#fff;--surface-2:color-mix(in srgb,var(--b) 62%,#fff);--surface-3:color-mix(in srgb,var(--a) 9%,var(--b));--line:#E4E8F1;--line-strong:#CBD3E6;--field:#8993AC;
+  --ink:#222A3F;--ink-2:#404A63;--muted:#586175;
+  --accent:var(--a);--accent-ink:#fff;--accent-soft:color-mix(in srgb,var(--a) 12%,#fff);--accent-mid:color-mix(in srgb,var(--a) 55%,#fff);--accent-deep:color-mix(in srgb,var(--a) 82%,#10162E);
+  --bar-budget:#404A63;--bar-plan:var(--m-plan);--bar-req:var(--m-bud);--bar-exp:var(--m-exp);--bar-track:var(--surface-3);
+  --good:#1B6E4A;--good-soft:#DDF3E8;--warn:#8A5700;--warn-soft:#FFF0CC;--warn-line:#F3DFA6;--crit:#C22F3B;--crit-soft:#FFE3E5;--crit-line:#F6BFC4;
+  --stick:#FFF6C8;--stick-ink:#6B5300;--stick-line:#EADB98;--hl:#FFEA5C;
+  --f-y:#FFEB8A;--fk-y:#6B5300;--f-p:#FFCBDB;--fk-p:#97295A;--f-b:#C4DDFF;--fk-b:#1F4F99;--f-g:#C6EDC2;--fk-g:#27652B;
+  --redline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2C30 2.6 62 6.4 98 4.1S168 5.6 199 2.6' fill='none' stroke='%23E03A45' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --shadow:0 1px 2px rgba(48,66,130,.06),0 8px 24px rgba(48,66,130,.07);--shadow-pop:0 12px 36px rgba(30,40,80,.18);--backdrop:rgba(24,30,52,.42);
+  --fb:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --font-body:var(--fb);--font-display:"Gowun Dodum",var(--fb);--font-num:var(--fb);--dw:400;
+  --r-card:18px;--r:12px;--r-sm:8px;--dur:140ms;--ease:cubic-bezier(.16,1,.3,1);
 }
+
+@supports (color:oklch(from red l c h)){:root{--m-plan:oklch(from var(--k-plan) .79 calc(c*.62) h);--m-exp:oklch(from var(--k-exp) .74 calc(c*1.12) h);--m-bud:oklch(from var(--k-bud) .75 calc(c*1.15) h);--m-etc:oklch(from var(--k-etc) .76 calc(c*.6) h)}}
+:root[data-font="pretendard"]{--font-display:var(--fb);--dw:700}
+:root[data-font="gowun"]{--font-body:"Gowun Dodum",var(--fb);--font-display:var(--font-body);font-synthesis:none}
+:root[data-font="jua"]{--font-body:"Jua",var(--fb);--font-display:var(--font-body);font-synthesis:none}
+:root[data-font="batang"]{--font-body:"Gowun Batang","Noto Serif KR",AppleMyungjo,Batang,serif;--font-display:var(--font-body);--dw:700}
+:root[data-font="plex"]{--font-body:"IBM Plex Sans KR",var(--fb);--font-display:var(--font-body);--font-num:var(--font-body);--dw:600}
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -45,7 +75,7 @@ html{-webkit-text-size-adjust:100%;scrollbar-color:var(--line-strong) var(--bg);
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--accent-soft);color:var(--ink)}
 h1,h2,h3,p{margin:0}
-h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;line-height:1.3;text-wrap:balance;overflow-wrap:break-word;min-width:0}
+h1,h2,h3{font-family:var(--font-display);font-weight:var(--dw);letter-spacing:-.02em;line-height:1.3;text-wrap:balance;overflow-wrap:break-word;min-width:0}
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.2em}
 b,strong{font-weight:600}
 img{max-width:100%}
@@ -53,52 +83,86 @@ button,input,select,textarea{font:inherit;color:inherit}
 ::placeholder{color:var(--muted);opacity:1}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
 
-/* 틀 */
-.app{display:flex;align-items:stretch;min-height:100vh}
-.side{flex:none;width:244px;background:var(--surface);border-right:1px solid var(--line);padding:20px 16px 16px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin}
-.main{flex:1 1 0;min-width:0;max-width:1680px;margin-inline:auto;padding:24px clamp(16px,2vw,32px) 72px;display:flex;flex-direction:column;gap:16px;container:main / inline-size}
+/* 틀: 머리줄 → 서류철 탭 → 색 서류철 안의 흰 종이 */
+.app{max-width:2000px;margin:0 auto;padding:14px clamp(14px,2.4vw,44px) 40px}
+.side{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(150px,230px) auto;align-items:center;gap:0 12px}
+.brand{padding:4px 2px 12px}
+.brand h1{font-size:25px;line-height:1.2;white-space:nowrap}
+.sibling{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;margin-bottom:8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sibling:hover{background:color-mix(in srgb,var(--a) 22%,#fff)}
+.sibling svg{width:15px;height:15px}
+.topq{position:relative;margin-bottom:8px}
+.topq svg{position:absolute;left:13px;top:12px;width:17px;height:17px;color:var(--muted);pointer-events:none}
+.topq input{width:100%;height:42px;border:1.5px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:0 10px 0 37px;font-size:15px}
+.topq input:focus-visible{outline-offset:-2px;border-radius:var(--r)}
+.ibs{display:flex;gap:2px;margin-bottom:8px}
+.ib{position:relative;width:60px;height:54px;padding:0;border:0;border-radius:16px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.ib svg{width:23px;height:23px;color:var(--accent)}
+.ib:hover,.ib[aria-expanded="true"]{background:var(--surface)}
+.ib[disabled]{opacity:.5;cursor:default}
 
-.brand{display:flex;align-items:center;gap:12px;min-width:0;padding:0 12px}
-.mark{flex:none;width:26px;height:29px;background:linear-gradient(var(--bar-budget) 0 0) 0 0/26px 5px no-repeat,linear-gradient(var(--bar-plan) 0 0) 0 8px/20px 5px no-repeat,linear-gradient(var(--bar-req) 0 0) 0 16px/14px 5px no-repeat,linear-gradient(var(--bar-exp) 0 0) 0 24px/9px 5px no-repeat}
-.brand h1{font-size:18px;letter-spacing:-.03em;line-height:1.3}
-.brand p{color:var(--muted);font-size:12.5px;line-height:1.4;letter-spacing:-.02em;white-space:nowrap}
+.tabs{grid-column:1 / -1;display:flex;align-items:flex-end;gap:4px;padding:0 2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:flex;align-items:center;gap:7px;height:40px;margin-top:6px;padding:0 16px;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--tb) 52%,var(--b));color:var(--tk);font-size:14.5px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background-color var(--dur) var(--ease)}
+.tabs a:hover{background:color-mix(in srgb,var(--tb) 78%,var(--b))}
+.tabs a[aria-current="page"]{height:46px;margin-top:0;background:var(--tb);font-weight:700}
+.tabs a:focus-visible{outline-offset:-3px;border-radius:14px 14px 0 0}
+.tabs .count{font-size:12px;opacity:.8}
+.tabs .count:empty,.tabs .count[data-n="0"]{display:none}
+.count.hot{opacity:1!important;font-weight:600}
+[data-view="overview"]{--tb:var(--p-exp);--tk:var(--k-exp)}
+[data-view="depts"]{--tb:var(--p-etc);--tk:var(--k-etc)}
+[data-view="receipts"]{--tb:var(--p-plan);--tk:var(--k-plan)}
+[data-view="changes"]{--tb:var(--p-bud);--tk:var(--k-bud)}
+[data-view="documents"]{--tb:var(--p-etc2);--tk:var(--k-etc2)}
+[data-view="checks"]{--tb:var(--crit-soft);--tk:var(--crit)}
+[data-view="memos"]{--tb:var(--stick);--tk:var(--stick-ink)}
+.main{position:relative;isolation:isolate;min-width:0;padding:10px 10px 30px;border-radius:24px;background:var(--tb);container:main / inline-size}
+.main[data-view="overview"]{border-top-left-radius:6px}
+.inner{position:relative;display:flex;flex-direction:column;gap:16px;min-width:0;padding:18px 20px 20px;border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgba(48,66,130,.08)}
+.inner::before,.inner::after{content:"";position:absolute;z-index:-1;height:30px;border-radius:0 0 14px 14px;background:var(--surface);box-shadow:0 1px 2px rgba(48,66,130,.1)}
+.inner::before{left:6px;right:8px;bottom:-8px;opacity:.8;transform:rotate(.12deg)}
+.inner::after{left:14px;right:12px;bottom:-15px;opacity:.55;transform:rotate(-.15deg)}
 
-.tabs{display:flex;flex-direction:column;gap:2px}
-.tabs a{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 12px;border-radius:var(--r);color:var(--ink-2);text-decoration:none;font-weight:500;transition:background-color var(--dur) var(--ease)}
-.tabs a svg{flex:none;color:var(--muted)}
-.tabs a .t{flex:1;min-width:0}
-.tabs a:hover{background:var(--surface-2)}
-.tabs a[aria-current="page"]{background:var(--accent-soft);color:var(--accent-deep)}
-.tabs a[aria-current="page"] svg{color:var(--accent)}
-.count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.count.hot{background:var(--crit-soft);color:var(--crit);font-weight:600;border-radius:var(--r-sm);padding:1px 8px}
+/* 머리줄에서 펼치는 창 */
+.pop{display:none;position:absolute;z-index:40;right:0;top:62px;width:300px;padding:10px;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-pop)}
+.side[data-pop="menu"] .mast-side,.side[data-pop="look"] .look{display:flex}
+.look{width:min(430px,calc(100vw - 28px));padding:16px 18px;gap:14px}
+.look h2{font-size:20px}
+.look-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:start;border:0;padding:0;margin:0}
+.look-row > span,.look-row > label{padding-top:8px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);font-size:14px;cursor:pointer}
+.opt:hover{background:var(--surface-2)}
+.opt[aria-pressed="true"]{border-color:var(--a);background:var(--accent-soft)}
+.opt.sw{padding-left:6px}
+.opt i{flex:none;width:26px;height:26px;border-radius:50%}
+.look .in{max-width:190px}
+.look p{font-size:13px;color:var(--muted)}
 
 .mast{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .mast-title{flex:1 1 320px;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px}
-.mast h2{font-size:26px;letter-spacing:-.03em}
+.mast h2{font-size:24px}
 .mast p{color:var(--muted);font-size:14px}
 .back-btn{flex:none}
 .back-btn[disabled]{display:none}
-.mast-side{display:flex;flex-direction:column;gap:0;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
 .sync{font-size:13px;color:var(--muted);padding:2px 12px 8px}
 .sync:empty{display:none}
 .sync.warn{color:var(--warn)}
 
 /* 버튼·입력 */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink);font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none;box-shadow:0 1px 0 var(--line-strong);transition:background-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
-.btn:hover{background:var(--surface-2)}
-.btn:active{transform:translateY(1px);box-shadow:none}
-.btn.primary{background:var(--accent);border-color:var(--accent-deep);color:var(--accent-ink);font-weight:600;box-shadow:0 1px 0 var(--accent-deep)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border:1px solid transparent;border-radius:var(--r);background:var(--accent-soft);color:var(--accent-deep);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.btn:hover{background:color-mix(in srgb,var(--a) 20%,#fff)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{background:var(--accent-deep)}
-.btn.ghost{background:transparent;border-color:transparent;color:var(--accent);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--accent-deep)}
 .btn.ghost:hover{background:var(--accent-soft)}
-.btn.danger{color:var(--crit)}
-.btn.danger:hover{background:var(--crit-soft);border-color:var(--crit-line)}
+.btn.danger{background:var(--crit-soft);color:var(--crit)}
+.btn.danger:hover{background:var(--crit-line)}
 .btn.sm{min-height:32px;padding:4px 12px;font-size:13.5px}
 .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
-.side .drop-actions .btn{width:100%}
-.side .mast-side .btn{justify-content:flex-start;min-height:34px;border-color:transparent;background:transparent;box-shadow:none;color:var(--ink-2);padding:0 12px}
-.side .mast-side .btn:hover{background:var(--surface-2)}
+.mast-side .btn{justify-content:flex-start;width:100%;min-height:42px;padding:0 12px;background:transparent;color:var(--ink);font-weight:500}
+.mast-side .btn:hover{background:var(--surface-2)}
 .in{width:100%;min-height:38px;padding:8px 12px;border:1px solid var(--field);border-radius:var(--r);background:var(--surface);color:var(--ink);min-width:0;font-size:15px}
 .in:hover{background:var(--surface-2)}
 .in:focus-visible{outline-offset:-2px;border-radius:var(--r);background:var(--surface)}
@@ -114,18 +178,19 @@ kbd{font-family:var(--font-body);font-size:12px;padding:0 4px;border:1px solid v
 input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
 
 /* 문서 올리기 */
-.capture{display:flex;flex-direction:column;gap:12px}
-.drop{display:flex;flex-direction:column;gap:12px;padding:16px;border:1.5px dashed var(--line-strong);border-radius:var(--r-card);background:var(--bg)}
-.drop.over{border-color:var(--accent);background:var(--accent-soft)}
-.drop-text{min-width:0;display:flex;flex-direction:column;gap:4px}
-.drop-text strong{font-size:15px;font-weight:600;letter-spacing:-.01em}
-.drop-text span,.drop-text details{color:var(--muted);font-size:13px}
-.drop-text summary{cursor:pointer;width:max-content}
-.drop-text summary:hover{color:var(--ink)}
-.drop .note{font-size:13px;padding:8px 12px;line-height:1.45}
-.drop-actions{display:flex;flex-direction:column;gap:8px}
+.capture{min-width:0;margin-bottom:8px}
+.drop{display:flex;align-items:center;gap:8px 14px;max-width:660px;min-height:54px;margin-inline:auto;padding:7px 8px 7px 16px;border:1.5px dashed var(--accent-mid);border-radius:16px;background:var(--surface)}
+.drop.over{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.drop-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.drop-text strong{font-family:var(--font-display);font-size:16px;font-weight:var(--dw);white-space:nowrap}
+.drop-text span{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.drop-actions{flex:none;display:flex;gap:6px}
+.drop-actions .btn{padding-inline:12px}
+/* 어디에 놓아도 올라간다: 끌고 오면 화면 전체에 알린다 */
+.drop.over::after{content:"여기에 놓으면 올라갑니다";position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);font:var(--dw) 34px/1.3 var(--font-display);color:var(--accent-deep);text-shadow:0 0 12px #fff,0 0 12px #fff;pointer-events:none}
 .cap-main{display:flex;flex-direction:column;gap:12px}
-.cap-main:not(:has(> :not([hidden]):not(:empty))){display:none}
+.cap-main:not(:has(.queue > *)) .note{display:none}
+.cap-main:not(:has(.queue > *,.bulk:not([hidden]))){display:none}
 .note{font-size:14px;padding:8px 16px;border-radius:var(--r);background:var(--warn-soft);border:1px solid var(--warn-line)}
 .queue{display:flex;flex-direction:column;gap:16px}
 .queue:empty{display:none}
@@ -133,6 +198,10 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:16px
 /* 흰 판. 표·요약·양식이 모두 같은 판을 쓴다. */
 .card,.sum,.ov-checks,.fold,.sheet,.flow,.cgroups,.bulk,.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
 .sheet .table-wrap{border:0;border-radius:0;box-shadow:none}
+.inner .card,.inner .sum,.inner .flow,.inner .cgroups,.inner .table-wrap,.inner .fold{box-shadow:none}
+.inner .sheet{margin:0 -20px;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+.inner .sheet .pipe,.inner .sheet .tools,.inner .sheet > .filters{padding-inline:20px}
+.inner .fold{border-color:transparent;background:var(--surface-2)}
 
 .q{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);gap:20px;padding:16px}
 .q-img{display:block;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);overflow:auto;max-height:560px;cursor:zoom-in;align-self:start}
@@ -299,9 +368,7 @@ dialog.dlg:has(.d-grid > .q-img.none){width:min(860px,calc(100% - 24px))}
 .gby-k{font-size:14px;font-weight:600}
 .gby .seg-b .code{margin-left:6px;font-size:12.5px;font-weight:400;background:none;padding:0;color:var(--muted)}
 .gby .seg-b[aria-pressed="true"] .code{color:inherit}
-#fQ{width:170px;padding-inline:10px 4px}
 #fDept{width:146px}
-#dQ{width:min(320px,100%)}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-size:14px;cursor:pointer}
 .spacer{flex:1 1 0}
 .legend{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
@@ -560,20 +627,102 @@ dialog.dlg::backdrop{background:var(--backdrop)}
 .toast a{color:inherit;font-weight:600}
 .toast-btn{flex:none;min-height:32px;padding:4px 12px;border:1px solid currentColor;border-radius:var(--r-sm);background:transparent;color:inherit;font-weight:600;cursor:pointer}
 
-/* 작은 노트북: 왼쪽 메뉴를 좁혀 장부가 넘치지 않게 한다 */
-@media (min-width:901px) and (max-width:1439px){
-  .side{width:204px;padding-inline:8px}
-  .brand{padding:0 8px;gap:8px}
-  .brand p{font-size:12px;white-space:normal}
-  .drop{padding:12px}
-  .main{padding-inline:16px}
-  .ledger .num{padding-inline:4px}
-}
 .more-row{padding:12px;text-align:center}
 .doc-bar{min-height:32px;margin-bottom:8px}
 
+/* 업무노트와 잇는 모양 */
+.num,.pct,.sum-row .v,.pipe-b b,.big,.fold-v,.count,.code,.cg-n,.vers{font-family:var(--font-num)}
+.pipe-k,.fold-t,.area-btn{font-family:var(--font-display);font-weight:var(--dw)}
+.pipe-k small{font-family:var(--font-body)}
+.pipe-k,#pipe .pipe-k{font-size:18px}.fold-t{font-size:17px}.area-btn{font-size:18px}.sec > h3{font-size:19px}.pd-head h2{font-size:24px}
+.seg{border-radius:var(--r)}.seg-b{border-radius:9px}.seg-b[aria-pressed="true"]{box-shadow:0 1px 3px rgba(48,66,130,.16)}
+.chip,.tag,.pill,.lv,.chk-list li::before,.code,.count.hot,.st.done{border-radius:999px}
+.lv,.chk-list li::before{box-shadow:none!important}
+.tag.s1,.tag.s2{background:var(--p-plan);color:var(--k-plan)}.tag.s3{background:var(--p-bud);color:var(--k-bud)}.tag.s4{background:var(--p-exp);color:var(--k-exp)}.tag.s5{background:var(--p-etc);color:var(--k-etc)}
+/* 진행 단계도 문서 색으로: 보고·알림 → 청구 → 지출 → 결과 */
+.st.done:nth-child(1),.st.done:nth-child(2),.legend .st.done{background:var(--p-plan);border-color:var(--p-plan);color:var(--k-plan)}
+.st.done:nth-child(3){background:var(--p-bud);border-color:var(--p-bud);color:var(--k-bud)}
+.st.done:nth-child(4){background:var(--p-exp);border-color:var(--p-exp);color:var(--k-exp)}
+.st.done:nth-child(5){background:var(--p-etc);border-color:var(--p-etc);color:var(--k-etc)}
+.legend .st.done{background:var(--surface-3);border-color:var(--surface-3);color:var(--ink-2)}
+.steps::after,.flow-step.done::before{background:var(--line-strong)}
+.flow-step.done .flow-n{background:var(--p-plan);border-color:var(--p-plan);color:var(--k-plan)}
+.flow-step.done:nth-child(3) .flow-n{background:var(--p-bud);border-color:var(--p-bud);color:var(--k-bud)}
+.flow-step.done:nth-child(4) .flow-n{background:var(--p-exp);border-color:var(--p-exp);color:var(--k-exp)}
+.flow-step.done:nth-child(5) .flow-n{background:var(--p-etc);border-color:var(--p-etc);color:var(--k-etc)}
+.pipe-b{border-radius:12px 12px 0 0}
+[data-stage="1"],[data-stage="2"]{--sb:var(--p-plan);--sk:var(--k-plan)}[data-stage="3"]{--sb:var(--p-bud);--sk:var(--k-bud)}[data-stage="4"]{--sb:var(--p-exp);--sk:var(--k-exp)}[data-stage="5"]{--sb:var(--p-etc);--sk:var(--k-etc)}
+#pipe .pipe-b:is([data-stage="1"],[data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) b{color:var(--sk)}
+#pipe .pipe-b[aria-pressed="true"]:is([data-stage="1"],[data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]){background:var(--sb);box-shadow:none}
+#pipe .pipe-b[aria-pressed="true"]:is([data-stage="1"],[data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) span{color:var(--sk)}
+.sum-hero .big,.fold-v .big{color:var(--k-exp)}
+.sum-row .track,.sum-row .track i,.bar,.rc-tiles .rc-bar{border-radius:999px}
+.rc-tiles [data-miss^="plan"] .rc-bar i{background:var(--m-plan)}.rc-tiles [data-miss^="res"] .rc-bar i{background:var(--m-etc)}
+.area-row > *{background:var(--accent-soft)}
+/* 넘은 금액에 긋는 펜: 빨간펜 또는 형광펜(꾸미기) */
+.ledger td.neg,.plain td.neg{color:var(--crit);font-weight:600;background-image:var(--redline);background-repeat:no-repeat;background-position:right 6px bottom 6px;background-size:86px 6px}
+.ledger.bc .prow td.neg{background-position:right 6px top 31px}
+.over:not(.sum-row,.drop),.sum-row.over .v{padding-bottom:3px;background:var(--redline) 0 100%/100% .4em no-repeat}
+:root[data-pen="hl"] :is(.ledger,.plain) td.neg{background-image:linear-gradient(var(--hl),var(--hl));background-size:96px 1.45em;background-position:right 2px center;color:var(--ink)}
+:root[data-pen="hl"] .ledger.bc .prow td.neg{background-position:right 2px top 10px}
+:root[data-pen="hl"] :is(.over:not(.sum-row,.drop),.sum-row.over .v){padding:1px 5px;border-radius:5px 3px 6px 2px;background:var(--hl);color:var(--ink)}
+.basis.warn{padding:0;border:0;background:none}
+.basis .late{padding:1px 6px;border-radius:5px 3px 6px 2px;background:var(--hl);color:var(--ink)}
+.bc-items .hit{background:color-mix(in srgb,var(--hl) 55%,#fff)!important}
+#chkFold{background:var(--stick);border-color:var(--stick-line);color:var(--stick-ink)}
+#chkFold > summary:hover{background:color-mix(in srgb,var(--hl) 40%,var(--stick))}
+#chkFold[open] > summary,#chkFold .ov-checks li{border-color:var(--stick-line)}
+#chkFold a,#chkFold .fold-v b,#chkFold .ov-checks li span{color:var(--stick-ink)}
+.toast{border-radius:14px}
+
+/* 띠지 메모: 고칠 자리에 붙이고, 메모 서류철에서 모아 본다 */
+.c-y{--fb1:var(--f-y);--fk1:var(--fk-y)}.c-p{--fb1:var(--f-p);--fk1:var(--fk-p)}.c-b{--fb1:var(--f-b);--fk1:var(--fk-b)}.c-g{--fb1:var(--f-g);--fk1:var(--fk-g)}
+.has-fl{position:relative}
+.fl{position:absolute;z-index:1;right:4px;top:50%;width:32px;height:32px;margin-top:-16px;padding:0;border:0;border-radius:var(--r-sm);background:var(--f-y);color:var(--fk-y);display:grid;place-items:center;cursor:pointer;opacity:0}
+.fl svg,.fl-b svg{width:18px;height:18px}
+tr:hover > .has-fl > .fl,.fl:focus-visible{opacity:1}
+.memo-row > td{padding:0 16px 10px!important;background:var(--surface)!important}
+.ledger tr:has(+ .memo-row) > *,.plain tr:has(+ .memo-row) > *{border-bottom-color:transparent}
+.strip{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;width:fit-content;max-width:min(100%,900px);margin:4px 0 0;padding:5px 8px 5px 14px;border-radius:2px 12px 12px 2px;background:var(--fb1);color:var(--fk1);font-size:14px;line-height:1.45}
+.strip .t{flex:1 1 auto;max-width:640px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:500}
+.strip .m{font-size:12.5px;opacity:.85;white-space:nowrap}
+.strip button{min-height:28px;padding:2px 9px;border:0;border-radius:8px;background:rgba(255,255,255,.55);color:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.strip button:hover{background:#fff}
+.strip.done .t{text-decoration:line-through;opacity:.75}
+.flags{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.flags .strip{margin-left:-34px;padding-left:34px}
+.d-flags{padding:12px 20px 0}.d-flags .strip{margin-left:-20px;padding-left:20px}
+.fl-b{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border:0;border-radius:var(--r-sm);background:var(--f-y);color:var(--fk-y);font-size:13.5px;font-weight:600;cursor:pointer}
+.fl-b:hover{background:color-mix(in srgb,var(--f-y) 80%,#E5B800)}
+tr.flash > *{animation:flash 2.2s var(--ease)}
+@keyframes flash{0%,35%{background-color:var(--hl)}}
+/* 메모 서류철 */
+.memo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.memo-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.memo-list li:first-child{border-top:0}
+.memo-list .strip{max-width:none;width:auto;margin:0 0 0 -34px;padding:8px 14px 8px 34px;font-size:15px}
+.memo-list .strip .t{max-width:none}
+.memo-at{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:13.5px;color:var(--muted)}
+.memo-act{grid-row:1 / span 2;grid-column:2;display:flex;gap:6px}
+.dots{display:flex;gap:6px;border:0;margin:0;padding:0}
+.dots label{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-sm);background:var(--fb1);cursor:pointer}
+.dots input{appearance:none;position:absolute;inset:0;width:auto;height:auto;margin:0;border-radius:inherit;cursor:pointer}
+.dots input:checked{box-shadow:inset 0 0 0 2.5px var(--fk1)}
+/* 메모 적는 쪽지 */
+dialog.memo-dlg{width:min(420px,calc(100% - 28px));padding:18px;border:0;border-radius:4px 4px 26px 4px;background:var(--stick);color:var(--stick-ink);box-shadow:var(--shadow-pop)}
+dialog.memo-dlg::backdrop{background:var(--backdrop)}
+.memo-dlg form{display:flex;flex-direction:column;gap:12px}
+.memo-dlg h2{font-size:20px}
+.memo-dlg h2 small{display:block;font:500 13.5px/1.45 var(--font-body);letter-spacing:0;margin-top:2px}
+.memo-dlg textarea{width:100%;min-height:112px;padding:10px 12px;border:1px solid var(--stick-line);border-radius:var(--r-sm);background:rgba(255,255,255,.7);color:var(--ink);font-size:15.5px;line-height:1.55;resize:vertical}
+.memo-dlg .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.memo-dlg .row .in{flex:1 1 130px;border-color:var(--stick-line);background:rgba(255,255,255,.7)}
+.memo-dlg .err{font-size:13.5px;color:var(--crit)}
+
 /* 표가 다 들어가는 폭에서는 머리글을 화면 위에 붙인다. 왼쪽 메뉴·대화상자 머리와는 서로 다른 칸이라 겹치지 않는다. */
 @container main (min-width:1090px){
+  /* 종이 밖으로 삐져나온 띠지 */
+  .memo-row .strip{margin-left:-28px;padding-left:28px}
   .table-wrap{overflow:visible}
   .ledger thead th,.plain thead th{position:sticky;top:0}
 }
@@ -606,27 +755,23 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .pipe-k small{display:none}
   #pipe{padding-top:44px}
 }
+@media (max-width:1280px){
+  .side{grid-template-columns:auto minmax(0,1fr) minmax(150px,260px) auto}
+  .sibling{justify-self:start}
+  .capture{grid-column:1 / -1;order:5}
+  .drop{max-width:none}
+  .tabs{order:6}
+}
 @media (max-width:900px){
-  .app{flex-direction:column}
-  .side{position:static;width:auto;height:auto;padding:16px 16px;gap:12px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
-  .tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none}
-  .tabs a{flex:0 0 auto;min-height:44px;padding:0 12px}
-  .tabs a .t{white-space:nowrap}
-  .drop-actions{flex-direction:row;flex-wrap:wrap}
-  .side .drop-actions .btn{width:auto;flex:1 1 auto}
-  .mast-side{flex-direction:row;flex-wrap:wrap;margin-top:0;padding-top:8px}
-  .main{padding:16px 16px 56px;margin-inline:0;width:100%}
-  .in,.in.sm{font-size:16px}
-  .btn,.pick,.seg-b{min-height:44px}
+  .in,.in.sm,.topq input{font-size:16px}
+  .btn,.pick,.seg-b,.opt{min-height:44px}
   input.in,select.in,.in.sm{height:44px}
-  /* 내용을 먼저, 올리기와 자료 관리는 맨 아래로 */
-  .side{display:contents}
-  .brand{order:1;padding:16px 16px 0;background:var(--surface)}
-  .tabs{order:2;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
-  .main{order:3;padding-bottom:24px}
-  .capture{order:4;padding:0 16px}
-  .drop{background:var(--surface)}
-  .mast-side{order:5;margin:0 16px 32px}
+  .side{grid-template-columns:minmax(0,1fr) auto}
+  .brand h1{font-size:20px}
+  .sibling{order:4;justify-self:end}
+  .topq{order:3}
+  .ib{width:50px}
+  .pop{top:58px}
 }
 @media (max-width:820px){
   .q,.d-grid{grid-template-columns:minmax(0,1fr)}
@@ -642,10 +787,19 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .ledger .prow .c-name{padding-left:52px}
 }
 @media (max-width:560px){
-  .drop-text span,.tabs a svg,#tabDocs{display:none}
-  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}
-  .tabs a{padding:0 6px;gap:6px;justify-content:center}
-  #fDept,#fQ,#dQ{width:auto;flex:1 1 140px}
+  .drop{flex-wrap:wrap;padding:10px 12px}
+  .drop-text span{display:none}
+  .drop-actions{flex:1 1 100%}
+  .drop-actions .btn{flex:1 1 auto;padding-inline:8px}
+  .tabs a{padding:0 13px;height:44px}
+  .main{padding:8px 8px 28px}
+  .inner{padding:16px 14px}
+  .inner .sheet{margin:0 -14px}
+  .inner .sheet .pipe,.inner .sheet .tools,.inner .sheet > .filters{padding-inline:14px}
+  .flags .strip,.memo-list .strip{margin-left:-22px;padding-left:22px}
+  .memo-list li{grid-template-columns:minmax(0,1fr)}
+  .memo-act{grid-row:auto;grid-column:1;flex-wrap:wrap}
+  #fDept{width:auto;flex:1 1 140px}
   .sum-row{grid-template-columns:34px minmax(0,1fr);gap:2px 12px}
   .sum-row .v{grid-column:2;text-align:left;min-width:0}
   .sum-hero .big{font-size:52px}
@@ -655,7 +809,12 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .cg-help{padding-left:16px}
   .cgrp summary{padding:8px 16px}
 }
+@media (hover:none){
+  .fl{opacity:1;background:none;color:color-mix(in srgb,var(--fk-y) 62%,#fff)}
+  .has-fl{padding-right:40px!important}
+}
 @media (prefers-reduced-motion:reduce){
+  tr.flash > *{animation:none;background:var(--hl)!important}
   *,*::before,*::after{transition-duration:.01ms !important}
   .spin{animation-duration:2.4s}
 }
@@ -666,52 +825,46 @@ dialog.dlg::backdrop{background:var(--backdrop)}
 <script>setTimeout(function(){var b=document.getElementById('wBoot');if(b)b.textContent='현황판을 열지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.'},10000);</script>
 <noscript><p style="padding:24px;text-align:center">이 사이트는 자바스크립트를 켜야 열립니다.</p></noscript>
 <div class="app">
-  <aside class="side" aria-label="메뉴">
-    <div class="brand">
-      <span class="mark" aria-hidden="true"></span>
-      <div>
-        <h1>집행 현황판</h1>
-        <p>혁신지원사업 · 2차년도(2026)</p>
-      </div>
-    </div>
-
-    <nav class="tabs" id="tabs" aria-label="보기">
-      <a href="#overview" data-view="overview"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg><span class="t">집행 현황</span></a>
-      <a href="#depts" data-view="depts"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path></svg><span class="t">부서별</span></a>
-      <a href="#receipts" data-view="receipts"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 13h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.5L2 13v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5l-3.5-7.5A2 2 0 0 0 16.7 4.4H7.3a2 2 0 0 0-1.8 1.1z"></path></svg><span class="t">접수 현황</span></a>
-      <a href="#changes" data-view="changes"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V5"></path><path d="M3 9l4-4 4 4"></path><path d="M17 4v15"></path><path d="M13 15l4 4 4-4"></path></svg><span class="t">예산 변경</span></a>
-      <a href="#documents" data-view="documents"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg><span class="t">등록 문서</span><span class="count" id="tabDocs">0</span></a>
-      <a href="#checks" data-view="checks"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span class="t">점검</span><span class="count" id="tabChecks">0</span></a>
-    </nav>
-
+  <header class="side" id="side">
+    <div class="brand"><h1>혁신지원사업 집행 현황판</h1></div>
+    <a class="sibling" href="https://ghuinno26.github.io/review-note/" target="_blank" rel="noopener" title="혁신사업단 업무노트 (새 탭)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>업무노트</a>
     <section class="capture" id="capture" aria-label="문서 등록">
-      <div class="drop" id="drop">
-        <div class="drop-text">
-          <strong>결재 문서 올리기</strong>
-          <span>캡처나 PDF를 끌어다 놓거나 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여넣으세요.</span>
-          <details><summary>올릴 수 있는 문서</summary>추진계획 보고·알림, 사업비 청구서, 지출결의서, 결과보고서. 내용을 읽어 채워 드립니다.</details>
-        </div>
+      <div class="drop" id="drop" title="추진계획 보고·알림, 사업비 청구서, 지출결의서, 결과보고서를 올릴 수 있습니다">
+        <div class="drop-text"><strong>결재 문서 올리기</strong><span>끌어다 놓거나 <kbd>Ctrl</kbd>+<kbd>V</kbd></span></div>
         <div class="drop-actions">
-          <button type="button" class="btn primary" id="pickBtn">캡처·PDF 파일 선택</button>
+          <button type="button" class="btn primary" id="pickBtn">캡처·PDF 선택</button>
           <button type="button" class="btn" id="manualBtn">직접 입력</button>
-          <button type="button" class="btn" id="xlBtn">시스템 조회 엑셀 올리기</button>
+          <button type="button" class="btn" id="xlBtn" title="시스템에서 조회한 사업비청구·지출 목록 엑셀">조회 엑셀</button>
           <input type="file" id="xlFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
           <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf,.pdf" multiple hidden>
         </div>
-        <p class="note" id="capNote" hidden></p>
       </div>
     </section>
-
-    <div class="mast-side">
+    <div class="topq" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="topQ" type="search" placeholder="프로그램·코드 검색" aria-label="지금 연 서류철에서 검색"></div>
+    <div class="ibs">
+      <button type="button" class="ib" id="exportBtn" title="보고 자료 엑셀 내려받기" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M9 14.5l3 3 3-3"/></svg>보고 자료</button>
+      <button type="button" class="ib" data-pop="look" aria-expanded="false" aria-controls="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.900 0-1.500-1.200-1.700-1.200-2.900 0-.9.7-1.600 1.700-1.600H17a4 4 0 0 0 4-4C21 6.300 17 3 12 3z"/><path d="M7.500 11.500h.01M10 7.500h.01M15 7.500h.01"/></svg>꾸미기</button>
+      <button type="button" class="ib" data-pop="menu" aria-expanded="false" aria-controls="sideMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="보기">
+      <a href="#overview" data-view="overview"><span class="t">집행 현황</span></a>
+      <a href="#depts" data-view="depts"><span class="t">부서별</span></a>
+      <a href="#receipts" data-view="receipts"><span class="t">접수 현황</span></a>
+      <a href="#changes" data-view="changes"><span class="t">예산 변경</span></a>
+      <a href="#documents" data-view="documents"><span class="t">등록 문서</span><span class="count" id="tabDocs">0</span></a>
+      <a href="#checks" data-view="checks"><span class="t">점검</span><span class="count" id="tabChecks">0</span></a>
+      <a href="#memos" data-view="memos"><span class="t">메모</span><span class="count" id="tabMemos" data-n="0"></span></a>
+    </nav>
+    <div class="pop mast-side" id="sideMenu">
       <span class="sync" id="sync" role="status"></span>
       <button type="button" class="btn" id="syncBtn" hidden>웹 자료 맞춰 보기</button>
       <input type="file" id="syncFile" accept="application/json,.json" hidden>
       <button type="button" class="btn" id="sendBtn" hidden>웹 현황판으로 보내기</button>
-      <button type="button" class="btn" id="exportBtn" hidden>보고 자료 내려받기</button>
     </div>
-  </aside>
+    <div class="pop look" id="look" role="group" aria-label="꾸미기"></div>
+  </header>
 
-  <div class="main" id="mainTop">
+  <div class="main" id="mainTop" data-view="overview"><div class="inner">
     <header class="mast">
       <button type="button" class="btn sm back-btn" id="backBtn" disabled>← 뒤로</button>
       <div class="mast-title">
@@ -721,15 +874,17 @@ dialog.dlg::backdrop{background:var(--backdrop)}
     </header>
 
     <div class="cap-main" id="capMain">
+      <p class="note" id="capNote" hidden></p>
       <div class="bulk" id="bulkBox" hidden></div>
       <div class="queue" id="queue"></div>
     </div>
 
     <main id="view"></main>
-  </div>
+  </div></div>
 </div>
 <dialog class="dlg" id="dlg"></dialog>
 <dialog class="dlg" id="zoomDlg"></dialog>
+<dialog class="memo-dlg" id="memoDlg" aria-label="띠지 메모"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -1405,9 +1560,9 @@ const state = {
   links: { reqs: [], byReq: new Map(), byExp: new Map(), unlinked: [] }, deptSel: '', deptMsg: null,
   hist: [], lastHash: '', navBack: false,
   view: 'overview', code: '', ovScroll: 0,
-  filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '' },
+  filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '', memo: false },
   open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
-  docFilter: { type: '', q: '' }, docShow: 200, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
+  docFilter: { type: '', q: '' }, docShow: 200, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -1553,6 +1708,11 @@ function subscribeDocs() {
     state.tombs = new Map(snap.docs.map(d => [d.id, d.data()]));
     renderBulk();
   }, () => { /* 지운 기록을 못 읽어도 현황판은 그대로 쓴다 */ });
+  caps.db.collection('memos').onSnapshot(snap => {
+    state.memoDead = false;
+    setMemos(snap.docs.map(d => Object.assign({}, d.data(), { id: d.id })));
+    onMemosChanged();
+  }, () => { state.memoDead = true; });
   caps.db.collection('docs').onSnapshot(snap => {
     state.docs = snap.docs.map(d => { const o = Object.assign({ id: d.id }, d.data()); o.type = fixType(o.type, o.title); return o; });
     if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); state.docsNote = ''; }
@@ -1635,14 +1795,19 @@ function renderMast() {
   $('#mastSub').textContent = state.loadError
     ? '프로그램 목록을 불러오지 못했습니다. 페이지를 다시 열어 주세요.'
     : `2차년도(2026) · 세부 프로그램 ${n}개 중 예산 편성 ${nb}개 · 등록 문서 ${state.docsLoaded ? state.docs.length + '건' : '불러오는 중'}`;
-  $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', changes: '예산 변경', documents: '등록 문서', checks: '점검', program: '프로그램 상세' })[state.view] || '집행 현황';
+  $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', changes: '예산 변경', documents: '등록 문서', checks: '점검', memos: '메모', program: '프로그램 상세' })[state.view] || '집행 현황';
   $('#tabDocs').textContent = state.docs.length;
+  const nm = state.memos.filter(m => !m.done).length;
+  $('#tabMemos').textContent = nm; $('#tabMemos').dataset.n = nm;
+  $('#mainTop').dataset.view = state.view === 'program' ? 'overview' : state.view;
+  const box = searchBox(), tq = $('#topQ');
+  tq.placeholder = box.hint; if (document.activeElement !== tq) tq.value = box.at.q;
   const tc = $('#tabChecks');
   tc.textContent = state.checks.length;
   tc.classList.toggle('hot', state.checks.length > 0);
   for (const a of document.querySelectorAll('#tabs a')) {
     const on = a.dataset.view === state.view || (state.view === 'program' && a.dataset.view === 'overview');
-    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (on) { if (a.getAttribute('aria-current') !== 'page') { a.setAttribute('aria-current', 'page'); const n = a.parentNode; n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; } } else a.removeAttribute('aria-current');
   }
   $('#backBtn').disabled = !state.hist.length && state.view === 'overview' && !(state.view === 'depts' && state.deptSel);
   renderSync();
@@ -1663,9 +1828,158 @@ function renderCapture() {
   if (caps.sampleKnown && !canRead()) {
     note.hidden = false;
     note.textContent = WEB
-      ? '자동 읽기가 꺼져 있어 직접 입력합니다.'
-      : '자동 읽기를 쓸 수 없어 직접 입력합니다.';
+      ? '자동 읽기가 꺼져 있어, 올린 문서를 보며 직접 입력합니다. 오른쪽 위 메뉴의 「읽기 설정」에서 켤 수 있습니다.'
+      : '이 화면에서는 자동 읽기를 쓸 수 없어, 올린 문서를 보며 직접 입력합니다.';
   } else note.hidden = true;
+}
+
+// ── 검색·꾸미기 ─────────────────────────────────────────────────────
+function searchBox() {
+  const v = state.view;
+  if (v === 'receipts') return { at: state.rc, hint: '프로그램·코드 검색', run: receiptsBody };
+  if (v === 'changes') return { at: state.bc, hint: '프로그램·코드 검색', run: changesBody };
+  if (v === 'documents') return { at: state.docFilter, hint: '제목·부서·거래처 검색', run: () => { state.docShow = 200; documentsBody(); } };
+  if (v === 'memos') return { at: state.mf, hint: '메모 검색', run: memosView };
+  return { at: state.filters, hint: '프로그램·코드 검색', run: () => { if (state.view === 'overview') overviewBody(); else location.hash = 'overview'; } };
+}
+function renderLook() {
+  const L = window.__look, c = L.cur, opt = (k, v, on, inner, cls) => `<button type="button" class="opt${cls || ''}" data-look="${k}" data-v="${v}" aria-pressed="${on}">${inner}</button>`;
+  $('#look').innerHTML = `<h2>꾸미기</h2>
+    ${WEB ? `<div class="look-row"><span>맞추기</span><div class="opts">${opt('follow', '1', c.follow, '업무노트와 똑같이')}</div></div>` : ''}
+    <div class="look-row"><span>색</span><div class="opts" role="group" aria-label="색">${Object.keys(L.P).map(k => { const p = L.P[k]; return opt('pal', k, c.pal === k, `<i style="background:conic-gradient(${p.a} 0 25%,${p.p[0]} 25% 50%,${p.p[1]} 50% 75%,${p.p[2]} 75% 100%)"></i>${p.n}`, ' sw'); }).join('')}</div></div>
+    <div class="look-row"><span>글꼴</span><div class="opts" role="group" aria-label="글꼴">${Object.keys(L.F).map(k => opt('font', k, c.font === k, L.F[k].n)).join('')}</div></div>
+    <div class="look-row"><span>펜</span><div class="opts" role="group" aria-label="넘은 금액에 긋는 펜">${Object.keys(L.PENS).map(k => opt('pen', k, c.pen === k, L.PENS[k])).join('')}</div></div>
+    <div class="look-row"><label for="lookName">이름</label><input class="in" id="lookName" maxlength="12" placeholder="띠지에 적을 이름" value="${esc(myName())}"></div>
+    <p>${WEB ? '이 기기에만 적용됩니다. 「업무노트와 똑같이」를 누르면 업무노트에서 바꿀 때 여기도 함께 바뀝니다.' : '이 기기에만 적용됩니다.'} 펜은 예산을 넘은 금액에 긋습니다.</p>`;
+}
+function openPop(name) {
+  const s = $('#side');
+  if (name) s.dataset.pop = name; else delete s.dataset.pop;
+  for (const b of document.querySelectorAll('.ib[data-pop]')) b.setAttribute('aria-expanded', String(b.dataset.pop === name));
+  if (name === 'look') renderLook();
+}
+
+// ── 띠지 메모 ───────────────────────────────────────────────────────
+// 고쳐야 할 자리에 붙이는 짧은 메모. 어디에 붙였는지는 target에 둔다:
+//   p:코드(세부 내용·세부과제·프로그램·세부 프로그램) · d:문서번호 · t:부서 이름 · 빈 값(자리 없는 메모)
+const FLAG_COLORS = [['y', '노랑'], ['p', '분홍'], ['b', '파랑'], ['g', '초록']];
+const FLAG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11l5 5-5 5H4z"/><path d="M8 12h5"/></svg>';
+const keep = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 이 기기에 기억하지 못해도 쓴다 */ } } };
+const myName = () => (keep.get('jiphaeng-name') || keep.get('reviewnote-name') || '').trim();
+const memosAt = target => state.memoBy.get(target) || [];
+function setMemos(list) {
+  state.memos = list.filter(m => m && typeof m.text === 'string').sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  state.memoBy = new Map();
+  for (const m of state.memos) if (!m.done && m.target) { const l = state.memoBy.get(m.target); if (l) l.push(m); else state.memoBy.set(m.target, [m]); }
+}
+function onMemosChanged() {
+  renderMast(); renderBody();
+  const el = $('#dlgFlags');
+  if (el) el.innerHTML = flagsHTML(el.dataset.t);
+}
+// 메모가 붙은 자리의 이름과, 그 자리로 가는 길
+function memoPlace(target) {
+  const k = String(target || '').slice(0, 2), id = String(target || '').slice(2);
+  if (k === 'p:') {
+    const p = state.byCode.get(id);
+    if (p) return { ok: true, code: id, name: p.name };
+    for (const l of LEVELS) { const q = state.programs.find(x => x[l.code] === id); if (q) return { ok: true, code: id, name: q[l.name] }; }
+    return { ok: false, code: id, name: '목록에 없는 프로그램' };
+  }
+  if (k === 'd:') { const d = state.docs.find(x => x.id === id); return d ? { ok: true, code: (TYPE[d.type] || { short: '문서' }).short, name: `${d.title || '(제목 없음)'}${d.date ? ` (${d.date})` : ''}` } : { ok: false, code: '', name: '지운 문서' }; }
+  if (k === 't:') return { ok: state.programs.some(p => p._depts.includes(id)), code: '', name: id };
+  return { ok: false, code: '', name: '자리 없는 메모' };
+}
+const stripHTML = (m, bare) => `<div class="strip c-${FLAG_COLORS.some(c => c[0] === m.color) ? m.color : 'y'}${m.done ? ' done' : ''}"><span class="t">${esc(m.text)}</span><span class="m">${esc([m.by, m.createdAt ? md(localDay(m.createdAt)) : ''].filter(Boolean).join(' '))}</span>${bare || !state.canWrite ? '' : `<button type="button" data-mdone="${esc(m.id)}">다 고침</button><button type="button" data-medit="${esc(m.id)}">메모 고치기</button>`}</div>`;
+const localDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+// 줄에 커서를 올리면 나오는 띠지 단추, 줄 아래에 붙은 띠지
+const flagBtn = target => (state.canWrite ? `<button type="button" class="fl" data-flag="${esc(target)}" aria-label="띠지 메모 붙이기" title="띠지 메모 붙이기">${FLAG_ICON}</button>` : '');
+const flagRows = (target, cols) => { const l = memosAt(target); return l.length ? `<tr class="memo-row"><td colspan="${cols}">${l.map(m => stripHTML(m)).join('')}</td></tr>` : ''; };
+const flagsHTML = target => memosAt(target).map(m => stripHTML(m)).join('') + (state.canWrite ? `<button type="button" class="fl-b" data-flag="${esc(target)}">${FLAG_ICON}띠지 메모 붙이기</button>` : '');
+
+function openMemo(target, id) {
+  const old = id ? state.memos.find(m => m.id === id) : null, at = memoPlace(old ? old.target : target), dlg = $('#memoDlg'), name = myName();
+  const color = old ? old.color : keep.get('jiphaeng-flag') || 'y';
+  dlg.innerHTML = `<form id="memoForm"><h2>${old ? '메모 고치기' : '띠지 메모'}<small>${esc([at.code, at.name].filter(Boolean).join(' '))}</small></h2>
+    <textarea id="memoText" maxlength="600" placeholder="예: 금액이 청구서와 다름, 확인 필요" aria-label="메모">${old ? esc(old.text) : ''}</textarea>
+    <div class="row"><fieldset class="dots" aria-label="띠지 색">${FLAG_COLORS.map(([k, n]) => `<label class="c-${k}" title="${n}"><input type="radio" name="mc" value="${k}" aria-label="${n}"${color === k ? ' checked' : ''}></label>`).join('')}</fieldset>${old ? '' : `<input class="in" id="memoBy" maxlength="12" placeholder="이름(적지 않아도 됩니다)" aria-label="이름" value="${esc(name)}">`}</div>
+    <p class="err" id="memoErr" role="alert" hidden></p>
+    <div class="row"><button type="submit" class="btn primary">${old ? '저장' : '붙이기'}</button><button type="button" class="btn ghost" data-mclose>닫기</button>${old ? `<button type="button" class="btn danger" data-mdel="${esc(old.id)}" style="margin-left:auto">떼어 버리기</button>` : ''}</div></form>`;
+  $('#memoForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = $('#memoText').value.trim(), c = dlg.querySelector('[name=mc]:checked').value;
+    if (!text) { $('#memoText').focus(); return; }
+    keep.set('jiphaeng-flag', c);
+    const now = new Date().toISOString();
+    let m;
+    if (old) m = Object.assign({}, old, { text, color: c, updatedAt: now });
+    else { const by = $('#memoBy').value.trim(); if (by !== name) keep.set('jiphaeng-name', by); m = { target: target || '', view: state.view, text, color: c, by, createdAt: now, done: false }; }
+    const b = e.submitter || dlg.querySelector('[type=submit]'); b.disabled = true;
+    try { await saveMemo(m); dlg.close(); toast(old ? '메모를 고쳤습니다.' : '띠지를 붙였습니다. 「메모」에서 모아 볼 수 있습니다.'); }
+    catch (err) { b.disabled = false; $('#memoErr').textContent = writeError(err); $('#memoErr').hidden = false; }
+  });
+  $('#memoText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); $('#memoForm').requestSubmit(); } });
+  if (!dlg.open) dlg.showModal();
+  $('#memoText').focus();
+}
+const memoRemote = () => caps.db && !state.dbDead && !state.local;
+async function saveMemo(m) {
+  const data = Object.assign({}, m); delete data.id;
+  if (memoRemote()) await withRetry(() => (m.id ? caps.db.doc('memos/' + m.id) : caps.db.collection('memos').doc()).set(data));
+  else { const id = m.id || 'local-' + (++state.localSeq); setMemos(state.memos.filter(x => x.id !== id).concat([Object.assign({ id }, data)])); onMemosChanged(); }
+}
+async function dropMemo(m) {
+  if (memoRemote()) await withRetry(() => caps.db.doc('memos/' + m.id).delete());
+  else { setMemos(state.memos.filter(x => x.id !== m.id)); onMemosChanged(); }
+}
+async function finishMemo(id, done) {
+  const m = state.memos.find(x => x.id === id);
+  if (!m) return;
+  const next = Object.assign({}, m, { done, doneAt: done ? new Date().toISOString() : '', doneBy: done ? myName() : '' });
+  try { await saveMemo(next); toast(done ? '다 고친 메모로 옮겼습니다.' : '다시 붙였습니다.', null, done ? { label: '되돌리기', fn: () => finishMemo(id, false) } : null); }
+  catch (e) { toast(writeError(e)); }
+}
+async function removeMemo(id) {
+  const m = state.memos.find(x => x.id === id);
+  if (!m) return;
+  try { await dropMemo(m); if ($('#memoDlg').open) $('#memoDlg').close(); toast('메모를 떼었습니다.', null, { label: '되돌리기', fn: () => saveMemo(m).catch(e => toast(writeError(e))) }); }
+  catch (e) { toast(writeError(e)); }
+}
+// 메모가 붙은 자리로 간다: 거르기를 풀고, 그 줄까지 펼친 뒤 잠깐 표시한다.
+function goMemo(id) {
+  const m = state.memos.find(x => x.id === id);
+  if (!m) return;
+  const k = m.target.slice(0, 2), key = m.target.slice(2);
+  if (k === 'd:') { openDoc(key); return; }
+  let view = 'overview';
+  if (k === 't:') { view = 'depts'; state.deptSel = ''; }
+  else if (state.byCode.has(key) && (m.view === 'receipts' || m.view === 'changes')) { view = m.view; Object.assign(view === 'receipts' ? state.rc : state.bc, { area: '', dept: '', q: '', miss: '', kind: '' }); if (view === 'receipts' && !state.byCode.get(key).budget) state.rc.zero = true; }
+  else {
+    Object.assign(state.filters, { area: '', dept: '', q: '', onlyDocs: false, stage: '', memo: false });
+    const p = state.programs.find(x => x.code === key || LEVELS.some(l => x[l.code] === key));
+    if (p) { state.closedAreas.delete(p.area); for (const l of LEVELS) if (key !== p[l.code] && key.startsWith(p[l.code] + '-')) state.open.add(p[l.code]); if (!state.programs.some(x => (x.code === key || x.code.startsWith(key + '-')) && (x.budget > 0 || state.agg.has(x.code)))) state.filters.zero = true; }
+  }
+  const show = () => {
+    const row = [...document.querySelectorAll('#view [data-row]')].find(r => r.dataset.row === m.target);
+    if (!row) { toast('이 메모가 붙은 자리를 화면에서 찾지 못했습니다.'); return; }
+    row.scrollIntoView({ block: 'center' }); row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+  };
+  if (state.view === view) { renderShell(); show(); } else { location.hash = view; setTimeout(show, 80); }
+}
+// 메모 서류철: 붙여 둔 메모만 모아 본다.
+function memosView() {
+  const f = state.mf, qn = normText(f.q), open = state.memos.filter(m => !m.done), done = state.memos.filter(m => m.done);
+  const list = (f.done ? done : open).filter(m => (!f.color || (m.color || 'y') === f.color) && (!qn || normText([m.text, m.by, m.target, memoPlace(m.target).name].join(' ')).includes(qn)));
+  const row = m => {
+    const at = memoPlace(m.target), id = esc(m.id);
+    return `<li>${stripHTML(m, true)}<div class="memo-at">${at.code ? `<span class="code">${esc(at.code)}</span>` : ''}<span>${esc(at.name)}</span>${m.done && m.doneAt ? `<span>${esc([m.doneBy, md(localDay(m.doneAt))].filter(Boolean).join(' '))} 다 고침</span>` : ''}</div>
+      <div class="memo-act">${at.ok ? `<button type="button" class="btn sm" data-mgo="${id}">${m.target[0] === 'd' ? '문서 열기' : '그 자리로 가기'}</button>` : ''}${state.canWrite ? (m.done ? `<button type="button" class="btn sm ghost" data-mundo="${id}">다시 붙이기</button><button type="button" class="btn sm danger" data-mdel="${id}">지우기</button>` : `<button type="button" class="btn sm" data-mdone="${id}">다 고침</button><button type="button" class="btn sm ghost" data-medit="${id}">고치기</button>`) : ''}</div></li>`;
+  };
+  $('#view').innerHTML = `<div class="filters">
+      <div class="seg" role="group" aria-label="메모 상태"><button type="button" class="seg-b" data-mf="open" aria-pressed="${!f.done}">남은 메모 ${open.length}</button><button type="button" class="seg-b" data-mf="done" aria-pressed="${f.done}">다 고친 메모 ${done.length}</button></div>
+      <div class="seg" role="group" aria-label="띠지 색"><button type="button" class="seg-b" data-mcolor="" aria-pressed="${!f.color}">모든 색</button>${FLAG_COLORS.map(([k, n]) => `<button type="button" class="seg-b" data-mcolor="${k}" aria-pressed="${f.color === k}">${n}</button>`).join('')}</div>
+      <span class="spacer"></span>${state.canWrite ? `<button type="button" class="fl-b" data-flag="">${FLAG_ICON}새 메모</button>` : ''}</div>
+    ${list.length ? `<ul class="memo-list">${list.map(row).join('')}</ul>` : `<p class="empty">${state.memoDead ? '메모 저장소에 연결하지 못했습니다. 페이지를 다시 열어 주세요.' : f.done ? '다 고친 메모가 없습니다.' : state.memos.length && (f.color || qn) ? '조건에 맞는 메모가 없습니다.' : '붙여 둔 메모가 없습니다. 장부나 문서 줄에 커서를 올리면 나오는 노란 띠지를 눌러 붙입니다.'}</p>`}`;
 }
 
 // ── 화면 전환 ───────────────────────────────────────────────────────
@@ -1685,7 +1999,7 @@ function route() {
   const h = (location.hash || '').slice(1);
   const prev = state.view;
   let v = 'overview', code = '';
-  if (h === 'documents' || h === 'checks' || h === 'depts' || h === 'receipts' || h === 'changes') v = h;
+  if (h === 'documents' || h === 'checks' || h === 'depts' || h === 'receipts' || h === 'changes' || h === 'memos') v = h;
   else if (h.startsWith('p-') && state.byCode.has(h.slice(2))) { v = 'program'; code = h.slice(2); }
   if (prev === 'overview' && v !== 'overview') state.ovScroll = window.scrollY;
   state.view = v; state.code = code;
@@ -1708,6 +2022,7 @@ function renderBody() {
   else if (state.view === 'changes') changesBody();
   else if (state.view === 'checks') checksView();
   else if (state.view === 'depts') deptsView();
+  else if (state.view === 'memos') memosView();
   else programView();
 }
 
@@ -1749,9 +2064,9 @@ function overviewShell() {
         <option value="">주관 부서 전체</option>
         ${deptOptions().map(([d, n]) => `<option value="${esc(d)}"${f.dept === d ? ' selected' : ''}>${esc(d)} (${n})</option>`).join('')}
       </select>
-      <input class="in sm" id="fQ" type="search" placeholder="프로그램 이름·코드 검색" aria-label="프로그램 검색" value="${esc(f.q)}">
       <label class="chk" for="fDocs"><input type="checkbox" id="fDocs"${f.onlyDocs ? ' checked' : ''}> 문서 등록된 프로그램만</label>
       <label class="chk" for="fZero"><input type="checkbox" id="fZero"${f.zero ? ' checked' : ''}> 예산 없는 프로그램 포함</label>
+      <label class="chk" for="fMemo"><input type="checkbox" id="fMemo"${f.memo ? ' checked' : ''}> 메모 붙은 것만</label>
     </div>
     <div class="gby" id="gby"><span class="gby-k" id="gbyK">펼칠 단계</span>
       <div class="seg" role="group" aria-labelledby="gbyK">${LEVELS.map((l, i) => `<button type="button" class="seg-b" data-depth="${i}">${l.label}<span class="code">${l.ex}</span></button>`).join('')}<button type="button" class="seg-b" data-depth="3">세부 프로그램</button></div>
@@ -1781,6 +2096,7 @@ function visiblePrograms(ignoreStage) {
     if (f.area && p.area !== f.area) return false;
     if (f.dept && !p._depts.includes(f.dept)) return false;
     if (f.onlyDocs && !a) return false;
+    if (f.memo) return memosAt('p:' + p.code).length > 0 || LEVELS.some(l => memosAt('p:' + p[l.code]).length > 0);
     if (!f.zero && !q && p.budget === 0 && !a) return false;
     if (q && !(p.code.startsWith(qu) || (qn && (p._n.includes(qn) || p._dept.includes(qn))))) return false;
     if (!ignoreStage && f.stage !== '' && String(a ? a.stage : 0) !== f.stage) return false;
@@ -1830,18 +2146,18 @@ function progRowHTML(p) {
   const a = state.agg.get(p.code) || ZERO;
   const left = p.budget - a.exp;
   const flag = state.checkByCode.get(p.code);
-  return `<tr class="prow">
-    <td class="c-name"><span class="c-name-in"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a>${flag ? `<span class="flag ${flag}" title="점검 탭에 확인할 내용이 있습니다" aria-label="점검 필요">!</span>` : ''}</span></td>
+  return `<tr class="prow" data-row="p:${esc(p.code)}">
+    <td class="c-name has-fl">${flagBtn('p:' + p.code)}<span class="c-name-in"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a>${flag ? `<span class="flag ${flag}" title="점검 탭에 확인할 내용이 있습니다" aria-label="점검 필요">!</span>` : ''}</span></td>
     <td class="c-steps">${stepsHTML(a, false)}</td>
     <td class="num">${won(p.budget)}</td><td class="num">${dash(a.plan)}</td><td class="num">${dash(a.req)}</td><td class="num strong">${dash(a.exp)}</td>
-    <td class="num${left < 0 ? ' neg' : ''}">${won(left)}</td><td class="c-bar">${barHTML(p.budget, a)}</td></tr>`;
+    <td class="num${left < 0 ? ' neg' : ''}">${won(left)}</td><td class="c-bar">${barHTML(p.budget, a)}</td></tr>${flagRows('p:' + p.code, 8)}`;
 }
 const STAGE_NAMES = ['문서 없음', '추진계획 보고', '추진계획 알림', '사업비 청구', '지출결의', '결과보고'];
 function overviewBody() {
   if (!$('#ledger')) return;
   const f = state.filters;
   const list = visiblePrograms(false);
-  const scope = [f.area || '전체 영역', f.dept, f.q.trim() ? `"${f.q.trim()}" 검색` : '', f.onlyDocs ? '문서 등록된 프로그램' : '', f.stage !== '' ? '현재 단계: ' + STAGE_NAMES[+f.stage] : ''].filter(Boolean).join(' · ');
+  const scope = [f.area || '전체 영역', f.dept, f.q.trim() ? `"${f.q.trim()}" 검색` : '', f.onlyDocs ? '문서 등록된 프로그램' : '', f.memo ? '메모 붙은 것만' : '', f.stage !== '' ? '현재 단계: ' + STAGE_NAMES[+f.stage] : ''].filter(Boolean).join(' · ');
   const tot = totals(list), left = tot.budget - tot.exp;
   $('#sum').innerHTML = sumHTML(tot, scope);
   $('#sumLine').innerHTML = `<b class="big${left < 0 ? ' neg' : ''}">${pct(tot.exp, tot.budget)}%</b>${barHTML(tot.budget, tot, true)}<span>잔액 <b${left < 0 ? ' class="neg"' : ''}>${won(left)}원</b></span>${scope !== '전체 영역' ? `<span class="where">${esc(scope)}</span>` : ''}`;
@@ -1865,7 +2181,7 @@ function overviewBody() {
     + pb('', '전체', base.length, 'all') + pb('0', STAGE_NAMES[0], cnt[0], 'none')
     + [1, 2, 3, 4, 5].map(i => (i > 1 ? '<span class="pipe-sep" aria-hidden="true">›</span>' : '<span class="pipe-sep" aria-hidden="true"></span>') + pb(String(i), '①②③④⑤'[i - 1] + ' ' + STAGE_NAMES[i], cnt[i], cnt[i] ? 'on' : '')).join('');
 
-  const forceOpen = !!f.q.trim() || f.onlyDocs || f.stage !== '';
+  const forceOpen = !!f.q.trim() || f.onlyDocs || f.memo || f.stage !== '';
   const isOpen = code => forceOpen || state.open.has(code);
   const bucket = (ps, key) => { const m = new Map(); for (const p of ps) { let l = m.get(p[key]); if (!l) { l = []; m.set(p[key], l); } l.push(p); } return m; };
   // 부서·단계로 거르면 묶음의 일부만 더해지므로, 묶음에 원래 몇 개가 있는지 함께 적는다.
@@ -1887,7 +2203,7 @@ function overviewBody() {
     for (const [code, sub] of bucket(ps, l.code)) {
       const t = totals(sub), open = isOpen(code), all = whole.get(code) || 0;
       const over = last ? 0 : [...bucket(sub, 'pCode').values()].filter(x => isOver(totals(x))).length;
-      h += `<tr class="grp lv-${l.key}"><th scope="row"><button type="button" class="grp-btn" data-grp="${esc(code)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"></span><span class="code">${esc(code)}</span><span>${esc(sub[0][l.name])}</span><small>${all > sub.length ? `${all}개 중 ${sub.length}개` : `${sub.length}개`}${over ? `<span class="over">예산 넘음 ${over}</span>` : ''}</small></button></th>${cells(t, last)}</tr>`;
+      h += `<tr class="grp lv-${l.key}" data-row="p:${esc(code)}"><th scope="row" class="has-fl"><button type="button" class="grp-btn" data-grp="${esc(code)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"></span><span class="code">${esc(code)}</span><span>${esc(sub[0][l.name])}</span><small>${all > sub.length ? `${all}개 중 ${sub.length}개` : `${sub.length}개`}${over ? `<span class="over">예산 넘음 ${over}</span>` : ''}</small></button>${flagBtn('p:' + code)}</th>${cells(t, last)}</tr>${flagRows('p:' + code, 8)}`;
       if (open) h += last ? sub.map(progRowHTML).join('') : draw(sub, i + 1);
     }
     return h;
@@ -1915,16 +2231,16 @@ function docRowHTML(d, withProgram, pick) {
   const t = TYPE[d.type] || { short: '?' };
   const p = state.byCode.get(d.programCode);
   const items = (d.items || []).map(i => i.name).filter(Boolean).join(', ');
-  return `<tr class="click" data-doc="${esc(d.id)}" tabindex="0">
+  return `<tr class="click" data-doc="${esc(d.id)}" data-row="d:${esc(d.id)}" tabindex="0">
     ${pick ? `<td class="x"><input type="checkbox" class="doc-chk" id="chk-${esc(d.id)}" data-chk="${esc(d.id)}" aria-label="이 문서 선택"${state.docSel.has(d.id) ? ' checked' : ''}></td>` : ''}
     <td class="num" style="text-align:left;white-space:nowrap">${esc(d.date || '–')}</td>
     <td><span class="tag s${STAGE_NO[d.type] || 1}">${esc(t.short)}</span></td>
     ${withProgram ? `<td>${p ? `<span class="d-prog"><span class="code">${esc(p.code)}</span><span>${esc(p.name)}</span></span>` : '<span class="neg">미지정</span>'}</td>` : ''}
-    <td>${esc(d.title || '(제목 없음)')}${planMark(d)}${d.vendor ? `<br><span class="muted sm-text">${esc(d.vendor)}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
+    <td class="has-fl">${flagBtn('d:' + d.id)}${esc(d.title || '(제목 없음)')}${planMark(d)}${d.vendor ? `<br><span class="muted sm-text">${esc(d.vendor)}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
     <td><span class="d-items" title="${esc(items)}">${esc(items || '–')}</span></td>
     <td class="num">${won(d.amount)}</td>
     <td class="c-dept">${esc(d.dept || '')}</td>
-    ${state.canWrite ? `<td class="x"><button type="button" class="btn sm danger" data-del="${esc(d.id)}">삭제</button></td>` : ''}</tr>`;
+    ${state.canWrite ? `<td class="x"><button type="button" class="btn sm danger" data-del="${esc(d.id)}">삭제</button></td>` : ''}</tr>${flagRows('d:' + d.id, 6 + (withProgram ? 1 : 0) + (pick ? 1 : 0) + (state.canWrite ? 1 : 0))}`;
 }
 const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
 // 프로그램 한 건의 네 단계를 크게 보여 준다.
@@ -1969,6 +2285,7 @@ function programView() {
         ${p.status ? `<span><b>목록의 진행 현황</b>${esc(p.status)}</span>` : ''}
       </div>
     </section>
+    <div class="flags">${flagsHTML('p:' + p.code)}</div>
     <section class="sec">
       <h3>진행 단계</h3>
       ${flowHTML(a)}
@@ -2094,9 +2411,9 @@ function deptsView() {
       <h3>주관 부서별 현황</h3>
       <div class="table-wrap"><table class="plain depts">
         <thead><tr><th scope="col">주관 부서</th><th scope="col" class="num">프로그램</th>${STAGE_NAMES.map(n => `<th scope="col" class="num">${n.replace('추진계획 ', '').replace('사업비 ', '')}</th>`).join('')}<th scope="col" class="num">예산</th><th scope="col" class="num">지출</th><th scope="col" class="num">잔액</th><th scope="col">집행률</th></tr></thead>
-        <tbody>${depts.map(d => { const c = stageCounts(d.list); return `<tr class="click${sel && sel.name === d.name ? ' sel' : ''}" data-dept="${esc(d.name)}" tabindex="0">
-          <td>${esc(d.name)}</td><td class="num">${activePrograms(d.list).length}</td>${c.map((n, i) => `<td class="num${i && n ? ' strong' : ''}">${n || '<span class="dash">–</span>'}</td>`).join('')}
-          <td class="num">${won(d.t.budget)}</td><td class="num strong">${dash(d.t.exp)}</td><td class="num${d.t.budget - d.t.exp < 0 ? ' neg' : ''}">${won(d.t.budget - d.t.exp)}</td><td class="c-bar">${barHTML(d.t.budget, d.t)}</td></tr>`; }).join('')}</tbody>
+        <tbody>${depts.map(d => { const c = stageCounts(d.list); return `<tr class="click${sel && sel.name === d.name ? ' sel' : ''}" data-dept="${esc(d.name)}" data-row="t:${esc(d.name)}" tabindex="0">
+          <td class="has-fl">${flagBtn('t:' + d.name)}${esc(d.name)}</td><td class="num">${activePrograms(d.list).length}</td>${c.map((n, i) => `<td class="num${i && n ? ' strong' : ''}">${n || '<span class="dash">–</span>'}</td>`).join('')}
+          <td class="num">${won(d.t.budget)}</td><td class="num strong">${dash(d.t.exp)}</td><td class="num${d.t.budget - d.t.exp < 0 ? ' neg' : ''}">${won(d.t.budget - d.t.exp)}</td><td class="c-bar">${barHTML(d.t.budget, d.t)}</td></tr>${flagRows('t:' + d.name, 13)}`; }).join('')}</tbody>
       </table></div>
       <p class="foot">프로그램 수는 예산이 편성되었거나 문서가 등록된 것만 셉니다. 단계 칸은 그 단계에 와 있는 프로그램 수입니다. 주관 부서가 둘인 프로그램은 두 부서에 모두 들어갑니다.</p>
     </section>
@@ -2115,7 +2432,6 @@ function receiptsShell() {
     <div class="filters">
       <div class="seg" role="group" aria-label="영역">${[''].concat(state.areas).map(a => `<button type="button" class="seg-b" data-rarea="${esc(a)}">${a ? esc(a) : '전체 영역'}</button>`).join('')}</div>
       <select class="in sm" id="rDept" aria-label="주관 부서"><option value="">주관 부서 전체</option>${deptOptions().map(([d, n]) => `<option value="${esc(d)}"${f.dept === d ? ' selected' : ''}>${esc(d)} (${n})</option>`).join('')}</select>
-      <input class="in sm" id="rQ" type="search" placeholder="프로그램 이름·코드 검색" aria-label="프로그램 검색" value="${esc(f.q)}">
       <label class="chk" for="rZero"><input type="checkbox" id="rZero"${f.zero ? ' checked' : ''}> 예산 없는 프로그램 포함</label>
     </div>
     <div class="table-wrap"><table class="ledger rc" id="rcTable"></table></div>
@@ -2125,8 +2441,6 @@ function receiptsShell() {
   for (const b of document.querySelectorAll('#view [data-rarea]')) b.addEventListener('click', () => { f.area = b.dataset.rarea; receiptsBody(); });
   $('#rDept').addEventListener('change', e => { f.dept = e.target.value; receiptsBody(); });
   $('#rZero').addEventListener('change', e => { f.zero = e.target.checked; receiptsBody(); });
-  let wait = 0;
-  $('#rQ').addEventListener('input', e => { f.q = e.target.value; clearTimeout(wait); wait = setTimeout(receiptsBody, 120); });
   $('#rcTiles').addEventListener('click', e => { const b = e.target.closest('[data-miss]'); if (!b) return; const m = b.dataset.miss; f.miss = f.miss === m ? '' : m; receiptsBody(); const again = $(`#rcTiles [data-miss="${m}"]`); if (again) again.focus({ preventScroll: true }); });
   receiptsBody();
 }
@@ -2176,7 +2490,7 @@ function receiptsBody() {
     const l = list.filter(x => x.p.area === area);
     if (!l.length) continue;
     html += `<tbody><tr class="area-row"><th scope="rowgroup">${esc(area || '영역 미지정')}</th><td class="num">${l.length}개</td>${RECEIPTS.map(c => `<td class="rc-c">${got(l, c.key)} / ${l.length}</td>`).join('')}<td></td></tr>`
-      + l.map(({ p, r }) => `<tr class="prow"><td class="c-name"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a></td><td class="num">${dash(p.budget)}</td>${RECEIPTS.map(c => cell(r, c)).join('')}<td class="rc-note">${note(p, r)}</td></tr>`).join('') + '</tbody>';
+      + l.map(({ p, r }) => `<tr class="prow" data-row="p:${esc(p.code)}"><td class="c-name has-fl">${flagBtn('p:' + p.code)}<a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a></td><td class="num">${dash(p.budget)}</td>${RECEIPTS.map(c => cell(r, c)).join('')}<td class="rc-note">${note(p, r)}</td></tr>${flagRows('p:' + p.code, 7)}`).join('') + '</tbody>';
   }
   box.innerHTML = html;
 }
@@ -2192,15 +2506,12 @@ function changesShell() {
     <div class="filters">
       <div class="seg" role="group" aria-label="영역">${[''].concat(state.areas).map(a => `<button type="button" class="seg-b" data-barea="${esc(a)}">${a ? esc(a) : '전체 영역'}</button>`).join('')}</div>
       <select class="in sm" id="bDept" aria-label="주관 부서"><option value="">주관 부서 전체</option>${deptOptions().map(([d, n]) => `<option value="${esc(d)}"${f.dept === d ? ' selected' : ''}>${esc(d)} (${n})</option>`).join('')}</select>
-      <input class="in sm" id="bQ" type="search" placeholder="프로그램 이름·코드 검색" aria-label="프로그램 검색" value="${esc(f.q)}">
     </div>
     <div class="table-wrap"><table class="ledger bc" id="bcTable"></table></div>
     <p class="foot" id="bcFoot"></p>
     </section>`;
   for (const b of document.querySelectorAll('#view [data-barea]')) b.addEventListener('click', () => { f.area = b.dataset.barea; changesBody(); });
   $('#bDept').addEventListener('change', e => { f.dept = e.target.value; changesBody(); });
-  let wait = 0;
-  $('#bQ').addEventListener('input', e => { f.q = e.target.value; clearTimeout(wait); wait = setTimeout(changesBody, 120); });
   $('#bcTiles').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (!b) return; const k = b.dataset.kind; f.kind = f.kind === k ? '' : k; changesBody(); const again = $(`#bcTiles [data-kind="${k}"]`); if (again) again.focus({ preventScroll: true }); });
   $('#bcTable').addEventListener('click', e => { const b = e.target.closest('[data-items]'); if (!b) return; const c = b.dataset.items; if (f.open.has(c)) f.open.delete(c); else f.open.add(c); changesBody(); const again = [...document.querySelectorAll('#bcTable [data-items]')].find(x => x.dataset.items === c); if (again) again.focus({ preventScroll: true }); });
   changesBody();
@@ -2238,8 +2549,8 @@ function changesBody() {
       html += `<tr class="bc-p"><th scope="row" colspan="2"><span class="code">${esc(code)}</span>${esc(g[0].p.pName)}</th>${sumCell(g)}<td class="num">${dash(t.budget)}</td>${gapCell(t.plan - t.budget > 0 ? t.plan - t.budget : 0)}</tr>`;
       for (const { p, c } of g) {
         const open = f.open.has(p.code), rate = c.first > 0 && pct(Math.abs(c.diff), c.first) > 0 ? `<span class="rate">${c.diff > 0 ? '+' : '−'}${pct(Math.abs(c.diff), c.first)}%</span>` : '';
-        html += `<tr class="prow"><td class="c-name bc-h"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a><button type="button" class="bc-t" data-items="${esc(p.code)}" aria-expanded="${open}">${open ? '항목별 금액 접기' : '항목별 금액 보기'}</button></td>
-          <td>${history(c)}</td><td class="num strong">${c.kind === 'alone' ? '<span class="rate">앞선 계획 문서 없음</span>' : c.kind === 'items' ? '0<span class="rate">항목만 바뀜</span>' : signed(c.diff) + rate}</td><td class="num">${dash(p.budget)}</td>${gapCell(c.now - p.budget)}</tr>`;
+        html += `<tr class="prow" data-row="p:${esc(p.code)}"><td class="c-name bc-h has-fl">${flagBtn('p:' + p.code)}<a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a><button type="button" class="bc-t" data-items="${esc(p.code)}" aria-expanded="${open}">${open ? '항목별 금액 접기' : '항목별 금액 보기'}</button></td>
+          <td>${history(c)}</td><td class="num strong">${c.kind === 'alone' ? '<span class="rate">앞선 계획 문서 없음</span>' : c.kind === 'items' ? '0<span class="rate">항목만 바뀜</span>' : signed(c.diff) + rate}</td><td class="num">${dash(p.budget)}</td>${gapCell(c.now - p.budget)}</tr>${flagRows('p:' + p.code, 5)}`;
         if (open) html += `<tr class="bc-d"><td colspan="5">${items(c)}</td></tr>`;
       }
     }
@@ -2257,7 +2568,6 @@ function documentsShell() {
       <div class="seg" role="group" aria-label="문서 종류">
         ${[['', '전체'], ['report', '계획 보고'], ['notice', '계획 알림'], ['request', '사업비 청구'], ['expense', '지출결의서'], ['result', '결과보고']].map(([v, l]) => `<button type="button" class="seg-b" data-dtype="${v}" aria-pressed="${f.type === v}">${l}</button>`).join('')}
       </div>
-      <input class="in sm" id="dQ" type="search" placeholder="제목·프로그램·부서·공급자 검색" aria-label="문서 검색" value="${esc(f.q)}">
     </div>
     <div id="docBody"></div>`;
   documentsBody();
@@ -3104,6 +3414,7 @@ function openDoc(id) {
     ? `<button type="button" class="q-img" data-act="zoom-saved" aria-label="올린 원본 크게 보기"><img src="/_blob/${doc.imageId}" alt="등록한 문서 원본"></button>`
     : `<div class="q-img none">${WEB ? '원본 그림은 웹 현황판으로 옮기지 않습니다. Claude 현황판에서 볼 수 있습니다.' : '저장된 원본 그림이 없습니다'}</div>`;
   dlg.innerHTML = `<div class="d-head"><h2>${esc((TYPE[doc.type] || { label: '문서' }).label)}</h2><button type="button" class="btn sm" data-act="close">닫기</button></div>
+    <div class="flags d-flags" id="dlgFlags" data-t="d:${esc(id)}">${flagsHTML('d:' + id)}</div>
     <div class="d-grid">${img}<div class="q-body">${state.canWrite ? '' : `<p class="msg info">${WEB ? '웹 현황판에서는 볼 수만 있습니다. 고칠 내용은 Claude 현황판에서 고친 뒤 다시 보내면 반영됩니다.' : '보기 전용으로 열려 있어 고칠 수 없습니다.'}</p>`}<div class="q-form"${state.canWrite ? '' : ' inert'}></div>
     ${state.canWrite ? '<div class="q-actions"><button type="button" class="btn primary" data-act="save">고친 내용 저장</button><button type="button" class="btn danger" data-act="delete">이 문서 삭제</button></div>' : ''}</div></div>`;
   state.dlg = { id, draft, doc, armed: false, form: mountForm($('.q-form', dlg), draft, 'e', id) };
@@ -3448,6 +3759,9 @@ function reportSheets() {
     s6.push([p.code, p.pName, p.name, p.dept, c.versions.map(v => `${v.label} ${v.date} ${won(v.amount)}`).join(' → '), c.kind === 'alone' ? '' : c.first, c.now, c.kind === 'alone' ? '' : c.diff, p.budget, c.now - p.budget]);
   }
   sheets.push({ name: '예산 변경', rows: s6, widths: [12, 30, 44, 16, 70, 14, 14, 14, 14, 16] });
+  const s7 = [['상태', '붙인 자리', '이름', '메모', '적은 사람', '적은 날', '다 고친 날']];
+  for (const m of state.memos) { const at = memoPlace(m.target); s7.push([m.done ? '다 고침' : '남음', at.code, at.name, m.text, m.by || '', localDay(m.createdAt), localDay(m.doneAt || '')]); }
+  if (state.memos.length) sheets.push({ name: '메모', rows: s7, widths: [9, 12, 50, 60, 12, 12, 12] });
   sheets.push({ name: '등록 문서', rows: s2, widths: [11, 14, 12, 40, 50, 22, 16, 16, 13, 30, 22, 12, 10, 10, 40, 24] });
   return sheets;
 }
@@ -3499,6 +3813,33 @@ async function exportExcel(btn) {
 function bindGlobal() {
   window.addEventListener('hashchange', route);
   $('#backBtn').addEventListener('click', goBack);
+  let qt = 0;
+  $('#topQ').addEventListener('input', e => { searchBox().at.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => searchBox().run(), 130); });
+  window.addEventListener('look', () => { if ($('#side').dataset.pop === 'look') renderLook(); });
+  $('#look').addEventListener('input', e => { if (e.target.id === 'lookName') keep.set('jiphaeng-name', e.target.value.trim()); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#side').dataset.pop) openPop(''); });
+  // 띠지 단추는 줄을 누른 것으로 치지 않도록 먼저 받는다
+  document.addEventListener('click', e => {
+    const ib = e.target.closest('.ib[data-pop]');
+    if (ib) { openPop($('#side').dataset.pop === ib.dataset.pop ? '' : ib.dataset.pop); return; }
+    const lk = e.target.closest('[data-look]');
+    if (lk) { const k = lk.dataset.look, v = lk.dataset.v; if (k === 'follow') window.__look.follow(); else window.__look.set(k, v); renderLook(); const again = $(`#look [data-look="${k}"][data-v="${v}"]`); if (again) again.focus(); return; }
+    if ($('#side').dataset.pop && (!e.target.closest('.pop') || e.target.closest('.mast-side .btn'))) openPop('');
+    const b = e.target.closest('[data-flag],[data-mdone],[data-mundo],[data-medit],[data-mdel],[data-mgo],[data-mclose],[data-mf],[data-mcolor]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = b.dataset;
+    if (d.flag !== undefined) openMemo(d.flag);
+    else if (d.mdone) finishMemo(d.mdone, true);
+    else if (d.mundo) finishMemo(d.mundo, false);
+    else if (d.medit) openMemo('', d.medit);
+    else if (d.mdel) removeMemo(d.mdel);
+    else if (d.mgo) goMemo(d.mgo);
+    else if (d.mclose !== undefined) $('#memoDlg').close();
+    else if (d.mf) { state.mf.done = d.mf === 'done'; memosView(); }
+    else if (d.mcolor !== undefined) { state.mf.color = d.mcolor; memosView(); }
+  }, true);
+  $('#memoDlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $('#toast').addEventListener('click', e => { if (e.target.id === 'toastAct' && toastAct) { const fn = toastAct.fn; toastAct = null; $('#toast').hidden = true; fn(); } });
   $('#pickBtn').addEventListener('click', () => $('#fileInput').click());
   $('#fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
@@ -3590,17 +3931,15 @@ function bindGlobal() {
     const dr = e.target.closest && e.target.closest('tr[data-dept]');
     if (dr && e.target === dr) { e.preventDefault(); dr.click(); }
   });
-  let ft = 0;
   view.addEventListener('input', e => {
     if (e.target.id === 'deptMsg') { if (state.deptMsg) { state.deptMsg.text = e.target.value; state.deptMsg.edited = true; } }
-    else if (e.target.id === 'fQ') { state.filters.q = e.target.value; clearTimeout(ft); ft = setTimeout(overviewBody, 120); }
-    else if (e.target.id === 'dQ') { state.docFilter.q = e.target.value; state.docShow = 200; clearTimeout(ft); ft = setTimeout(documentsBody, 120); }
   });
   view.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.chk) { if (e.target.checked) state.docSel.add(e.target.dataset.chk); else state.docSel.delete(e.target.dataset.chk); docBar(); }
     else if (e.target.id === 'chkAll') { const on = e.target.checked; for (const id of state.docIds) { if (on) state.docSel.add(id); else state.docSel.delete(id); } docBar(); }
     else if (e.target.id === 'fDept') { state.filters.dept = e.target.value; overviewBody(); }
     else if (e.target.id === 'fDocs') { state.filters.onlyDocs = e.target.checked; overviewBody(); }
+    else if (e.target.id === 'fMemo') { state.filters.memo = e.target.checked; overviewBody(); }
     else if (e.target.id === 'fZero') { state.filters.zero = e.target.checked; overviewBody(); }
   });
 
