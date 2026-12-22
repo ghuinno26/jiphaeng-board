@@ -85,10 +85,6 @@ function build() {
   panel.className = "wpanel"; panel.id = "wPanel"; panel.setAttribute("aria-label", "웹 현황판 상태");
   panel.innerHTML = `<div class="wp-bar">
       <div class="wp-text"><strong id="wpTitle"></strong><span id="wpHelp"></span></div>
-      <div class="wp-acts">
-        <button type="button" class="btn" id="wpSet" aria-expanded="false">읽기 설정</button>
-        <button type="button" class="btn" id="wpLeave">이 기기에서 나가기</button>
-      </div>
     </div>
     <p class="msg crit" id="wpErr" role="alert" hidden></p>
     <div class="wp-set" id="wpSetBox" hidden>
@@ -97,8 +93,11 @@ function build() {
       <label for="wpRelay">중계 서버 주소</label>
       <div class="wgate-row"><input class="in" id="wpRelay" type="url" placeholder="https://jiphaeng-reader.○○○.workers.dev" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="wpTest">연결 시험</button><button type="button" class="btn primary" id="wpSave">저장</button></div>
       <p class="wp-res" id="wpRes" role="status"></p>
+      <div class="wgate-acts"><button type="button" class="btn sm" id="wpClose">닫기</button></div>
       <p class="hint">주소를 비우고 저장하면 자동 읽기가 꺼집니다. 그때는 캡처·PDF를 띄워 두고 직접 입력합니다.</p>
     </div>`;
+  // 자주 쓰지 않는 단추는 왼쪽 메뉴 맨 아래에 둔다. 위쪽 띠는 처음 여는 때·오류·읽기 설정에서만 보인다(web.css).
+  document.querySelector(".mast-side").insertAdjacentHTML("beforeend", `<button type="button" class="btn" id="wpSet" aria-expanded="false">읽기 설정<span class="wp-read" id="wpRead"></span></button><button type="button" class="btn" id="wpLeave">이 기기에서 나가기</button>`);
   const cap = $("capMain") || $("capture");
   cap.parentNode.insertBefore(panel, cap);
 
@@ -111,8 +110,9 @@ function build() {
   $("wpSet").addEventListener("click", () => {
     const box = $("wpSetBox"), open = box.hidden;
     box.hidden = !open; $("wpSet").setAttribute("aria-expanded", String(open));
-    if (open) { $("wpRelay").value = config.relayUrl || ""; $("wpRes").textContent = ""; $("wpRelay").focus(); }
+    if (open) { window.scrollTo(0, 0); $("wpRelay").value = config.relayUrl || ""; $("wpRes").textContent = ""; $("wpRelay").focus(); }
   });
+  $("wpClose").addEventListener("click", () => $("wpSet").click());
   $("wpTest").addEventListener("click", () => testRelay(cleanUrl($("wpRelay").value)));
   $("wpSave").addEventListener("click", saveRelay);
 }
@@ -268,6 +268,7 @@ function renderPanel() {
   const n = visible("docs").length;
   const empty = !(programs && programs.length);
   root.classList.toggle("web-empty", empty);
+  $("wpRead").textContent = config.relayUrl ? "켜짐" : "꺼짐";
   const reading = config.relayUrl ? "자동 읽기 켜짐" : "자동 읽기 꺼짐(읽기 설정에서 켭니다)";
   if (empty) {
     t.textContent = "아직 프로그램 목록이 없습니다";
