@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=b1735f1815">
-<script type="module" src="web.js?v=b1735f1815"></script>
+<link rel="stylesheet" href="web.css?v=ea7fa361d3">
+<script type="module" src="web.js?v=ea7fa361d3"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
@@ -396,6 +396,26 @@ tr.click:focus-visible{outline-offset:-2px}
 .st.done{width:auto;min-width:22px;height:22px;padding:0 3px;background:var(--surface);border-color:var(--accent-mid);color:var(--accent-deep)}
 .st.skip{width:22px;height:22px;border-style:dashed;border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
 
+/* 접수 현황 */
+.rc-tiles .pipe-b{gap:2px;min-width:132px}
+.rc-tiles .pipe-b b small{font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:4px}
+.rc-tiles .rc-bar{width:100%;max-width:180px;height:6px;margin:4px 0 2px;border-radius:1px;background:var(--bar-track);overflow:hidden}
+.rc-tiles .rc-bar i{display:block;height:100%;background:var(--bar-exp)}
+table.rc{min-width:1020px}
+.rc .rc-c{width:1%;min-width:112px;white-space:nowrap}
+.rc td.rc-c{font-variant-numeric:tabular-nums}
+.rc .area-row th{padding:8px 16px;font-size:15px;font-weight:600;min-width:0}
+.rc .area-row td{font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.ledger.rc .prow .c-name{padding-left:16px}
+.ledger.rc .num{padding-right:20px}
+.rc .linkish{color:var(--ink);text-decoration-color:var(--line-strong)}
+.rc .linkish:hover{color:var(--accent);text-decoration-color:currentColor}
+.rc .rc-n{margin-left:6px;font-size:13px;color:var(--muted)}
+.rc .chip{margin-left:0}
+.rc .rc-c .linkish + .chip,.rc .rc-c .rc-n + .chip{margin-left:6px}
+.rc .rc-note{min-width:180px;font-size:13.5px;color:var(--muted);line-height:1.45}
+.rc-list > b{font-weight:600;color:var(--ink-2)}
+
 /* 프로그램 상세 */
 .pd-head{display:flex;flex-direction:column;gap:8px;padding:20px 24px}
 .pd-head h2{font-size:22px}
@@ -521,6 +541,7 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .pipe-b{flex:0 0 auto}
   .pipe{flex-wrap:nowrap;overflow-x:auto;position:relative;padding-top:48px}
   .pipe-k{position:absolute;left:18px;top:14px}
+  .rc-tiles .pipe-k small{display:none}
 }
 @media (max-width:900px){
   .app{flex-direction:column}
@@ -550,9 +571,9 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .ledger .prow .c-name{padding-left:52px}
 }
 @media (max-width:560px){
-  .drop-text span,.tabs a svg{display:none}
+  .drop-text span,.tabs a svg,#tabDocs{display:none}
   .tabs{gap:0;justify-content:space-between}
-  .tabs a{padding:0 8px;gap:8px}
+  .tabs a{padding:0 6px;gap:4px;font-size:14.5px}
   #fDept,#fQ,#dQ{width:auto;flex:1 1 140px}
   .sum-row{grid-template-columns:34px minmax(0,1fr);gap:2px 12px}
   .sum-row .v{grid-column:2;text-align:left;min-width:0}
@@ -586,6 +607,7 @@ dialog.dlg::backdrop{background:var(--backdrop)}
     <nav class="tabs" id="tabs" aria-label="보기">
       <a href="#overview" data-view="overview"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg><span class="t">집행 현황</span></a>
       <a href="#depts" data-view="depts"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path></svg><span class="t">부서별</span></a>
+      <a href="#receipts" data-view="receipts"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 13h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.5L2 13v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5l-3.5-7.5A2 2 0 0 0 16.7 4.4H7.3a2 2 0 0 0-1.8 1.1z"></path></svg><span class="t">접수 현황</span></a>
       <a href="#documents" data-view="documents"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg><span class="t">등록 문서</span><span class="count" id="tabDocs">0</span></a>
       <a href="#checks" data-view="checks"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span class="t">점검</span><span class="count" id="tabChecks">0</span></a>
     </nav>
@@ -724,6 +746,8 @@ const STAGES = [
 const STAGE_NO = { report: 1, notice: 2, request: 3, expense: 4, result: 5 };
 // 예전에 '계획서' 한 종류로 등록한 문서는 제목으로 보고와 알림을 가른다.
 function planKind(title) { const t = String(title || ''); return /보고/.test(t) && !/알림|통보/.test(t) ? 'report' : 'notice'; }
+// 결과 문서는 한 종류(result)로 저장하고, 결과 보고인지 결과 알림인지는 제목으로 가른다.
+function resultKind(title) { return /알림|통보/.test(String(title || '')) ? 'notice' : 'report'; }
 function fixType(type, title) { return type === 'plan' ? planKind(title) : type; }
 // 같은 계획의 보고와 알림을 짝짓는다. 알림에 적힌 관련 문서번호가 우선이고, 없으면 금액과 제목으로 맞춘다.
 function pairPlans(list) {
@@ -766,6 +790,7 @@ function aggregate(docs) {
     const paired = pairPlans(list.filter(d => !old.has(d)));
     const a = { report: 0, notice: 0, plan: 0, req: 0, exp: 0, result: 0, nReport: 0, nNotice: 0, nPlan: 0, nReq: 0, nExp: 0, nResult: 0,
       waitNotice: 0, stage: 0, missing: [], last: {}, docs: list, items: new Map(), old };
+    let noticed = 0;
     for (const d of list) {
       const amt = toInt(d.amount);
       let k;
@@ -774,7 +799,7 @@ function aggregate(docs) {
       else if (d.type === 'notice') { a.notice += amt; a.nNotice++; k = 'plan'; }
       else if (d.type === 'request') { a.nReq++; k = 'req'; }
       else if (d.type === 'expense') { a.nExp++; k = 'exp'; }
-      else { a.result += amt; a.nResult++; k = ''; }
+      else { if (resultKind(d.title) === 'report') a.result += amt; else noticed += amt; a.nResult++; k = ''; }
       if (d.date && (!a.last[d.type] || d.date > a.last[d.type])) a.last[d.type] = d.date;
       if (!k) continue;
       a[k] += amt;
@@ -794,12 +819,41 @@ function aggregate(docs) {
       }
       if (rest !== 0) add('_none', '항목 미지정', rest);
     }
+    if (!a.result) a.result = noticed;
     const n = [a.nReport, a.nNotice, a.nReq, a.nExp, a.nResult];
     a.stage = n[4] ? 5 : n[3] ? 4 : n[2] ? 3 : n[1] ? 2 : n[0] ? 1 : 0;
     a.missing = STAGES.filter((s, i) => i + 1 < a.stage && !n[i]).map(s => s.type);
     agg.set(code, a);
   }
   return agg;
+}
+// 접수 현황: 세부 프로그램 하나에 계획 보고·계획 알림·결과 보고·결과 알림이 들어왔는지.
+// state는 ok(들어옴) · part(짝이 되는 문서보다 건수가 적음) · gap(뒤 문서는 있는데 없음) · none(아직 없음).
+const RECEIPTS = [
+  { key: 'planReport', label: '계획 보고', pair: 'planNotice' },
+  { key: 'planNotice', label: '계획 알림', pair: 'planReport' },
+  { key: 'resReport', label: '결과 보고', pair: 'resNotice' },
+  { key: 'resNotice', label: '결과 알림', pair: 'resReport' }
+];
+function receiptOf(docs) {
+  const by = { planReport: [], planNotice: [], resReport: [], resNotice: [] };
+  let spent = 0;
+  for (const d of docs || []) {
+    if (d.type === 'report') by.planReport.push(d);
+    else if (d.type === 'notice') by.planNotice.push(d);
+    else if (d.type === 'result') by[resultKind(d.title) === 'notice' ? 'resNotice' : 'resReport'].push(d);
+    else if (d.type === 'request' || d.type === 'expense') spent++;
+  }
+  const n = k => by[k].length, results = n('resReport') + n('resNotice');
+  const later = { planReport: n('planNotice') + spent + results, planNotice: spent + results, resReport: n('resNotice'), resNotice: 0 };
+  const out = { spent, slots: {} };
+  for (const r of RECEIPTS) {
+    const list = by[r.key].slice().sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+    const short = n(r.key) ? Math.max(0, n(r.pair) - n(r.key)) : 0;
+    out.slots[r.key] = { docs: list, n: list.length, short, state: list.length ? (short ? 'part' : 'ok') : later[r.key] ? 'gap' : 'none' };
+  }
+  out.check = RECEIPTS.some(r => out.slots[r.key].state === 'gap' || out.slots[r.key].state === 'part');
+  return out;
 }
 // 뒤 단계 문서는 있는데 앞 단계 문서가 등록되지 않은 프로그램.
 function flowGaps(programs, agg) {
@@ -1223,7 +1277,7 @@ const state = {
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '' },
   open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
-  docFilter: { type: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
+  docFilter: { type: '', q: '' }, rc: { area: '', dept: '', q: '', miss: '', zero: false }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -1451,7 +1505,7 @@ function renderMast() {
   $('#mastSub').textContent = state.loadError
     ? '프로그램 목록을 불러오지 못했습니다. 페이지를 다시 열어 주세요.'
     : `2차년도(2026) · 세부 프로그램 ${n}개 중 예산 편성 ${nb}개 · 등록 문서 ${state.docsLoaded ? state.docs.length + '건' : '불러오는 중'}`;
-  $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', documents: '등록 문서', checks: '점검', program: '프로그램 상세' })[state.view] || '집행 현황';
+  $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', documents: '등록 문서', checks: '점검', program: '프로그램 상세' })[state.view] || '집행 현황';
   $('#tabDocs').textContent = state.docs.length;
   const tc = $('#tabChecks');
   tc.textContent = state.checks.length;
@@ -1501,7 +1555,7 @@ function route() {
   const h = (location.hash || '').slice(1);
   const prev = state.view;
   let v = 'overview', code = '';
-  if (h === 'documents' || h === 'checks' || h === 'depts') v = h;
+  if (h === 'documents' || h === 'checks' || h === 'depts' || h === 'receipts') v = h;
   else if (h.startsWith('p-') && state.byCode.has(h.slice(2))) { v = 'program'; code = h.slice(2); }
   if (prev === 'overview' && v !== 'overview') state.ovScroll = window.scrollY;
   state.view = v; state.code = code;
@@ -1513,11 +1567,13 @@ function route() {
 function renderShell() {
   if (state.view === 'overview') overviewShell();
   else if (state.view === 'documents') documentsShell();
+  else if (state.view === 'receipts') receiptsShell();
   else renderBody();
 }
 function renderBody() {
   if (state.view === 'overview') overviewBody();
   else if (state.view === 'documents') documentsBody();
+  else if (state.view === 'receipts') receiptsBody();
   else if (state.view === 'checks') checksView();
   else if (state.view === 'depts') deptsView();
   else programView();
@@ -1911,6 +1967,78 @@ function deptsView() {
       <p class="foot">프로그램 수는 예산이 편성되었거나 문서가 등록된 것만 셉니다. 단계 칸은 그 단계에 와 있는 프로그램 수입니다. 주관 부서가 둘인 프로그램은 두 부서에 모두 들어갑니다.</p>
     </section>
     ${detail}`;
+}
+
+// ── 접수 현황 ───────────────────────────────────────────────────────
+function receiptsShell() {
+  const f = state.rc;
+  $('#view').innerHTML = `
+    <section class="sheet" aria-label="세부 프로그램별 접수 현황">
+    <div class="pipe rc-tiles" id="rcTiles" role="group" aria-label="문서별 접수 수"></div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="영역">${[''].concat(state.areas).map(a => `<button type="button" class="seg-b" data-rarea="${esc(a)}">${a ? esc(a) : '전체 영역'}</button>`).join('')}</div>
+      <select class="in sm" id="rDept" aria-label="주관 부서"><option value="">주관 부서 전체</option>${deptOptions().map(([d, n]) => `<option value="${esc(d)}"${f.dept === d ? ' selected' : ''}>${esc(d)} (${n})</option>`).join('')}</select>
+      <input class="in sm" id="rQ" type="search" placeholder="프로그램 이름·코드 검색" aria-label="프로그램 검색" value="${esc(f.q)}">
+      <label class="chk" for="rZero"><input type="checkbox" id="rZero"${f.zero ? ' checked' : ''}> 예산 없는 프로그램 포함</label>
+    </div>
+    <div class="table-wrap"><table class="ledger rc" id="rcTable"></table></div>
+    <div class="legend rc-list" aria-hidden="true"><span>표시</span><span><b>10/12</b> 접수한 문서의 날짜(누르면 열림)</span><span><span class="chip late">빠짐</span> 뒤 단계 문서는 있는데 이 문서가 없음</span><span><span class="chip late">1건 부족</span> 보고와 알림의 건수가 맞지 않음</span><span><span class="chip">미접수</span> 아직 없음</span></div>
+    <p class="foot">현황판에 등록한 문서만 셉니다. 접수했더라도 등록하지 않은 문서는 없는 것으로 나옵니다. 결과 문서는 제목에 「알림」이 있으면 결과 알림, 없으면 결과 보고로 셉니다.</p>
+    </section>`;
+  for (const b of document.querySelectorAll('#view [data-rarea]')) b.addEventListener('click', () => { f.area = b.dataset.rarea; receiptsBody(); });
+  $('#rDept').addEventListener('change', e => { f.dept = e.target.value; receiptsBody(); });
+  $('#rZero').addEventListener('change', e => { f.zero = e.target.checked; receiptsBody(); });
+  let wait = 0;
+  $('#rQ').addEventListener('input', e => { f.q = e.target.value; clearTimeout(wait); wait = setTimeout(receiptsBody, 120); });
+  $('#rcTiles').addEventListener('click', e => { const b = e.target.closest('[data-miss]'); if (!b) return; const m = b.dataset.miss; f.miss = f.miss === m ? '' : m; receiptsBody(); const again = $(`#rcTiles [data-miss="${m}"]`); if (again) again.focus({ preventScroll: true }); });
+  receiptsBody();
+}
+function receiptsBody() {
+  const box = $('#rcTable');
+  if (!box) return;
+  const f = state.rc, qn = normText(f.q), qu = f.q.trim().toUpperCase();
+  for (const b of document.querySelectorAll('#view [data-rarea]')) b.setAttribute('aria-pressed', String(b.dataset.rarea === f.area));
+  const rows = state.programs.filter(p => {
+    if (f.area && p.area !== f.area) return false;
+    if (f.dept && !p._depts.includes(f.dept)) return false;
+    if (!f.zero && !qu && p.budget === 0 && !state.agg.has(p.code)) return false;
+    return !qu || p.code.startsWith(qu) || (qn && (p._n.includes(qn) || p._dept.includes(qn)));
+  }).map(p => ({ p, r: receiptOf((state.agg.get(p.code) || ZERO).docs) }));
+  const got = (l, k) => l.filter(x => x.r.slots[k].n).length;
+  const tile = (key, label, big, small, share) => `<button type="button" class="pipe-b" data-miss="${key}" aria-pressed="${f.miss === key}"><span>${label}</span><b>${big}${small ? `<small>${small}</small>` : ''}</b>${share == null ? '' : `<span class="rc-bar" aria-hidden="true"><i style="width:${share}%"></i></span>`}</button>`;
+  $('#rcTiles').innerHTML = '<span class="pipe-k">세부 프로그램별 접수 현황<small>문서를 누르면 아직 접수되지 않은 프로그램만 봅니다</small></span>'
+    + tile('', '전체', rows.length, '')
+    + RECEIPTS.map(c => { const n = got(rows, c.key); return tile(c.key, c.label, n, `접수 · 미접수 ${rows.length - n}`, pct(n, rows.length)); }).join('')
+    + tile('check', '확인 필요', rows.filter(x => x.r.check).length, '빠짐·부족');
+  const list = rows.filter(x => !f.miss || (f.miss === 'check' ? x.r.check : !x.r.slots[f.miss].n));
+
+  // 계획서는 프로그램(N-1-1-1) 단위로 묶어 짜기도 하므로, 같은 프로그램의 다른 세부 프로그램에 계획이 있으면 비고에 적는다.
+  const planned = new Map();
+  for (const p of state.programs) { const a = state.agg.get(p.code); if (a && a.nReport + a.nNotice) planned.set(p.pCode, (planned.get(p.pCode) || 0) + 1); }
+  const cell = (r, c) => {
+    const s = r.slots[c.key];
+    if (s.state === 'gap') return '<td class="rc-c"><span class="chip late">빠짐</span></td>';
+    if (s.state === 'none') return c.key.startsWith('plan') ? '<td class="rc-c"><span class="chip">미접수</span></td>' : '<td class="rc-c"><span class="dash" aria-label="아직 없음">–</span></td>';
+    const d = s.docs[0];
+    return `<td class="rc-c"><button type="button" class="linkish" data-open-doc="${esc(d.id)}" title="${esc(d.title || '')}">${d.date ? md(d.date) : '날짜 없음'}</button>${s.n > 1 ? `<span class="rc-n">${s.n}건</span>` : ''}${s.short ? `<span class="chip late">${s.short}건 부족</span>` : ''}</td>`;
+  };
+  const note = (p, r) => {
+    const out = [], none = !r.slots.planReport.n && !r.slots.planNotice.n;
+    if (none && /접수/.test(p.status || '')) out.push(`목록 엑셀에는 「${p.status}」로 적혀 있음`);
+    if (none && r.spent) out.push(`계획 없이 청구·지출 ${r.spent}건`);
+    if (none && planned.get(p.pCode)) out.push(`같은 프로그램(${p.pCode})의 다른 세부 프로그램 ${planned.get(p.pCode)}개에 계획 있음`);
+    if (p.budget === 0) out.push('예산 없음');
+    return out.map(esc).join('<br>');
+  };
+  let html = `<thead><tr><th scope="col">세부 프로그램 · 주관 부서</th><th scope="col" class="num">예산</th>${RECEIPTS.map(c => `<th scope="col" class="rc-c">${c.label}</th>`).join('')}<th scope="col">비고</th></tr></thead>`;
+  if (!list.length) html += `<tbody><tr><td colspan="7" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : !state.docsLoaded ? '등록 문서를 불러오는 중입니다.' : rows.length ? '여기에 해당하는 프로그램이 없습니다.' : '조건에 맞는 프로그램이 없습니다. 검색어나 필터를 바꿔 보세요.'}</td></tr></tbody>`;
+  for (const area of state.areas) {
+    const l = list.filter(x => x.p.area === area);
+    if (!l.length) continue;
+    html += `<tbody><tr class="area-row"><th scope="rowgroup">${esc(area || '영역 미지정')}</th><td class="num">${l.length}개</td>${RECEIPTS.map(c => `<td class="rc-c">${got(l, c.key)} / ${l.length}</td>`).join('')}<td></td></tr>`
+      + l.map(({ p, r }) => `<tr class="prow"><td class="c-name"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a></td><td class="num">${dash(p.budget)}</td>${RECEIPTS.map(c => cell(r, c)).join('')}<td class="rc-note">${note(p, r)}</td></tr>`).join('') + '</tbody>';
+  }
+  box.innerHTML = html;
 }
 
 // ── 등록 문서 ───────────────────────────────────────────────────────
@@ -2383,7 +2511,7 @@ function buildPrompt(prep, withImages) {
     '- "notice": 추진계획 알림. 결재된 계획을 알리는 공문으로, 제목이 "… 계획 알림"이고 본문 "관련" 항목에 계획 보고 문서의 번호와 제목이 적혀 있습니다. 예산 표는 보고와 같은 모양입니다.',
     '- "request": 사업비 청구(프로그램 예산 청구서). 실행 예산액, 청구금액, 사업비 청구 내역 표(예산 항목, 실행 예산액(A), 사용누계액(B), 청구금액(C), 지출방법, 지출예정일자, 청구후 잔액)가 있습니다.',
     '- "expense": 지출결의서. 증제 번호, 발의·납품·검수·청구 일자, 관·항·목, 적요, 공급가액·부가세·합계금액·지급액, 공급자 상호가 있습니다.',
-    '- "result": 결과보고서. 프로그램 운영을 마친 뒤 내는 운영 결과 보고서나 결과 보고 공문으로, 제목이 "… 결과 보고"인 경우가 많고 추진 경과·참여 인원·예산 집행 실적이 적혀 있습니다.',
+    '- "result": 결과보고서. 프로그램 운영을 마친 뒤 내는 운영 결과 보고서나 결과 보고 공문으로, 제목이 "… 결과 보고"인 경우가 많고 추진 경과·참여 인원·예산 집행 실적이 적혀 있습니다. 결과를 알리는 공문(제목이 "… 결과 알림")도 "notice"가 아니라 "result"입니다.',
     '- 다섯 중 어느 것도 아니면 "unknown". 계획 문서인데 보고인지 알림인지 가릴 수 없으면 "notice"로 두고 unsure에 "문서 종류"를 적습니다.',
     '',
     '규칙',
