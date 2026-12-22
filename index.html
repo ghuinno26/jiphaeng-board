@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=85f5346b99">
-<script type="module" src="web.js?v=85f5346b99"></script>
+<link rel="stylesheet" href="web.css?v=b1735f1815">
+<script type="module" src="web.js?v=b1735f1815"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
@@ -1222,7 +1222,7 @@ const state = {
   hist: [], lastHash: '', navBack: false,
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '' },
-  open: new Set(), seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
+  open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
   docFilter: { type: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
@@ -1296,6 +1296,7 @@ function setPrograms(list) {
     if (!state.areas.includes(p.area)) state.areas.push(p.area);
   }
   state.notes = listNotes(state.programs);
+  if (!state.openSet && state.programs.length) { state.openSet = true; openTo(START_DEPTH); }
 }
 async function init() {
   bindGlobal();
@@ -1535,6 +1536,12 @@ const LEVELS = [
   { key: 't', code: 'tCode', name: 'tName', label: '세부과제', ex: 'N-1-1' },
   { key: 'p', code: 'pCode', name: 'pName', label: '프로그램', ex: 'N-1-1-1' }
 ];
+// 처음 화면은 프로그램 줄까지 펼치고, 그 아래 세부 프로그램만 접어 둔다.
+const START_DEPTH = 2;
+function openTo(depth) {
+  state.open.clear(); state.closedAreas.clear();
+  for (const p of state.programs) for (const l of LEVELS.slice(0, depth)) state.open.add(p[l.code]);
+}
 function overviewShell() {
   const f = state.filters;
   $('#view').innerHTML = `
@@ -1565,8 +1572,7 @@ function overviewShell() {
     <p class="foot">예산은 올려 주신 「2차년도 프로그램 및 예산」 목록의 예산 계(1차년도 이월금 + 2차년도 예산)입니다. 계획·청구·지출은 이 현황판에 등록한 문서만 더한 값이고, 잔액은 예산에서 지출을 뺀 값입니다. 프로그램 줄의 빨간 금액은 그 프로그램 예산을 넘은 것입니다. 계획 금액은 추진계획 알림 기준이며, 같은 계획의 보고와 알림은 한 번만 더합니다.</p>
     </section>`;
   for (const b of document.querySelectorAll('#view [data-depth]')) b.addEventListener('click', () => {
-    state.open.clear(); state.closedAreas.clear();
-    for (const p of state.programs) for (const l of LEVELS.slice(0, +b.dataset.depth)) state.open.add(p[l.code]);
+    openTo(+b.dataset.depth);
     overviewBody();
   });
   const folds = [...document.querySelectorAll('#view details.fold')];
