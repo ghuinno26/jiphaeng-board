@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=64147e3e85">
-<script type="module" src="web.js?v=64147e3e85"></script>
+<link rel="stylesheet" href="web.css?v=7005b99d2c">
+<script type="module" src="web.js?v=7005b99d2c"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
@@ -388,6 +388,7 @@ table.depts td:first-child{white-space:nowrap;font-weight:500}
 table.depts tr.sel > td{background:var(--accent-soft)}
 table.docs{min-width:1040px;table-layout:fixed}
 table.docs td .sm-text{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.d-items{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .d-prog{display:flex;flex-direction:column;gap:1px;line-height:1.45}
 .d-prog .code{align-self:flex-start}
 tr.click{cursor:pointer}
@@ -602,7 +603,8 @@ dialog.dlg::backdrop{background:var(--backdrop)}
   .pipe-b{flex:0 0 auto}
   .pipe{flex-wrap:nowrap;overflow-x:auto;position:relative;padding-top:48px}
   .pipe-k{position:absolute;left:18px;top:14px}
-  .rc-tiles .pipe-k small{display:none}
+  .pipe-k small{display:none}
+  #pipe{padding-top:44px}
 }
 @media (max-width:900px){
   .app{flex-direction:column}
@@ -1919,7 +1921,7 @@ function docRowHTML(d, withProgram, pick) {
     <td><span class="tag s${STAGE_NO[d.type] || 1}">${esc(t.short)}</span></td>
     ${withProgram ? `<td>${p ? `<span class="d-prog"><span class="code">${esc(p.code)}</span><span>${esc(p.name)}</span></span>` : '<span class="neg">미지정</span>'}</td>` : ''}
     <td>${esc(d.title || '(제목 없음)')}${planMark(d)}${d.vendor ? `<br><span class="muted sm-text">${esc(d.vendor)}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
-    <td>${esc(items || '–')}</td>
+    <td><span class="d-items" title="${esc(items)}">${esc(items || '–')}</span></td>
     <td class="num">${won(d.amount)}</td>
     <td class="c-dept">${esc(d.dept || '')}</td>
     ${state.canWrite ? `<td class="x"><button type="button" class="btn sm danger" data-del="${esc(d.id)}">삭제</button></td>` : ''}</tr>`;

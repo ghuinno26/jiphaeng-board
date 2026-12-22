@@ -43,3 +43,7 @@ html.web-empty #tabs,html.web-empty #view,html.web-empty #exportBtn,html.web-emp
 /* 위쪽 띠는 할 일이 있을 때만 보인다: 처음 여는 때, 저장 공간 오류, 읽기 설정을 연 때 */
 html:not(.web-empty) .wpanel:not(:has(#wpErr:not([hidden]),#wpSetBox:not([hidden]))){display:none}
 .wp-read{margin-left:auto;font-size:13px;color:var(--muted)}
+
+/* 위쪽 띠는 할 일이 있을 때만 보인다: 처음 여는 때, 저장 공간 오류, 읽기 설정을 연 때 */
+html:not(.web-empty) .wpanel:not(:has(#wpErr:not([hidden]),#wpSetBox:not([hidden]))){display:none}
+.wp-read{margin-left:auto;font-size:13px;color:var(--muted)}
