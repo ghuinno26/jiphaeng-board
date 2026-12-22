@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=a8f5567f92">
-<script type="module" src="web.js?v=a8f5567f92"></script>
+<link rel="stylesheet" href="web.css?v=4a3afabbbd">
+<script type="module" src="web.js?v=4a3afabbbd"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <style>
@@ -274,6 +274,10 @@ table.items td.x{width:36px}
 .seg-b:hover{background:var(--surface-2)}
 .seg-b[aria-pressed="true"]{background:var(--surface);color:var(--accent-deep);box-shadow:var(--shadow),0 0 0 1px var(--line-strong)}
 .sheet .spacer{display:none}
+.gby{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;padding:0 16px 12px}
+.gby-k{font-size:14px;font-weight:600}
+.gby .seg-b .code{margin-left:6px;font-size:12.5px;font-weight:400;background:none;padding:0;color:var(--muted)}
+.gby .seg-b[aria-pressed="true"] .code{color:inherit}
 #toggleAll{padding-inline:8px;margin-left:auto}
 #fQ{width:170px;padding-inline:10px 4px}
 #fDept{width:146px}
@@ -321,7 +325,7 @@ table.ledger{min-width:1040px}
 .pdept .code{background:none;padding:0;font-size:inherit;font-weight:400;color:inherit}
 .prow a.pl:hover .pname{color:var(--accent);text-decoration:underline}
 .ledger .prow .c-name{padding-left:52px}
-.ledger td.c-name,.ledger .grp th,.ledger .area-row th{min-width:300px}
+.ledger td.c-name,.ledger .grp th,.ledger .area-row th{min-width:276px}
 .ledger .num{width:1%;min-width:80px;padding-inline:6px}
 @container main (min-width:1300px){.ledger .num{width:auto;padding-inline:12px}}
 .c-name-in{display:flex;align-items:center;gap:8px}
@@ -485,6 +489,12 @@ dialog.dlg::backdrop{background:var(--backdrop)}
 @container main (min-width:1100px){
   .table-wrap{overflow:visible}
   .ledger thead th,.plain thead th{position:sticky;top:0}
+}
+@container main (max-width:1299px){
+  .ledger.by-p .grp-btn:not(.area-btn){display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 8px;padding-block:8px}
+  .ledger.by-p .grp-btn .chev{grid-row:1 / span 2;align-self:center;margin-right:4px}
+  .ledger.by-p .grp-btn > span:not(.chev):not(.code){grid-column:2 / -1;grid-row:2}
+  .ledger.by-p .grp-btn small{display:block}
 }
 @container main (max-width:1000px){
   .ov-top{grid-template-columns:minmax(0,1fr)}
@@ -1202,7 +1212,7 @@ const state = {
   hist: [], lastHash: '', navBack: false,
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '' },
-  open: new Set(), seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
+  open: new Set(), seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false }, groupBy: 'd',
   docFilter: { type: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
@@ -1508,6 +1518,10 @@ function deptOptions() {
   for (const p of state.programs) for (const d of p._depts) m.set(d, (m.get(d) || 0) + 1);
   return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ko'));
 }
+// 장부를 묶는 기준. 'd'는 세부 내용(N-1), 'p'는 프로그램(N-1-1-1)으로, 실제 추진계획서의 예산은 프로그램 단위로 짜인다.
+const GBY_KEY = 'jiphaeng-groupby';
+try { if (localStorage.getItem(GBY_KEY) === 'p') state.groupBy = 'p'; } catch (e) { /* 기억하지 못해도 기본 기준으로 쓴다 */ }
+const groupKey = p => (state.groupBy === 'p' ? p.pCode : p.dCode);
 function overviewShell() {
   const f = state.filters;
   $('#view').innerHTML = `
@@ -1529,13 +1543,21 @@ function overviewShell() {
       <input class="in sm" id="fQ" type="search" placeholder="프로그램 이름·코드 검색" aria-label="프로그램 검색" value="${esc(f.q)}">
       <label class="chk" for="fDocs"><input type="checkbox" id="fDocs"${f.onlyDocs ? ' checked' : ''}> 문서 등록된 프로그램만</label>
       <label class="chk" for="fZero"><input type="checkbox" id="fZero"${f.zero ? ' checked' : ''}> 예산 없는 프로그램 포함</label>
-      <span class="spacer"></span>
+    </div>
+    <div class="gby"><span class="gby-k" id="gbyK">묶는 기준</span>
+      <div class="seg" role="group" aria-labelledby="gbyK"><button type="button" class="seg-b" data-gby="d">세부 내용<span class="code">N-1</span></button><button type="button" class="seg-b" data-gby="p">프로그램<span class="code">N-1-1-1</span></button></div>
+      <span class="hint" id="gbyHint"></span>
       <button type="button" class="btn ghost sm" id="toggleAll"></button>
     </div>
     <div class="table-wrap"><table class="ledger" id="ledger"></table></div>
     <div class="legend" aria-hidden="true"><span>진행 단계</span><span><span class="st done">2</span> 등록한 문서 건수</span><span><span class="st skip">!</span> 뒤 단계는 있는데 이 단계 문서가 없음</span><span><span class="st"></span> 아직 없음</span><span class="lg-gap">집행률 막대</span><span><i class="l1"></i>계획</span><span><i class="l2"></i>청구</span><span><i class="l3"></i>지출</span><span>금액 단위: 원</span></div>
     <p class="foot">예산은 올려 주신 「2차년도 프로그램 및 예산」 목록의 예산 계(1차년도 이월금 + 2차년도 예산)입니다. 계획·청구·지출은 이 현황판에 등록한 문서만 더한 값이고, 잔액은 예산에서 지출을 뺀 값입니다. 계획 금액은 추진계획 알림 기준이며, 같은 계획의 보고와 알림은 한 번만 더합니다.</p>
     </section>`;
+  for (const b of document.querySelectorAll('#view [data-gby]')) b.addEventListener('click', () => {
+    state.groupBy = b.dataset.gby;
+    try { localStorage.setItem(GBY_KEY, state.groupBy); } catch (e) { /* 이 화면에서만 바뀐다 */ }
+    overviewBody();
+  });
   const folds = [...document.querySelectorAll('#view details.fold')];
   for (const d of folds) d.addEventListener('toggle', () => {
     state.fold[d.dataset.fold] = d.open;
@@ -1636,13 +1658,20 @@ function overviewBody() {
     + pb('', '전체', base.length, 'all') + pb('0', STAGE_NAMES[0], cnt[0], 'none')
     + [1, 2, 3, 4, 5].map(i => (i > 1 ? '<span class="pipe-sep" aria-hidden="true">›</span>' : '<span class="pipe-sep" aria-hidden="true"></span>') + pb(String(i), '①②③④⑤'[i - 1] + ' ' + STAGE_NAMES[i], cnt[i], cnt[i] ? 'on' : '')).join('');
 
+  const byP = state.groupBy === 'p';
+  for (const b of document.querySelectorAll('#view [data-gby]')) b.setAttribute('aria-pressed', String(b.dataset.gby === state.groupBy));
+  $('#ledger').classList.toggle('by-p', byP);
+  $('#gbyHint').textContent = byP ? '추진계획서의 예산을 짜는 단위입니다. 빨간 금액은 묶음 예산을 넘은 것입니다.' : '';
   const groups = [];
   const gmap = new Map();
   for (const p of list) {
-    let g = gmap.get(p.dCode);
-    if (!g) { g = { code: p.dCode, name: p.dName, area: p.area, list: [] }; gmap.set(p.dCode, g); groups.push(g); }
+    const k = groupKey(p);
+    let g = gmap.get(k);
+    if (!g) { g = { code: k, name: byP ? p.pName : p.dName, area: p.area, list: [], all: 0 }; gmap.set(k, g); groups.push(g); }
     g.list.push(p);
   }
+  // 부서·단계로 거르면 묶음의 일부만 더해지므로, 묶음에 원래 몇 개가 있는지 함께 적는다.
+  if (byP) for (const p of state.programs) { const g = gmap.get(p.pCode); if (g && (p.budget > 0 || state.agg.has(p.code) || f.zero)) g.all++; }
   const forceOpen = !!f.q.trim() || f.onlyDocs || f.stage !== '';
   const allOpen = groups.length > 0 && groups.every(g => forceOpen || state.open.has(g.code));
   const tb = $('#toggleAll');
@@ -1662,7 +1691,7 @@ function overviewBody() {
     const at = totals(alist);
     const aOpen = forceOpen || !state.closedAreas.has(area);
     html += `<tbody class="area"><tr class="area-row">
-      <th scope="rowgroup"><button type="button" class="grp-btn area-btn" data-area-grp="${esc(area)}" aria-expanded="${aOpen}"><span class="chev" aria-hidden="true"></span><span>${esc(area || '영역 미지정')}</span><small>프로그램 ${alist.length}개</small></button></th>
+      <th scope="rowgroup"><button type="button" class="grp-btn area-btn" data-area-grp="${esc(area)}" aria-expanded="${aOpen}"><span class="chev" aria-hidden="true"></span><span>${esc(area || '영역 미지정')}</span><small>프로그램 ${byP ? ag.length : alist.length}개</small></button></th>
       <td class="c-steps">${stepsHTML(at, true)}</td>
       <td class="num">${won(at.budget)}</td><td class="num">${dash(at.plan)}</td><td class="num">${dash(at.req)}</td><td class="num">${dash(at.exp)}</td>
       <td class="num${at.budget - at.exp < 0 ? ' neg' : ''}">${won(at.budget - at.exp)}</td><td class="c-bar">${barHTML(at.budget, at)}</td></tr></tbody>`;
@@ -1671,9 +1700,9 @@ function overviewBody() {
     const t = totals(g.list);
     const open = forceOpen || state.open.has(g.code);
     html += `<tbody><tr class="grp">
-      <th scope="rowgroup"><button type="button" class="grp-btn" data-grp="${esc(g.code)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"></span><span class="code">${esc(g.code)}</span><span>${esc(g.name)}</span><small>${g.list.length}개</small></button></th>
+      <th scope="rowgroup"><button type="button" class="grp-btn" data-grp="${esc(g.code)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"></span><span class="code">${esc(g.code)}</span><span>${esc(g.name)}</span><small>${g.all > g.list.length ? `${g.all}개 중 ${g.list.length}개` : `${g.list.length}개`}</small></button></th>
       <td class="c-steps">${stepsHTML(t, true)}</td>
-      <td class="num">${won(t.budget)}</td><td class="num">${dash(t.plan)}</td><td class="num">${dash(t.req)}</td><td class="num">${dash(t.exp)}</td>
+      <td class="num">${won(t.budget)}</td><td class="num${byP && t.plan > t.budget ? ' neg' : ''}">${dash(t.plan)}</td><td class="num${byP && t.req > t.budget ? ' neg' : ''}">${dash(t.req)}</td><td class="num${byP && t.exp > t.budget ? ' neg' : ''}">${dash(t.exp)}</td>
       <td class="num${t.budget - t.exp < 0 ? ' neg' : ''}">${won(t.budget - t.exp)}</td><td class="c-bar">${barHTML(t.budget, t)}</td></tr>`;
     if (open) for (const p of g.list) html += progRowHTML(p);
     html += '</tbody>';
@@ -3163,7 +3192,7 @@ function bindGlobal() {
     if (g) { const c = g.dataset.grp; if (state.open.has(c)) state.open.delete(c); else state.open.add(c); overviewBody(); return; }
     if (e.target.id === 'toggleAll') {
       if (e.target.dataset.mode === 'close') state.open.clear();
-      else { for (const p of state.programs) state.open.add(p.dCode); state.closedAreas.clear(); }
+      else { for (const p of state.programs) state.open.add(groupKey(p)); state.closedAreas.clear(); }
       overviewBody(); return;
     }
     const dr = e.target.closest('tr[data-dept]');
