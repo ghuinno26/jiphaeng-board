@@ -37,7 +37,7 @@ function when(iso) {
 }
 const newId = () => "w" + Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join("");
 /* 저장이 서버에 닿았는지 지켜본다. 인터넷이 끊기면 Firebase는 저장을 쥐고 있다가 다시 연결될 때 보내므로,
-   오래 기다리게 하지 않고 '밀린 저장'으로 알린다. 그동안 이 창을 닫으면 사라지므로 닫기 전에 묻는다. */
+   오래 기다리게 하지 않고 '밀린 저장'으로 알린다. 그동안 창을 닫으면 다른 사람은 볼 수 없으므로 닫기 전에 묻는다. */
 let sending = 0, late = 0, newVer = "", verHidden = false;
 async function sent(job) {
   sending++;
@@ -53,15 +53,35 @@ async function sent(job) {
 function renderNet() {
   const el = $("wNet");
   if (!el) return;
-  const off = navigator.onLine === false;
-  const text = !started ? "" : late ? `인터넷 연결이 고르지 않아 ${late}건이 아직 저장되지 않았습니다. 이 창을 닫지 마세요. 연결되면 저절로 저장됩니다.`
-    : off ? "인터넷이 끊겼습니다. 지금 보이는 자료는 마지막으로 받은 것입니다."
-    : newVer && !verHidden ? "현황판이 새로 고쳐졌습니다. 새로고침하면 바뀐 화면을 씁니다." : "";
+  const off = navigator.onLine === false, c = clash[0];
+  const back = outOk ? " 창을 닫아도 이 컴퓨터에서 다시 열면 저장됩니다." : " 이 창을 닫지 마세요.";
+  let text = "", warn = true, acts = "";
+  if (!started) text = "";
+  else if (late) text = `인터넷 연결이 고르지 않아 ${late}건이 아직 저장되지 않았습니다. 연결되면 저절로 저장됩니다.${back}`;
+  else if (c) {
+    text = `지난번에 ${c.data ? "저장하지 못한" : "지우려던"} 문서를 그 사이 다른 사람이 ${c.cur ? "고쳤습니다" : "지웠습니다"}: ${String((c.data || c.cur || {}).title || "제목 없는 문서").slice(0, 60)}`;
+    acts = `<button type="button" class="btn sm primary" data-clash="mine">${c.data ? "내가 고친 것으로" : "그래도 지우기"}</button><button type="button" class="btn sm" data-clash="theirs">지금 것 그대로</button>`;
+  } else if (waiting.length && (off || slow)) text = `저장소에 연결되지 않았습니다. 지난번에 저장하지 못한 ${waiting.length}건은 연결되면 저장합니다.`;
+  else if (off || slow) text = `${off ? "인터넷이 끊겼습니다." : "저장소에 연결되지 않았습니다."} 지금 보이는 자료는 ${seenAt ? when(seenAt) + "에" : "마지막으로"} 받은 것입니다.`;
+  else if (newVer && !verHidden) {
+    text = "현황판이 새로 고쳐졌습니다. 새로고침하면 바뀐 화면을 씁니다."; warn = false;
+    acts = '<button type="button" class="btn sm primary" id="wReload">새로고침</button><button type="button" class="btn sm ghost" id="wLater">나중에</button>';
+  }
   if ((el.dataset.t || "") === text) return;
   el.dataset.t = text;
   el.hidden = !text;
-  el.classList.toggle("warn", !!(late || off));
-  el.innerHTML = text ? `<span>${text}</span>` + (late || off ? "" : '<button type="button" class="btn sm primary" id="wReload">새로고침</button><button type="button" class="btn sm ghost" id="wLater">나중에</button>') : "";
+  el.classList.toggle("warn", warn);
+  el.innerHTML = text ? "<span></span>" + acts : "";
+  if (text) el.firstChild.textContent = text;
+}
+/* 저장소와 이어져 있는지. 잠깐 끊긴 것은 알리지 않고 8초가 지나면 알린다. */
+let linked = false, slow = false, seenAt = 0, linkTimer = 0;
+function setLink(on) {
+  if (on || linked) seenAt = Date.now();
+  linked = on;
+  if (on) { clearTimeout(linkTimer); linkTimer = 0; slow = false; outSend(); }
+  else if (!linkTimer) linkTimer = setTimeout(() => { slow = true; renderNet(); }, 8000);
+  renderNet();
 }
 /* 새 버전 확인: 10분마다, 그리고 이 창으로 돌아올 때(2분에 한 번까지) */
 const MYV = (import.meta.url.match(/[?&]v=([0-9a-f]+)/) || [])[1] || "";
@@ -126,6 +146,7 @@ function build() {
   net.addEventListener("click", e => {
     if (e.target.id === "wReload") location.replace(location.pathname + "?r=" + newVer + location.hash);
     if (e.target.id === "wLater") { verHidden = true; renderNet(); }
+    if (e.target.dataset.clash) clashEnd(e.target.dataset.clash === "mine");
   });
   for (const t of ["online", "offline"]) window.addEventListener(t, renderNet);
   window.addEventListener("beforeunload", e => { if (sending) { e.preventDefault(); e.returnValue = ""; } });
@@ -216,14 +237,24 @@ async function startTeam() {
   }
 }
 function join(code) { passCode = ""; $("wPass").value = ""; lsSet(KEY + "-team", code); enter(code); }
-async function leave() { left = true; lsSet(KEY + "-team", null); await cacheClear(); location.reload(); }
+let leaveArm = 0;
+async function leave() {
+  const n = sending + waiting.length + clash.length;
+  if (n && Date.now() - leaveArm > 8000) { leaveArm = Date.now(); note(`아직 저장되지 않은 ${n}건이 있습니다. 한 번 더 누르면 버리고 나갑니다.`); return; }
+  left = true; lsSet(KEY + "-team", null);
+  await Promise.all([cacheClear(), Promise.race([outDo("readwrite", s => s.clear()), new Promise(r => setTimeout(r, 1500))])]);
+  sending = 0;
+  location.reload();
+}
 
 /* ---------- 저장 공간 ---------- */
 const ref = (coll, id) => doc(db, "rooms", room, coll, id);
 async function enter(code) {
   room = code;
   mode("load");
+  setLink(false);
   const kept = await cacheLoad();
+  await outLoad();
   if (kept) maybeStart();
   $("wLoadText").textContent = "현황판을 불러오는 중입니다.";
   $("wLoadLeave").hidden = true;
@@ -234,7 +265,7 @@ async function enter(code) {
     loadFail(denied(err) ? "이 현황판의 자료를 읽을 권한이 없습니다. 사이트를 만든 사람에게 알려 주세요." : "현황판 자료를 읽지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.");
   };
   unsubs.push(onSnapshot(ref("meta", "programs"), snap => {
-    if (!snap.exists() && snap.metadata && snap.metadata.fromCache && programs) return;
+    if (!snap.exists() && snap.metadata && snap.metadata.fromCache) return;      // 연결 전의 "없음"은 믿지 않는다
     reads++;
     const was = programsAt;
     const d = snap.exists() ? snap.data() : null;
@@ -246,7 +277,7 @@ async function enter(code) {
     if (started) { if (!was || was !== programsAt) window.__boardApp.setPrograms(clone(programs)); renderPanel(); } else maybeStart();
   }, fail("프로그램 목록")));
   unsubs.push(onSnapshot(ref("meta", "config"), snap => {
-    if (!snap.exists() && snap.metadata && snap.metadata.fromCache && configLoaded) return;
+    if (!snap.exists() && snap.metadata && snap.metadata.fromCache) return;
     reads++;
     const before = config.relayUrl || "";
     config = snap.exists() ? (snap.data() || {}) : {};
@@ -309,6 +340,7 @@ function listenDocs(check) {
       if (!old) reads++;
       moved = take(ch.doc.id, ch.doc.data()) || moved;
     }
+    setLink(!old);
     if (old) { if (moved) docsMoved(true); return; }
     moveCursor();
     if (moved || first) docsMoved(false); else cacheSoon();
@@ -359,6 +391,7 @@ function readAll(onErr) {
   fullUnsub = onSnapshot(docsRef(), { includeMetadataChanges: true }, snap => {
     if (over || (snap.metadata && snap.metadata.fromCache)) return;    // 서버가 준 전체만 쓴다
     over = true;
+    setLink(true);
     const stop = fullUnsub; fullUnsub = null;
     setTimeout(() => stop && stop(), 0);
     reads += snap.docs.length;
@@ -401,6 +434,107 @@ function localWrite(id, data, job) {
   return job;
 }
 
+/* ---------- 보내지 못한 저장 ----------
+   저장을 시작하면 이 기기에 적어 두고, 서버가 받으면 지운다. 끊긴 채 창을 닫아도 다음에 열 때 이어서 보낸다.
+   그 사이 다른 사람이 같은 문서를 고쳤으면 덮어쓰지 않고 어느 쪽을 둘지 묻는다. */
+const TAB = newId(), OUT = KEY + "-out", outNow = new Map();
+let outOk = false, outDb = null, outBusy = false, waiting = [], clash = [];
+const tabLock = !navigator.locks ? Promise.resolve() : new Promise(held => { navigator.locks.request(OUT + "-" + TAB, () => { held(); return new Promise(() => {}); }).catch(held); });
+const outOpen = () => outDb || (outDb = new Promise(done => {
+  let q;
+  try { q = indexedDB.open(OUT, 1); } catch (e) { done(null); return; }
+  q.onupgradeneeded = () => q.result.createObjectStore("out");
+  q.onerror = q.onblocked = () => done(null);
+  q.onsuccess = () => { outOk = true; done(q.result); };
+}));
+async function outDo(how, work) {
+  const d = await outOpen();
+  if (!d) return null;
+  return new Promise(done => {
+    try {
+      const t = d.transaction("out", how), q = work(t.objectStore("out"));
+      t.oncomplete = () => done(q ? q.result : null);
+      t.onerror = t.onabort = () => done(null);
+    } catch (e) { done(null); }
+  });
+}
+const outKey = (coll, id) => [room, coll, id].join("/");
+const outDrop = e => outDo("readwrite", s => s.delete(outKey(e.coll, e.id)));
+// was: 고치기 전 내용들. 서버의 내용이 이 가운데 하나면 그 사이 아무도 고치지 않은 것이다.
+function keep(coll, id, data, job) {
+  const key = outKey(coll, id), prev = outNow.get(key), mark = { was: (prev ? prev.was : []).concat([(live[coll] && live[coll].get(id)) || null]) };
+  outNow.set(key, mark);
+  const kept = outDo("readwrite", s => s.put({ room, coll, id, data, was: mark.was, tab: TAB, at: Date.now() }, key));
+  const end = () => kept.then(() => { if (outNow.get(key) === mark) { outNow.delete(key); outDrop({ coll, id }); } });
+  job.then(end, end);
+}
+async function outLoad() {
+  await tabLock;
+  const find = async () => {
+    const all = (await outDo("readonly", s => s.getAll())) || [];
+    // 지금 열려 있는 다른 창이 보내고 있는 것은 건드리지 않는다
+    const open = navigator.locks ? new Set((await navigator.locks.query()).held.map(l => l.name)) : null;
+    const mine = all.filter(e => e.room === room && (open ? !open.has(OUT + "-" + e.tab) : Date.now() - e.at > 12e4));
+    if (mine.length) await outDo("readwrite", s => { for (const e of mine) s.put(Object.assign({}, e, { tab: TAB }), outKey(e.coll, e.id)); });
+    return mine;
+  };
+  try { waiting = await Promise.race([navigator.locks ? navigator.locks.request(OUT, find) : find(), new Promise(r => setTimeout(() => r([]), 3000))]); } catch (e) { console.error("[현황판] 밀린 저장 찾기 실패", e); waiting = []; }
+  for (const e of waiting) {
+    const m = live[e.coll];
+    if (!m) continue;
+    if (e.data) m.set(e.id, e.data); else m.delete(e.id);
+    if (e.coll === "docs") busy.set(e.id, {});
+  }
+}
+function outFree(e, cur) {      // 화면에 미리 보여 준 것을 서버의 내용으로 돌려놓는다
+  if (e.coll !== "docs" || !live.docs) return;
+  busy.delete(e.id);
+  if (cur) live.docs.set(e.id, cur); else { live.docs.delete(e.id); stamps.delete(e.id); }
+}
+const outPush = e => { const x = wref(e.coll, e.id); return e.data ? x.set(e.data) : x.delete(); };
+async function outSend() {
+  if (outBusy || !waiting.length) return;
+  outBusy = true;
+  let ok = 0;
+  waiting.sort((a, b) => (a.coll === "docs" ? 0 : 1) - (b.coll === "docs" ? 0 : 1));
+  while (waiting.length) {
+    const e = waiting[0];
+    try {
+      if (e.coll === "deleted") {
+        const c = clash.find(x => x.id === e.id);
+        if (c) c.tomb = e; else { await outPush(e); }
+      } else {
+        const s = await getDoc(ref(e.coll, e.id));
+        reads++;
+        const cur = s.exists() ? plain(s.data()) : null, was = e.was || [null];
+        outFree(e, cur);
+        if (e.data ? cur && same(cur, e.data) : !cur) { await outDrop(e); ok++; }                    // 지난번에 이미 닿았다
+        else if (e.coll === "docs" && !was.some(x => (x && cur ? same(x, cur) : !x && !cur))) clash.push(Object.assign(e, { cur }));
+        else if (e.coll === "memos" && !cur && was[0]) await outDrop(e);                              // 다른 사람이 뗀 메모
+        else { await outPush(e); ok++; }
+      }
+      waiting.shift();
+    } catch (err) {
+      if (!denied(err) && err.code !== "invalid_argument") { console.warn("[현황판] 밀린 저장은 다시 연결되면 보냅니다", err); break; }
+      waiting.shift(); await outDrop(e);
+      note("지난번에 저장하지 못한 것 가운데 서버가 받지 않은 것이 있습니다.");
+    }
+  }
+  outBusy = false;
+  if (live.docs) docsMoved(false);
+  if (ok) note(`지난번에 저장하지 못했던 ${ok}건을 저장했습니다.`);
+  renderNet();
+  if (!waiting.length) countCheck();
+}
+async function clashEnd(mine) {
+  const c = clash.shift();
+  renderNet();
+  if (!c) return;
+  if (!mine) { await outDrop(c); if (c.tomb) await outDrop(c.tomb); return; }
+  try { await outPush(c); if (c.tomb) await outPush(c.tomb); note("내가 고친 내용으로 저장했습니다."); }
+  catch (e) { note("저장하지 못했습니다. 문서를 열어 다시 고쳐 주세요."); }
+}
+
 /* 이 기기에 두는 자료(IndexedDB). 「이 기기에서 나가기」를 누르면 지운다. 쓸 수 없는 브라우저에서는 열 때마다 모두 읽는다. */
 const idb = work => new Promise(done => {
   let q;
@@ -422,6 +556,7 @@ async function cacheLoad() {
   if (!c || c.v !== CACHE_V || !Array.isArray(c.docs) || !Array.isArray(c.programs) || !c.programs.length) return false;
   live.docs = new Map(c.docs); stamps = new Map(c.stamps); cursor = c.cursor || 0; fullAt = c.fullAt || 0;
   live.deleted = new Map(c.deleted); live.memos = new Map(c.memos);
+  seenAt = c.seenAt || c.fullAt || 0;
   programs = c.programs; programsAt = c.programsAt || ""; config = c.config || {}; configLoaded = true;
   return true;
 }
@@ -429,7 +564,7 @@ function cacheSoon() {
   clearTimeout(cacheTimer);
   cacheTimer = setTimeout(() => {
     if (left || busy.size || !live.docs || !fullAt || programs === null) return;
-    const c = { v: CACHE_V, docs: [...live.docs], stamps: [...stamps], cursor, fullAt, deleted: [...(live.deleted || [])], memos: [...(live.memos || [])], programs, programsAt, config };
+    const c = { v: CACHE_V, seenAt: linked ? Date.now() : seenAt, docs: [...live.docs], stamps: [...stamps], cursor, fullAt, deleted: [...(live.deleted || [])], memos: [...(live.memos || [])], programs, programsAt, config };
     idb(st => { st.clear(); return st.put(c, room); });
   }, 1500);
 }
@@ -636,12 +771,14 @@ function wref(coll, id, isNew) {
       const d = clone(data || {});
       delete d.imageId;          // 원본 그림은 웹에 두지 않는다
       if (isNew && coll === "docs" && !d.source) d.source = "web";   // 웹에서 새로 등록한 문서 표시
-      if (coll !== "memos") d[STAMP] = serverTimestamp();
-      const job = setDoc(ref(coll, id), d);
+      const body = coll === "memos" ? d : Object.assign({}, d, { [STAMP]: serverTimestamp() });
+      const job = setDoc(ref(coll, id), body);
+      keep(coll, id, d, job);
       try { await sent(coll === "docs" ? localWrite(id, d, job) : job); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
     },
     async delete() {
       const job = deleteDoc(ref(coll, id));
+      keep(coll, id, null, job);
       try { await sent(coll === "docs" ? localWrite(id, null, job) : job); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
     }
   };

@@ -7,10 +7,34 @@
 - 고칠 곳에는 띠지 메모를 붙이고 「메모」에서 모아 봅니다. 메모는 이 저장 공간에만 있고 전송 파일에는 들어가지 않습니다.
 - 색·글꼴·펜은 「꾸미기」에서 기기마다 고릅니다. 고르지 않으면 업무노트에서 고른 것을 따릅니다.
 - 문서는 기기에 저장해 두고, 다시 열 때는 마지막으로 받은 뒤 바뀐 문서만 받습니다. `docs`와 `deleted`의 문서에는 저장할 때마다 `syncAt`에 서버 시각(`serverTimestamp()`)을 넣습니다. **다른 프로그램이 저장 공간에 직접 쓸 때도 반드시 넣어야 합니다.** 빠뜨리면 다른 기기에서 늦게 보입니다. 문서를 지울 때는 `deleted/<문서 id>`에 `at`과 `syncAt`을 남깁니다.
+- 인터넷이 끊긴 채 저장한 것은 기기에 적어 두었다가, 다시 연결되거나 그 기기에서 다시 열 때 보냅니다. 그 사이 다른 사람이 같은 문서를 고쳤으면 덮어쓰지 않고 어느 쪽을 둘지 묻습니다. 기기에 둔 자료와 보내지 못한 저장은 「이 기기에서 나가기」로 지웁니다.
 - 이 저장소에는 화면 코드만 있습니다. 프로그램 목록과 등록 문서는 팀 암호로 여는 저장 공간에만 들어가며, 원본 그림은 저장하지 않습니다.
 - 팀 암호를 아는 사람은 누구나 현황판을 보고 문서를 등록·수정·삭제할 수 있습니다.
 
 `index.html`은 Claude 현황판의 화면 코드에서 만들어지므로 직접 고치지 않습니다.
+
+## 저장 공간에 직접 쓰는 프로그램 (그룹웨어 자동 등록 등)
+
+`docs`에 문서를 새로 넣거나 고칠 때마다 `syncAt`에 서버 시각을 넣습니다. PC 시각을 글자로 넣으면 안 됩니다. 한 건이라도 빠지면 그 문서가 늦게 보이고, 기기마다 전체 문서를 다시 읽습니다.
+
+```js
+// 웹 SDK
+await setDoc(doc(db, "rooms", room, "docs", id), { ...문서, syncAt: serverTimestamp() });
+```
+
+```python
+# Python (firebase-admin, google-cloud-firestore)
+from google.cloud import firestore
+db.document(f"rooms/{room}/docs/{id}").set({**문서, "syncAt": firestore.SERVER_TIMESTAMP})
+```
+
+```json
+// REST (documents:commit)
+{ "writes": [{ "update": { "name": "…/documents/rooms/<room>/docs/<id>", "fields": { } },
+  "updateTransforms": [{ "fieldPath": "syncAt", "setToServerValue": "REQUEST_TIME" }] }] }
+```
+
+문서를 지울 때는 `docs/<id>`를 지우고 `deleted/<id>`에 `{ at: ISO 시각, syncAt: 서버 시각 }`을 남깁니다.
 
 ## 중계 서버 설정 (Cloudflare Worker)
 
