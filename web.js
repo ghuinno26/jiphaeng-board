@@ -817,7 +817,20 @@ const sampleNs = { limits: async () => ({ images: { maxCount: 8 } }), json: askC
 window.claude = { use: name => Promise.resolve(name === "sample" ? (config.relayUrl ? sampleNs : null) : (shim[name] || null)) };
 window.__board = { programs: () => clone(programs || []), savePrograms, stat: () => ({ reads, docs: live.docs ? live.docs.size : 0, cursor, fullAt, busy: busy.size, stamped: [...stamps.values()].filter(Boolean).length }) };
 
+/* 머리줄의 업무노트 옆에 사업비 지침 챗봇 바로가기를 둔다. index.html은 만들어져 나오는 파일이라 여기서 붙인다.
+   머리줄이 정해진 칸으로 나뉘어 있어, 두 링크를 한 칸으로 묶는다. index.html에 이미 들어 있으면 그대로 둔다. */
+function guideLink() {
+  const a = document.querySelector(".side .sibling"), url = "https://ghuinno26.github.io/jichim-chatbot/";
+  if (!a || document.querySelector(`a[href="${url}"]`)) return;
+  const box = document.createElement("span");
+  box.className = "w-sibs";
+  a.replaceWith(box);
+  box.append(a);
+  a.insertAdjacentHTML("afterend", `<a class="sibling" href="${url}" target="_blank" rel="noopener" title="사업비 지침 챗봇 (새 탭)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>지침 챗봇</a>`);
+}
+
 /* ---------- 시작 ---------- */
+guideLink();
 if (/^\?r=[0-9a-f]+$/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);   // 새로고침 안내로 다시 연 주소는 원래대로
 build();
 try {

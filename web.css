@@ -52,3 +52,10 @@ html.web-empty .topq,html.web-empty .ibs [data-pop="look"]{display:none}
 .net span{flex:1 1 auto;min-width:0}
 .net .btn{flex:none}
 @media (max-width:900px){.net{left:14px;right:14px;bottom:76px;max-width:none}}
+
+/* 머리줄 바로가기 묶음(업무노트 · 지침 챗봇): 칸 자리는 업무노트 링크가 혼자 있을 때와 같다 */
+.w-sibs{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:1280px){.w-sibs{justify-self:start}}
+@media (max-width:900px){.w-sibs{order:4;justify-self:end}.side .ibs{justify-self:end}}
+@media (max-width:560px){.w-sibs{gap:4px}.w-sibs .sibling{padding:0 7px;font-size:12.5px}.w-sibs .sibling svg{display:none}}
+@media (max-width:389px){.side .brand h1{font-size:18px}}
