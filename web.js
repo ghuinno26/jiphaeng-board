@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, deleteDoc, writeBatch, query, where, updateDoc, serverTimestamp, Timestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* 혁신지원사업 집행 현황판 — 웹 현황판.
    팀 암호로 여는 저장 공간에 문서를 한 건씩 저장한다. 캡처·PDF는 중계 서버를 거쳐 Claude가 읽는다.
@@ -130,6 +130,7 @@ function build() {
   for (const t of ["online", "offline"]) window.addEventListener(t, renderNet);
   window.addEventListener("beforeunload", e => { if (sending) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", checkVersion);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && started && live.docs && Date.now() - checkedAt > 108e5) countCheck(); });
   setInterval(checkVersion, 6e5);
 
   const panel = document.createElement("section");
@@ -215,45 +216,222 @@ async function startTeam() {
   }
 }
 function join(code) { passCode = ""; $("wPass").value = ""; lsSet(KEY + "-team", code); enter(code); }
-function leave() { lsSet(KEY + "-team", null); location.reload(); }
+async function leave() { left = true; lsSet(KEY + "-team", null); await cacheClear(); location.reload(); }
 
 /* ---------- 저장 공간 ---------- */
 const ref = (coll, id) => doc(db, "rooms", room, coll, id);
-function enter(code) {
+async function enter(code) {
   room = code;
   mode("load");
+  const kept = await cacheLoad();
+  if (kept) maybeStart();
   $("wLoadText").textContent = "현황판을 불러오는 중입니다.";
   $("wLoadLeave").hidden = true;
   clearTimeout(loadTimer);
-  loadTimer = setTimeout(() => { if (!started) loadFail("아직 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. 연결되면 바로 열립니다."); }, 12000);
+  if (!started) loadTimer = setTimeout(() => { if (!started) loadFail("아직 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. 연결되면 바로 열립니다."); }, 12000);
   const fail = what => err => {
     console.error("[현황판] " + what + " 읽기 실패", err);
     loadFail(denied(err) ? "이 현황판의 자료를 읽을 권한이 없습니다. 사이트를 만든 사람에게 알려 주세요." : "현황판 자료를 읽지 못했습니다. 인터넷 연결을 확인하고 새로 고쳐 주세요.");
   };
   unsubs.push(onSnapshot(ref("meta", "programs"), snap => {
+    if (!snap.exists() && snap.metadata && snap.metadata.fromCache && programs) return;
+    reads++;
+    const was = programsAt;
     const d = snap.exists() ? snap.data() : null;
     let list = [];
     if (d && typeof d.json === "string") { try { list = JSON.parse(d.json); } catch (e) { list = []; } }
     programs = Array.isArray(list) ? list : [];
     programsAt = d ? String(d.updatedAt || "") : "";
-    if (started) { window.__boardApp.setPrograms(clone(programs)); renderPanel(); } else maybeStart();
+    cacheSoon();
+    if (started) { if (!was || was !== programsAt) window.__boardApp.setPrograms(clone(programs)); renderPanel(); } else maybeStart();
   }, fail("프로그램 목록")));
   unsubs.push(onSnapshot(ref("meta", "config"), snap => {
+    if (!snap.exists() && snap.metadata && snap.metadata.fromCache && configLoaded) return;
+    reads++;
     const before = config.relayUrl || "";
     config = snap.exists() ? (snap.data() || {}) : {};
     configLoaded = true;
     if (started) { renderPanel(); if ((config.relayUrl || "") !== before) window.__boardApp.refreshReading(); } else maybeStart();
   }, fail("설정")));
-  for (const c of COLLS) {
+  for (const c of COLLS) if (c !== "docs") {
     unsubs.push(onSnapshot(collection(db, "rooms", room, c), snap => {
+      const old = !!(snap.metadata && snap.metadata.fromCache);
+      if (old && !snap.docs.length && live[c]) return;      // 연결 전에 오는 빈 답은 넘긴다
+      if (!old) reads += snap.docChanges().filter(x => x.type !== "removed").length;
       const m = new Map();
-      for (const d of snap.docs) m.set(d.id, d.data());
-      if (c === "docs") checkLegacy(m);
+      for (const d of snap.docs) m.set(d.id, plain(d.data()));
       live[c] = m;
-      push(c, !!(snap.metadata && snap.metadata.fromCache));
+      if (c === "deleted") dropDeleted(snap.docs);
+      push(c, old);
+      cacheSoon();
       if (started) renderPanel(); else maybeStart();
-    }, c === "docs" ? fail("등록 문서") : () => { live[c] = live[c] || new Map(); maybeStart(); }));
+    }, () => { live[c] = live[c] || new Map(); maybeStart(); }));
   }
+  if (live.docs) { listenDocs(true); if (Date.now() - fullAt > FULL_EVERY) readAll(); }
+  else readAll(fail("등록 문서"));
+}
+
+/* ---------- 바뀐 문서만 받기 ----------
+   열 때마다 문서를 모두 읽으면 저장 공간의 하루 읽기 한도를 금방 쓴다. 그래서 받은 문서를 이 기기에 두고,
+   다음부터는 마지막으로 받은 뒤에 바뀐 것(syncAt)과 지워진 것(deleted)만 받는다.
+   서버의 문서 수와 견주어 다르거나 이레가 지나면 한 번 모두 다시 읽는다.
+   다른 프로그램이 이 저장 공간에 문서를 직접 쓸 때도 syncAt에 서버 시각을 넣어야 바로 보인다. */
+const STAMP = "syncAt", FIRST = Date.UTC(2026, 0, 1), FULL_EVERY = 7 * 864e5, CACHE_V = 1;
+let stamps = new Map(), cursor = 0, fullAt = 0, checkedAt = 0, reads = 0, left = false, docsUnsub = null, fullUnsub = null, cacheTimer = 0;
+const busy = new Map();                                    // 아직 서버에 닿지 않은 이 기기의 저장
+const plain = d => { const o = Object.assign({}, d); delete o[STAMP]; return o; };
+const msOf = d => (d && d[STAMP] && d[STAMP].toMillis ? d[STAMP].toMillis() : 0);
+const docsRef = () => collection(db, "rooms", room, "docs");
+const same = (a, b) => { const f = v => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, i) => { o[i] = x[i]; return o; }, {}) : x)); return f(a) === f(b); };
+function docsMoved(old) { push("docs", !!old); cacheSoon(); if (started) renderPanel(); else maybeStart(); }
+function take(id, raw) {
+  const ms = msOf(raw), wait = busy.get(id);
+  if (wait) { if (ms) wait.raw = raw; return false; }      // 서버 답을 확인한 뒤에 넣는다
+  const d = plain(raw), changed = !live.docs.has(id) || !same(live.docs.get(id), d);
+  live.docs.set(id, d);
+  stamps.set(id, ms);
+  return changed;
+}
+function moveCursor() {
+  let top = 0;
+  for (const [id, ms] of stamps) if (!busy.has(id) && ms > top) top = ms;
+  // 방금 저장된 것과 같은 때에 저장된 다른 문서를 놓치지 않게, 얼마 지나지 않았으면 2초 앞에서부터 다시 받는다
+  if (top) cursor = Math.max(cursor, Date.now() - top > 6e5 ? top : top - 2000);
+}
+function listenDocs(check) {
+  if (docsUnsub) docsUnsub();
+  let first = true;
+  docsUnsub = onSnapshot(query(docsRef(), where(STAMP, ">", Timestamp.fromMillis(cursor))), { includeMetadataChanges: true }, snap => {
+    const old = !!(snap.metadata && snap.metadata.fromCache);
+    let moved = false;
+    for (const ch of snap.docChanges()) {
+      if (ch.type === "removed") { if (!busy.has(ch.doc.id)) lookAgain(ch.doc.id); continue; }
+      if (!old) reads++;
+      moved = take(ch.doc.id, ch.doc.data()) || moved;
+    }
+    if (old) { if (moved) docsMoved(true); return; }
+    moveCursor();
+    if (moved || first) docsMoved(false); else cacheSoon();
+    if (first && check) countCheck();
+    first = false;
+  }, err => {
+    console.error("[현황판] 바뀐 문서 받기 실패", err);
+    if (started) loadFail("바뀐 문서를 받지 못했습니다. 지금 보이는 자료는 마지막으로 받은 것입니다. 새로 고침해 주세요.");
+  });
+}
+// 목록에서 빠진 문서: 지워졌는지, 시각 없이 저장된 것인지 그 문서만 다시 읽어 본다
+async function lookAgain(id) {
+  try {
+    const d = await getDoc(ref("docs", id));
+    reads++;
+    if (busy.has(id)) return;
+    if (!d.exists()) { stamps.delete(id); if (live.docs.delete(id)) docsMoved(false); return; }
+    if (take(id, d.data())) docsMoved(false);
+    if (!msOf(d.data())) await updateDoc(ref("docs", id), { [STAMP]: serverTimestamp() });
+  } catch (e) { console.error("[현황판] 문서 다시 읽기 실패", id, e); }
+}
+// 다른 기기에서 지운 문서를 뺀다. 지운 뒤에 다시 등록한 문서는 그대로 둔다.
+function dropDeleted(tombs) {
+  if (!live.docs) return;
+  let moved = false;
+  for (const t of tombs) {
+    const id = t.id, d = t.data();
+    if (!live.docs.has(id) || busy.has(id)) continue;
+    if ((msOf(d) || Date.parse(d.at) || 0) > (stamps.get(id) || 0)) { live.docs.delete(id); stamps.delete(id); moved = true; }
+  }
+  if (moved) docsMoved(false);
+}
+async function countCheck(again) {
+  if (busy.size) return;
+  checkedAt = Date.now();
+  try {
+    const n = (await getCountFromServer(docsRef())).data().count;
+    reads++;
+    if (busy.size || n === live.docs.size) return;
+    if (!again) { setTimeout(() => countCheck(true), 4000); return; }
+    console.info("[현황판] 문서 수가 달라 모두 다시 읽습니다", n, live.docs.size);
+    readAll();
+  } catch (e) { /* 견주지 못하면 이레마다 모두 읽는 것으로 맞춘다 */ }
+}
+function readAll(onErr) {
+  if (fullUnsub) return;
+  let over = false;
+  fullUnsub = onSnapshot(docsRef(), { includeMetadataChanges: true }, snap => {
+    if (over || (snap.metadata && snap.metadata.fromCache)) return;    // 서버가 준 전체만 쓴다
+    over = true;
+    const stop = fullUnsub; fullUnsub = null;
+    setTimeout(() => stop && stop(), 0);
+    reads += snap.docs.length;
+    const m = new Map(), st = new Map(), bare = [];
+    for (const d of snap.docs) {
+      const raw = d.data(), ms = msOf(raw);
+      m.set(d.id, plain(raw)); st.set(d.id, ms);
+      if (!ms && !busy.has(d.id)) bare.push(d.id);
+    }
+    for (const id of busy.keys()) { if (live.docs && live.docs.has(id)) m.set(id, live.docs.get(id)); else m.delete(id); }
+    live.docs = m; stamps = st; fullAt = checkedAt = Date.now();
+    moveCursor();
+    if (bare.length * 2 > m.size) cursor = Math.max(cursor, FIRST);   // 곧 넣을 옛 시각을 다시 받지 않게
+    checkLegacy(m);
+    docsMoved(false);
+    listenDocs(false);
+    if (bare.length) stampAll(bare, m.size);
+  }, err => {
+    fullUnsub = null;
+    if (onErr) onErr(err); else console.error("[현황판] 전체 읽기 실패", err);
+  });
+}
+// 시각이 없는 문서에 시각을 넣는다. 처음 옮길 때는 옛 시각을 넣어 다른 기기가 모두 다시 받지 않게 한다.
+async function stampAll(ids, total) {
+  const old = ids.length * 2 > total ? FIRST : 0, at = old ? Timestamp.fromMillis(old) : serverTimestamp();
+  for (let i = 0; i < ids.length; i += 400) {
+    const b = writeBatch(db);
+    for (const id of ids.slice(i, i + 400)) b.update(ref("docs", id), { [STAMP]: at });
+    try { await b.commit(); if (old) for (const id of ids.slice(i, i + 400)) if (!stamps.get(id)) stamps.set(id, old); } catch (e) { console.error("[현황판] 저장 시각 넣기 실패", e); }
+  }
+  if (old) { moveCursor(); cacheSoon(); }
+}
+// 이 기기에서 저장·삭제한 것은 서버 답을 기다리지 않고 바로 보여 주고, 서버가 받지 않으면 되돌린다
+function localWrite(id, data, job) {
+  const had = live.docs && live.docs.has(id), before = had ? live.docs.get(id) : null, key = {};
+  busy.set(id, key);
+  if (live.docs) { if (data) live.docs.set(id, plain(data)); else live.docs.delete(id); docsMoved(false); }
+  job.then(() => { if (busy.get(id) !== key) return; busy.delete(id); if (!data) stamps.delete(id); else if (key.raw && take(id, key.raw)) docsMoved(false); cacheSoon(); },
+    () => { if (busy.get(id) !== key) return; busy.delete(id); if (live.docs) { if (had) live.docs.set(id, before); else live.docs.delete(id); docsMoved(false); } });
+  return job;
+}
+
+/* 이 기기에 두는 자료(IndexedDB). 「이 기기에서 나가기」를 누르면 지운다. 쓸 수 없는 브라우저에서는 열 때마다 모두 읽는다. */
+const idb = work => new Promise(done => {
+  let q;
+  try { q = indexedDB.open(KEY, 1); } catch (e) { done(null); return; }
+  q.onupgradeneeded = () => q.result.createObjectStore("rooms");
+  q.onerror = q.onblocked = () => done(null);
+  q.onsuccess = () => {
+    const d = q.result;
+    try {
+      const t = d.transaction("rooms", "readwrite"), r = work(t.objectStore("rooms"));
+      t.oncomplete = () => { d.close(); done(r ? r.result : null); };
+      t.onerror = t.onabort = () => { d.close(); done(null); };
+    } catch (e) { d.close(); done(null); }
+  };
+});
+const cacheClear = () => Promise.race([idb(st => st.clear()), new Promise(r => setTimeout(r, 1500))]);
+async function cacheLoad() {
+  const c = await Promise.race([idb(st => st.get(room)), new Promise(r => setTimeout(() => r(null), 3000))]);
+  if (!c || c.v !== CACHE_V || !Array.isArray(c.docs) || !Array.isArray(c.programs) || !c.programs.length) return false;
+  live.docs = new Map(c.docs); stamps = new Map(c.stamps); cursor = c.cursor || 0; fullAt = c.fullAt || 0;
+  live.deleted = new Map(c.deleted); live.memos = new Map(c.memos);
+  programs = c.programs; programsAt = c.programsAt || ""; config = c.config || {}; configLoaded = true;
+  return true;
+}
+function cacheSoon() {
+  clearTimeout(cacheTimer);
+  cacheTimer = setTimeout(() => {
+    if (left || busy.size || !live.docs || !fullAt || programs === null) return;
+    const c = { v: CACHE_V, docs: [...live.docs], stamps: [...stamps], cursor, fullAt, deleted: [...(live.deleted || [])], memos: [...(live.memos || [])], programs, programsAt, config };
+    idb(st => { st.clear(); return st.put(c, room); });
+  }, 1500);
 }
 function loadFail(text) {
   if (started) { $("wpErr").textContent = text; $("wpErr").hidden = false; return; }
@@ -297,7 +475,7 @@ async function checkLegacy(m) {
     const docs = (Array.isArray(o.docs) ? o.docs : []).filter(d => d && typeof d.id === "string" && d.id && !d.id.includes("/") && !isLegacy(d.id, d));
     for (let i = 0; i < docs.length; i += 400) {
       const b = writeBatch(db);
-      for (const d of docs.slice(i, i + 400)) { const x = Object.assign({}, d); delete x.id; delete x.imageId; b.set(ref("docs", d.id), x); }
+      for (const d of docs.slice(i, i + 400)) { const x = Object.assign({}, d); delete x.id; delete x.imageId; x[STAMP] = serverTimestamp(); b.set(ref("docs", d.id), x); }
       await b.commit();
     }
     const b = writeBatch(db);
@@ -317,7 +495,8 @@ async function savePrograms(list) {
 /* ---------- 위쪽 띠 ---------- */
 function renderPanel() {
   const t = $("wpTitle"), hp = $("wpHelp");
-  const n = visible("docs").length;
+  let n = 0;
+  for (const [id, d] of live.docs || []) if (!isLegacy(id, d)) n++;
   const empty = !(programs && programs.length);
   root.classList.toggle("web-empty", empty);
   $("wpRead").textContent = config.relayUrl ? "켜짐" : "꺼짐";
@@ -457,10 +636,13 @@ function wref(coll, id, isNew) {
       const d = clone(data || {});
       delete d.imageId;          // 원본 그림은 웹에 두지 않는다
       if (isNew && coll === "docs" && !d.source) d.source = "web";   // 웹에서 새로 등록한 문서 표시
-      try { await sent(setDoc(ref(coll, id), d)); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
+      if (coll !== "memos") d[STAMP] = serverTimestamp();
+      const job = setDoc(ref(coll, id), d);
+      try { await sent(coll === "docs" ? localWrite(id, d, job) : job); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
     },
     async delete() {
-      try { await sent(deleteDoc(ref(coll, id))); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
+      const job = deleteDoc(ref(coll, id));
+      try { await sent(coll === "docs" ? localWrite(id, null, job) : job); } catch (e) { throw Object.assign(e, { code: denied(e) ? "invalid_argument" : e.code }); }
     }
   };
 }
@@ -496,7 +678,7 @@ const shim = {
 };
 const sampleNs = { limits: async () => ({ images: { maxCount: 8 } }), json: askClaude };
 window.claude = { use: name => Promise.resolve(name === "sample" ? (config.relayUrl ? sampleNs : null) : (shim[name] || null)) };
-window.__board = { programs: () => clone(programs || []), savePrograms };
+window.__board = { programs: () => clone(programs || []), savePrograms, stat: () => ({ reads, docs: live.docs ? live.docs.size : 0, cursor, fullAt, busy: busy.size, stamped: [...stamps.values()].filter(Boolean).length }) };
 
 /* ---------- 시작 ---------- */
 if (/^\?r=[0-9a-f]+$/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);   // 새로고침 안내로 다시 연 주소는 원래대로

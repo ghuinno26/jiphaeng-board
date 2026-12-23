@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=00c0e1a473">
-<script type="module" src="web.js?v=00c0e1a473"></script>
+<link rel="stylesheet" href="web.css?v=6ff7f6c6ba">
+<script type="module" src="web.js?v=6ff7f6c6ba"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -1160,8 +1160,24 @@ function flowGaps(programs, agg) {
   }
   return out;
 }
-// 지출결의서를 사업비 청구와 짝짓는다. 문서에 직접 지정한 짝(linkId)이 먼저이고, 나머지는 같은 프로그램에서
-// 청구일이 지출일보다 늦지 않은 청구 가운데 예산 항목이 같고 남은 금액이 맞는 것을 고른다.
+// 지출결의서를 사업비 청구와 짝짓는다. 문서에 직접 지정한 짝(linkId)이 먼저이고, 나머지는 같은 프로그램 안에서 고른다.
+//  1) 제목이 같은 청구  2) 제목이 많이 비슷하고 회차·날짜 같은 숫자가 어긋나지 않는 청구  3) 제목으로 가릴 수 없을 때만 예산 항목과 금액이 똑같은 청구
+// 엉뚱한 건을 잇는 것보다 비워 두고 사람이 정하는 편이 낫다. 발의일은 청구일보다 앞설 수 있어 1)·2)에서는 날짜를 보지 않는다.
+function linkTitle(d) {
+  const t = String(d.title || '').replace(/(예산\s*청구서?|지출\s*결의서?)/g, ' '), i = t.indexOf('_');
+  // 제목 끝에 붙여 쓴 금액과 인원·권수는 청구와 지출에서 달라질 수 있어 견주지 않는다
+  const tail = (i > 0 ? t.slice(i + 1) : t.replace(/^\s*20\d\d(학년도|년)?\s*(전문대학)?\s*(혁신지원사업)?/, '')).replace(/_\s*\d[\d,]*\s*원?\s*$/, '');
+  const prog = normText(d.programRead || '');
+  let key = normText(tail);
+  if (i <= 0 && prog && key.startsWith(prog)) key = key.slice(prog.length);
+  return { full: reqTitleKey(t), tail: key, nums: (tail.replace(/\d+\s*(명|권|종|개|부|장)/g, ' ').replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) || []).map(n => String(+n)), back: /환입|반납|취소/.test(t) || toInt(d.amount) < 0 };
+}
+function numsClash(a, b) {
+  if (!a.length || !b.length) return false;
+  const s = a.length <= b.length ? a : b, l = (a.length <= b.length ? b : a).slice();
+  for (const n of s) { const i = l.indexOf(n); if (i < 0) return true; l.splice(i, 1); }
+  return false;
+}
 function linkExpenses(docs, today) {
   const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
   const infos = new Map(), byProg = new Map();
@@ -1179,7 +1195,7 @@ function linkExpenses(docs, today) {
       if (dd && dd > due) due = dd;
     }
     if (rest > 0 || !lines.length) lines.push({ key: '_none', name: '항목 미지정', amount: Math.max(rest, 0), used: 0 });
-    const info = { doc: d, lines, spent: 0, exps: [], due };
+    const info = { doc: d, lines, spent: 0, exps: [], due, t: linkTitle(d) };
     infos.set(d.id, info);
     let l = byProg.get(d.programCode);
     if (!l) { l = []; byProg.set(d.programCode, l); }
@@ -1187,30 +1203,39 @@ function linkExpenses(docs, today) {
   }
   for (const l of byProg.values()) l.sort((a, b) => String(a.doc.date || '9999').localeCompare(String(b.doc.date || '9999')));
   const byExp = new Map(), unlinked = [];
-  const take = (info, line, e, amt, auto) => { if (line) line.used += amt; info.spent += amt; info.exps.push(e); byExp.set(e.id, { reqId: info.doc.id, auto }); };
-  const exps = docs.filter(d => d.type === 'expense' && d.programCode).sort((a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999')));
-  for (const e of exps) {
-    const amt = toInt(e.amount);
+  const total = info => toInt(info.doc.amount), left = info => total(info) - info.spent;
+  const lineFor = (info, key, amt) => info.lines.find(l => l.key === key && l.amount - l.used >= amt) || info.lines.find(l => l.key === key) || info.lines.find(l => l.amount - l.used === amt)
+    || info.lines.find(l => l.key === '_none') || info.lines.slice().sort((a, b) => (b.amount - b.used) - (a.amount - a.used))[0] || null;
+  const take = (info, x, auto) => { const line = lineFor(info, x.key, x.amt); if (line) line.used += x.amt; info.spent += x.amt; info.exps.push(x.e); byExp.set(x.e.id, { reqId: info.doc.id, auto }); };
+  const open = [];
+  for (const e of docs.filter(d => d.type === 'expense' && d.programCode).sort((a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999')))) {
     const main = (Array.isArray(e.items) ? e.items : []).filter(i => toInt(i && i.amount)).sort((a, b) => toInt(b.amount) - toInt(a.amount))[0];
-    const key = main ? (normItem(main.name) || '_none') : '_none';
+    const x = { e, amt: toInt(e.amount), key: main ? (normItem(main.name) || '_none') : '_none', t: linkTitle(e), when: (e.dates && isoDate(e.dates.seungnak)) || e.date || '' };
     if (e.linkId === 'none') { unlinked.push(e); byExp.set(e.id, { reqId: '', auto: false }); continue; }
     const manual = e.linkId ? infos.get(e.linkId) : null;
-    if (manual) { take(manual, manual.lines.find(l => l.key === key) || manual.lines.find(l => l.key === '_none') || (manual.lines.length === 1 ? manual.lines[0] : null), e, amt, false); continue; }
-    let best = null, bestScore = 0;
-    for (const info of (byProg.get(e.programCode) || [])) {
-      if (info.doc.date && e.date && info.doc.date > e.date) continue;
-      for (const line of info.lines) {
-        const same = line.key === key;
-        if (!same && line.key !== '_none' && key !== '_none') continue;
-        const left = line.amount - line.used;
-        if (left <= 0) continue;
-        const s = (same && key !== '_none' ? 4 : 0) + (left === amt ? 3 : left > amt ? 2 : 1);
-        if (s > bestScore) { best = { info, line }; bestScore = s; }
-      }
-    }
-    if (best) take(best.info, best.line, e, amt, true);
-    else { unlinked.push(e); byExp.set(e.id, { reqId: '', auto: true }); }
+    if (manual) take(manual, x, false); else open.push(x);
   }
+  const near = (info, x) => (info.doc.date && x.when ? Math.abs(dayDiff(info.doc.date, x.when)) : 999);
+  // 어울리는 정도가 높은 짝부터 잇는다. 이미 다 쓴 청구에는 더 잇지 않는다.
+  const round = score => {
+    const c = [];
+    for (const x of open) if (!byExp.has(x.e.id)) for (const info of (byProg.get(x.e.programCode) || [])) {
+      if (x.t.back !== info.t.back) continue;
+      const s = score(info, x);
+      if (s > 0) c.push({ x, info, s, eq: total(info) === x.amt ? 1 : 0, d: near(info, x) });
+    }
+    c.sort((a, b) => (b.s + b.eq * 0.1) - (a.s + a.eq * 0.1) || a.d - b.d);
+    for (const { x, info } of c) if (!byExp.has(x.e.id) && (x.t.back ? !info.exps.length : left(info) >= x.amt && left(info) > 0)) take(info, x, true);
+  };
+  round((info, x) => (x.t.full && x.t.full === info.t.full ? 1 : 0));
+  round((info, x) => { if (numsClash(x.t.nums, info.t.nums)) return 0; const s = dice(x.t.tail, info.t.tail); return s >= 0.7 ? s : 0; });
+  round((info, x) => {
+    if (total(info) !== x.amt || info.exps.length || (info.doc.date && x.when && info.doc.date > x.when)) return 0;
+    if (!info.lines.some(l => l.key === x.key || l.key === '_none' || x.key === '_none') || numsClash(x.t.nums, info.t.nums)) return 0;
+    const s = dice(x.t.tail, info.t.tail);
+    return !x.t.tail || !info.t.tail || s >= 0.4 ? 0.1 + s : 0;
+  });
+  for (const x of open) if (!byExp.has(x.e.id)) { unlinked.push(x.e); byExp.set(x.e.id, { reqId: '', auto: true }); }
   const reqs = [];
   for (const info of infos.values()) {
     const live = info.lines.filter(l => l.amount > 0);
@@ -2415,7 +2440,7 @@ function linkSectionHTML(code) {
         <td><span class="chip ${st.cls}">${esc(st.text)}</span>${sysLine(i.doc)}</td></tr>`; }).join('')}
     </tbody></table></div>` : ''}
     ${un.length ? `<p class="foot">짝이 되는 사업비 청구가 없는 지출결의 ${un.length}건: ${un.map(e => `<button type="button" class="linkish" data-open-doc="${esc(e.id)}">${esc(e.date || '일자 없음')} ${esc(shortText(e.title, 34))} ${won(e.amount)}원</button>`).join(' · ')}</p>` : ''}
-    <p class="foot">같은 프로그램에서 예산 항목이 같고 청구일이 지출일보다 늦지 않은 청구를 자동으로 짝지었습니다. 잘못 짝지어진 건은 ${WEB ? 'Claude 현황판에서 ' : ''}지출결의서를 열어 짝이 되는 청구를 직접 고르면 됩니다.</p>
+    <p class="foot">같은 프로그램에서 제목이 같거나 아주 비슷한 청구를 자동으로 짝지었습니다. 제목으로 가릴 수 없으면 예산 항목과 금액이 똑같은 청구만 잇습니다. 잘못 짝지어진 건은 ${WEB ? 'Claude 현황판에서 ' : ''}지출결의서를 열어 짝이 되는 청구를 직접 고르면 됩니다.</p>
   </section>`;
 }
 
@@ -2702,7 +2727,7 @@ const CHECK_KINDS = [
   { key: 'nocode', label: '세부 프로그램을 정하지 않은 문서', short: '프로그램 미지정', test: t => /정하지 않은 문서/.test(t), help: '문서를 열어 세부 프로그램을 고르면 사라집니다.' },
   { key: 'badcode', label: '목록에 없는 코드로 등록된 문서', short: '없는 코드', test: t => /목록에 없는 코드/.test(t), help: '프로그램 목록에 없는 코드로 등록된 문서입니다.' },
   { key: 'wait', label: '지출결의를 기다리는 사업비 청구', short: '지출결의 대기', help: '청구는 등록되었는데 짝이 되는 지출결의서가 아직 없는 건입니다. 지출예정일이 지난 건이 위에 옵니다.' },
-  { key: 'unlinked', label: '짝이 되는 청구가 없는 지출결의', short: '청구 없는 지출', help: '같은 프로그램·같은 예산 항목에서 지출일보다 늦지 않은 청구를 찾지 못한 지출결의서입니다. 청구서를 아직 올리지 않았을 수 있습니다.' },
+  { key: 'unlinked', label: '짝이 되는 청구가 없는 지출결의', short: '청구 없는 지출', help: '같은 프로그램에서 제목이나 금액이 맞는 청구를 찾지 못한 지출결의서입니다. 청구서를 아직 올리지 않았을 수 있습니다.' },
   { key: 'flow', label: '앞 단계 문서가 빠진 프로그램', short: '앞 단계 빠짐', help: '추진계획 보고, 알림, 사업비 청구, 지출결의, 결과보고 순서에서 뒤 단계 문서는 있는데 앞 단계 문서가 등록되지 않은 경우입니다. 아직 올리지 않은 문서일 수 있습니다.' },
   { key: 'note', label: '목록의 항목 합계가 예산과 다름', short: '목록 합계 다름', help: '올려 주신 엑셀의 예산 항목 금액을 더한 값이 예산 계와 다른 프로그램입니다. 이 프로그램들은 항목별 초과 여부를 판단하지 않습니다.' },
   { key: 'other', label: '그 밖의 확인할 내용', short: '기타', help: '' }
