@@ -921,6 +921,150 @@ dialog.memo-dlg::backdrop{background:var(--backdrop)}
   *,*::before,*::after{transition-duration:.01ms !important}
   .spin{animation-duration:2.4s}
 }
+
+/* ── 써 보며 다듬은 것 ── */
+/* 내려가도 탭은 위에 남는다. 머리 전체 높이에서 탭만 남도록 위로 밀어 올린 만큼(--side-top)은 화면에서 잰다. */
+.side{position:sticky;top:var(--side-top,0px);z-index:20;background:var(--b)}
+@container main (min-width:1090px){.ledger thead th,.plain thead th{top:var(--tabh,0px)}}
+.pjump{top:var(--tabh,0px)}
+#secFlow,#secItems,#planSec,#secDocs{scroll-margin-top:calc(var(--tabh,0px) + 64px)}
+.queue > *,#deptDetail{scroll-margin-top:calc(var(--tabh,0px) + 12px)}
+/* 문서 창: 저장 단추가 늘 보이게 */
+.d-head h2{margin-right:auto}
+.d-nav{display:inline-flex;align-items:center;gap:2px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.d-at{padding-inline:4px}
+.d-nav .btn{min-width:36px;padding-inline:0;font-size:20px;line-height:1}
+.d-nav .btn:disabled{opacity:.35}
+.d-foot{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px;background:var(--surface);border-top:1px solid var(--line)}
+.d-foot .danger{margin-left:auto}
+.d-grid.one{grid-template-columns:minmax(0,1fr)}
+dialog.dlg:has(.d-grid.one){width:min(860px,calc(100% - 24px))}
+input[list]::-webkit-calendar-picker-indicator{display:none!important}
+.q > .q-img.none{display:none}
+.pn{font-style:normal}
+textarea.f-title{display:block;resize:none;overflow:hidden;line-height:1.5;field-sizing:content}
+.pill.late{background:var(--warn-soft)!important;color:var(--warn)!important}
+.sec-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.sec-h h3{margin:0}
+.th-b{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.th-b:hover{color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+[aria-sort="ascending"] .th-b::after{content:" ↑"}
+[aria-sort="descending"] .th-b::after{content:" ↓"}
+#deptDetail .prow .c-name{padding-left:16px}
+.td > summary{cursor:pointer;list-style:none}
+.td > summary::-webkit-details-marker{display:none}
+.td > summary::after{content:"펼쳐 보기";white-space:nowrap;margin-left:10px;font-size:13px;font-weight:600;color:var(--accent)}
+.td[open] > summary::after{content:"접기"}
+.td-l{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.td-l li{display:block!important;padding:4px 0!important;border:0!important;font-size:14px!important}
+.td-l li::before{content:none!important}
+.td-l .code{margin-right:6px}
+@media (max-width:640px){
+  /* 머리: 올리기 단추와 검색만 짧게 */
+  .brand{padding:2px 2px 8px}
+  .brand h1{font-size:18px}
+  .ib{height:48px}
+  .drop-text{display:none}
+  .drop{min-height:0;padding:6px;border-width:1px;border-radius:14px}
+  .mast{gap:8px 12px}
+  .mast-title{flex:1 1 0;min-width:150px}
+  #mastSub[data-ok]{display:none}
+  .seg-b{flex:1 1 auto}
+  .gby{width:100%}
+  .d-head,.d-foot{padding-inline:14px}
+  .d-foot .btn{flex:1 1 auto;padding-inline:8px}
+  .d-grid{padding:14px}
+  .f-type .pick{flex:1 1 auto}
+  .f-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .linkish,.bc-t{min-height:32px}
+  .vers .linkish{min-height:28px}
+  .dcard tr.click > :is(:first-child,:last-child){padding-inline:0}
+  .dcard tr.click > td.k-items{max-width:36%}
+  .dcard tr.click > td.k-del{width:auto;margin-right:-8px}
+  /* 예산 항목: 옆으로 밀지 않고 두 칸씩 */
+  .items-wrap{overflow:visible}
+  table.items{min-width:0}
+  table.items,table.items tbody{display:block}
+  table.items thead{display:none}
+  table.items tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:6px 8px;padding:8px 0;border-top:1px dashed var(--line)}
+  table.items tr:first-child{border-top:0}
+  table.items td{display:block;padding:0}
+  table.items td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted)}
+  table.items td.x{grid-column:3;grid-row:1;align-self:end;width:auto}
+  table.items td:nth-child(3):not(.x){grid-column:1}
+  /* 단계·접수·변경 칸: 한눈에 보이게 접어 놓는다 */
+  .pipe,#pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible;padding-top:12px;padding-bottom:10px}
+  .rc-tiles.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipe-k,#pipe .pipe-k{position:static;grid-column:1 / -1;padding-bottom:4px}
+  .pipe-b,#pipe .pipe-b,.rc-tiles .pipe-b{flex-direction:column;align-items:flex-start;gap:0;min-width:0;padding:6px 8px;border-radius:var(--r-sm);background:var(--surface-2);box-shadow:none}
+  #pipe .pipe-b span{white-space:normal;font-size:12.5px;line-height:1.3;min-height:2.6em;letter-spacing:-.03em}
+  #pipe .pipe-b[aria-pressed="true"],.pipe-b[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)!important}
+  .pn{display:none}
+  .rc-tiles .pipe-b b small{display:block;margin:0;font-size:12.5px}
+  /* 장부: 한 줄을 한 묶음으로. 이름 / 단계와 집행률 / 예산·지출·잔액 */
+  table.ledger,table.depts{display:block;min-width:0}
+  .ledger > thead,.depts > thead{display:none}
+  .ledger > tbody,.depts > tbody{display:block}
+  .ledger > tbody > tr,.depts > tbody > tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .ledger > tbody > tr > *,.depts > tbody > tr > *,.ledger > tbody > tr > :first-child,.depts > tbody > tr > :first-child{display:block;position:relative;min-width:0!important;max-width:none!important;width:auto!important;padding:0!important;border:0;background:none!important;box-shadow:none;text-align:left!important}
+  .ledger > tbody > tr > :first-child,.ledger > tbody > tr > .empty,.ledger > tbody > .memo-row > td,.depts > tbody > .memo-row > td{grid-column:1 / -1}
+  .ledger > tbody > tr > .has-fl,.depts > tbody > tr > .has-fl{padding-right:40px!important}
+  .ledger > tbody > .area-row{background:var(--accent-soft)}
+  .ledger > tbody > .lv-d{background:var(--surface-2)}
+  .ledger > tbody > .lv-t{padding-left:22px}
+  .ledger > tbody > .lv-p{padding-left:30px}
+  .ledger > tbody > .prow{padding-left:14px}
+  #ledger > tbody > .prow{padding-left:38px}
+  .ledger .grp-btn,.ledger .area-btn{padding:4px 0!important;min-height:40px}
+  .ledger > tbody > tr > .num{font-size:13.5px}
+  .ledger > tbody > tr > .num::before,.depts > tbody > tr > .num::before{display:block;font-size:12px;font-weight:400;color:var(--muted);font-family:var(--font-body)}
+  .ledger:not(.rc,.bc) > tbody > tr > .c-steps{grid-column:1 / 3}
+  .ledger:not(.rc,.bc) > tbody > tr > .c-bar{grid-column:3;grid-row:2;white-space:nowrap}
+  .ledger:not(.rc,.bc) > tbody > tr > :is(:nth-child(4),:nth-child(5)):not(.neg){display:none}
+  .ledger:not(.rc,.bc) > tbody > tr > :nth-child(3)::before{content:"예산"}
+  .ledger:not(.rc,.bc) > tbody > tr > :nth-child(4)::before{content:"계획"}
+  .ledger:not(.rc,.bc) > tbody > tr > :nth-child(5)::before{content:"청구"}
+  .ledger:not(.rc,.bc) > tbody > tr > :nth-child(6)::before{content:"지출"}
+  .ledger:not(.rc,.bc) > tbody > tr > :nth-child(7)::before{content:"잔액"}
+  .bar{width:52px}
+  .depts .bar{width:40px}
+  .ledger > tbody > tr > .num{letter-spacing:-.02em}
+  .ledger td.neg,.plain td.neg{background-image:none}
+  /* 접수 현황 */
+  .rc > tbody > tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rc > tbody > .prow > :nth-child(2),.rc > tbody > .prow > .rc-note{grid-column:1 / -1}
+  .rc > tbody > .prow > :nth-child(2)::before{display:inline!important;content:"예산 "}
+  .rc > tbody > .prow > .rc-note:empty,.rc > tbody > .prow > .rc-c:has(> .dash){display:none}
+  .rc > tbody > .area-row > td:last-child{display:none}
+  .rc > tbody > tr > .rc-c{white-space:normal}
+  .rc > tbody > tr > .rc-c::before{display:block;font-size:12px;color:var(--muted)}
+  .rc > tbody > tr > :nth-child(3)::before{content:"계획 보고"}
+  .rc > tbody > tr > :nth-child(4)::before{content:"계획 알림"}
+  .rc > tbody > tr > :nth-child(5)::before{content:"결과 보고"}
+  .rc > tbody > tr > :nth-child(6)::before{content:"결과 알림"}
+  /* 예산 변경 */
+  .bc > tbody > .prow > :nth-child(2),.bc > tbody > .bc-d > td{grid-column:1 / -1}
+  .bc > tbody > .prow > :nth-child(3)::before,.bc > tbody > .bc-p > :nth-child(2)::before,.bc > tbody > .area-row > :nth-child(2)::before{content:"증감"}
+  .bc > tbody > .prow > :nth-child(4)::before,.bc > tbody > .bc-p > :nth-child(3)::before{content:"목록 예산"}
+  .bc > tbody > .prow > :nth-child(5)::before,.bc > tbody > .bc-p > :nth-child(4)::before{content:"계획 − 예산"}
+  .bc > tbody > .bc-p{background:var(--surface-2)}
+  .bc > tbody > .bc-d > td{overflow-x:auto}
+  .bc .vers .num{min-width:0}
+  /* 부서별 */
+  .depts > tbody > tr > :first-child{grid-column:1 / 3;font-size:15.5px}
+  .depts > tbody > tr > .c-bar{grid-column:3;grid-row:1}
+  .depts > tbody > tr > :nth-child(n+4):nth-child(-n+8){display:none}
+  .depts > tbody > tr{grid-template-columns:1.12fr 1fr 1fr}
+  .depts > tbody > tr > .num{font-size:13.5px}
+  .depts > tbody > tr > :nth-child(2)::before{display:inline!important;content:"프로그램 "}
+  .depts > tbody > tr > :nth-child(3)::before{display:inline!important;content:"문서 없음 "}
+  .depts > tbody > tr > .num{letter-spacing:-.02em}
+  .depts > tbody > tr > :nth-child(9)::before{content:"예산"}
+  .depts > tbody > tr > :nth-child(10)::before{content:"지출"}
+  .depts > tbody > tr > :nth-child(11)::before{content:"잔액"}
+  .depts > tbody > tr > :nth-child(9),.depts > tbody > tr > :nth-child(10),.depts > tbody > tr > :nth-child(11){grid-row:2}
+  .depts > tbody > tr > :nth-child(2),.depts > tbody > tr > :nth-child(3){grid-row:3}
+}
 </style>
 </head>
 <body>
@@ -1777,7 +1921,7 @@ const state = {
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '', memo: false },
   open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
-  pos: {}, docFilter: { type: '', q: '', dept: '', wait: false, sort: '' }, docShow: 100, docHay: new WeakMap(), entries: [], acks: new Set(), ackDocs: [], ackShow: false, nAct: 0, nInfo: 0, planOpen: null, backTo: 0, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
+  pos: {}, docFilter: { type: '', q: '', dept: '', wait: false, sort: '' }, docShow: 100, docHay: new WeakMap(), docList: [], deptSort: { k: '', d: -1 }, entries: [], acks: new Set(), ackDocs: [], ackShow: false, nAct: 0, nInfo: 0, planOpen: null, backTo: 0, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -1907,7 +2051,7 @@ function initCaps() {
   });
   loadSample(use);
   use('assets').then(a => { caps.assets = a; });
-  use('downloads').then(d => { caps.downloads = d; $('#exportBtn').hidden = !d; renderSend(); });
+  use('downloads').then(d => { caps.downloads = d; $('#exportBtn').hidden = !d; renderSend(); if (d && (state.view === 'documents' || state.view === 'checks')) inPlace(renderBody); });
 }
 const OTHER = WEB ? 'Claude 현황판' : '웹 현황판';
 function renderSend() {
@@ -2056,6 +2200,7 @@ function renderMast() {
   $('#mastSub').textContent = state.loadError
     ? '프로그램 목록을 불러오지 못했습니다. 페이지를 다시 열어 주세요.'
     : `2차년도(2026) · 세부 프로그램 ${n}개 중 예산 편성 ${nb}개 · 등록 문서 ${state.docsLoaded ? state.docs.length + '건' : '불러오는 중'}`;
+  $('#mastSub').toggleAttribute('data-ok', state.docsLoaded && !state.loadError && state.view !== 'overview');
   $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', changes: '예산 변경', documents: '등록 문서', checks: '점검', memos: '메모', program: '프로그램 상세' })[state.view] || '집행 현황';
   $('#tabDocs').textContent = state.docs.length;
   const nm = state.memos.filter(m => !m.done).length;
@@ -2270,6 +2415,8 @@ function goBack() {
   state.navBack = true;
   location.hash = target;
 }
+// 다른 화면으로 넘어갈 때 설 자리. 머리가 긴 좁은 화면에서는 탭 바로 아래부터 보여 준다.
+const topOf = () => (window.innerWidth <= 900 ? Math.max(0, $('#mainTop').offsetTop - $('#tabs').offsetHeight) : 0);
 function route() {
   const now = location.hash || '#overview';
   if (state.lastHash && state.lastHash !== now) state.pos[state.lastHash] = window.scrollY;
@@ -2289,7 +2436,7 @@ function route() {
   renderMast();
   renderShell();
   if (back || (v === 'overview' && prev === 'program')) window.scrollTo(0, state.pos[now] || 0);
-  else if (v === 'program' || window.scrollY > $('#mainTop').offsetTop) window.scrollTo(0, 0);
+  else { const top = topOf(); if (v === 'program' || window.scrollY > top) window.scrollTo(0, Math.min(window.scrollY, top)); }
 }
 // 한 화면을 그리다 문제가 생겨도 나머지 화면과 등록은 그대로 쓸 수 있게 한다.
 let brokenView = false;
@@ -2415,7 +2562,7 @@ const LEVELS = [
   { key: 'p', code: 'pCode', name: 'pName', label: '프로그램', ex: 'N-1-1-1' }
 ];
 // 처음 화면은 프로그램 줄까지 펼치고, 그 아래 세부 프로그램만 접어 둔다.
-const START_DEPTH = 2;
+const START_DEPTH = matchMedia('(max-width:640px)').matches ? 1 : 2;   // 휴대폰에서는 세부과제까지만 펼친다
 function openTo(depth) {
   state.open.clear(); state.closedAreas.clear();
   for (const p of state.programs) for (const l of LEVELS.slice(0, depth)) state.open.add(p[l.code]);
@@ -2554,7 +2701,7 @@ function overviewBody() {
   const pb = (v, name, n, cls) => `<button type="button" class="pipe-b${cls ? ' ' + cls : ''}" data-stage="${v}" aria-pressed="${f.stage === v}"><span>${name}</span><b>${n}</b></button>`;
   $('#pipe').innerHTML = `<span class="pipe-k">프로그램이 지금 와 있는 단계<small>누르면 그 단계만 봅니다</small></span>`
     + pb('', '전체', base.length, 'all') + pb('0', STAGE_NAMES[0], cnt[0], 'none')
-    + [1, 2, 3, 4, 5].map(i => (i > 1 ? '<span class="pipe-sep" aria-hidden="true">›</span>' : '<span class="pipe-sep" aria-hidden="true"></span>') + pb(String(i), '①②③④⑤'[i - 1] + ' ' + STAGE_NAMES[i], cnt[i], cnt[i] ? 'on' : '')).join('');
+    + [1, 2, 3, 4, 5].map(i => (i > 1 ? '<span class="pipe-sep" aria-hidden="true">›</span>' : '<span class="pipe-sep" aria-hidden="true"></span>') + pb(String(i), `<i class="pn">${'①②③④⑤'[i - 1]} </i>` + STAGE_NAMES[i], cnt[i], cnt[i] ? 'on' : '')).join('');
 
   const forceOpen = !!f.q.trim() || f.onlyDocs || f.memo || f.stage !== '';
   const isOpen = code => forceOpen || state.open.has(code);
@@ -2603,6 +2750,12 @@ function planMark(d) {
   if (a && a.old && a.old.has(d)) return ' <span class="pill muted-pill">수정 전 · 계획 금액에서 제외</span>';
   return d.revised ? ' <span class="pill">수정 계획</span>' : '';
 }
+function reqMark(d) {
+  const i = d.type === 'request' && state.links.byReq.get(d.id);
+  if (!i || i.status === 'done') return '';
+  const s = reqStatus(i);
+  return ` <span class="pill${s.cls === 'late' ? ' late' : ''}">${esc(s.text)}</span>`;
+}
 function docRowHTML(d, withProgram, pick) {
   const t = TYPE[d.type] || { short: '?' };
   const p = state.byCode.get(d.programCode);
@@ -2612,7 +2765,7 @@ function docRowHTML(d, withProgram, pick) {
     <td class="k-date">${esc(d.date || '–')}</td>
     <td class="k-tag"><span class="tag s${STAGE_NO[d.type] || 1}">${esc(t.short)}</span></td>
     ${withProgram ? `<td class="k-prog">${p ? `<span class="d-prog"><span class="code">${esc(p.code)}</span><span>${esc(p.name)}</span></span>` : '<span class="neg">미지정</span>'}</td>` : ''}
-    <td class="k-title has-fl">${flagBtn('d:' + d.id)}${esc(d.title || '(제목 없음)')}${planMark(d)}${d.vendor ? `<br><span class="muted sm-text">${esc(d.vendor)}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
+    <td class="k-title has-fl">${flagBtn('d:' + d.id)}${esc(d.title || '(제목 없음)')}${planMark(d)}${reqMark(d)}${d.vendor ? `<br><span class="muted sm-text">${esc(d.vendor)}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
     <td class="k-items"><span class="d-items" title="${esc(items)}">${esc(items || '–')}</span></td>
     <td class="num k-amt">${won(d.amount)}</td>
     <td class="c-dept k-dept">${esc(d.dept || '')}</td>
@@ -2685,7 +2838,7 @@ function programView() {
     ${planSectionHTML(p)}
     ${linkSectionHTML(p.code)}
     <section class="sec" id="secDocs">
-      <h3>등록 문서 ${docs.length}건</h3>
+      <div class="sec-h"><h3>등록 문서 ${docs.length}건</h3>${state.canWrite ? '<button type="button" class="btn sm ghost" data-newdoc>+ 이 프로그램에 직접 입력</button>' : ''}</div>
       ${docs.length ? `<div class="table-wrap"><table class="plain dcard"><thead><tr><th scope="col">일자</th><th scope="col">단계</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${state.canWrite ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead><tbody>${docs.map(d => docRowHTML(d, false, false)).join('')}</tbody></table></div>`
         : `<div class="card empty">이 프로그램으로 등록한 문서가 없습니다.${state.canWrite ? ' 위에서 캡처나 PDF를 올리면 여기에 쌓입니다.' : ''}</div>`}
     </section>`;
@@ -2836,17 +2989,29 @@ function deptMessage(name, list, f) {
   L.push('', '남은 사업 기간 안에 계획하신 일정대로 집행될 수 있도록 살펴봐 주시기 바랍니다.', '문의 사항은 사업관리팀으로 연락 주십시오. 감사합니다.');
   return L.join('\n');
 }
+// 부서 표의 머리글을 누르면 그 칸으로 줄을 세운다.
+const DEPT_KEYS = { name: d => d.name, n: d => activePrograms(d.list).length, budget: d => d.t.budget, exp: d => d.t.exp, left: d => d.t.budget - d.t.exp, rate: d => pct(d.t.exp, d.t.budget) };
+function sortDepts(list) {
+  const s = state.deptSort;
+  if (!s.k) return list;
+  const f = /^s\d$/.test(s.k) ? d => stageCounts(d.list)[+s.k[1]] : DEPT_KEYS[s.k];
+  return list.map((d, i) => [f(d), i, d]).sort((a, b) => (typeof a[0] === 'string' ? a[0].localeCompare(b[0], 'ko') : a[0] - b[0]) * s.d || a[1] - b[1]).map(x => x[2]);
+}
+const deptTh = (k, t, cls) => { const on = state.deptSort.k === k; return `<th scope="col"${cls ? ` class="${cls}"` : ''} aria-sort="${on ? (state.deptSort.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="th-b" data-dsort="${k}">${t}</button></th>`; };
 function deptsView() {
-  const depts = deptList();
+  const depts = sortDepts(deptList());
   const sel = depts.find(d => d.name === state.deptSel) || null;
   let detail = '<div class="card empty">부서를 누르면 그 부서의 프로그램별 현황과 안내 문안이 아래에 나옵니다.</div>';
   if (sel) {
     const f = deptFacts(sel.list);
     if (!state.deptMsg || state.deptMsg.name !== sel.name || !state.deptMsg.edited) state.deptMsg = { name: sel.name, text: deptMessage(sel.name, sel.list, f), edited: false };
     const act = activePrograms(sel.list);
-    const li = (n, text) => (n ? `<li class="warn"><div class="w">${text}</div></li>` : '');
-    const todo = li(f.noDocs.length, `문서가 아직 등록되지 않은 프로그램 ${f.noDocs.length}개`) + li(f.waiting.length, `지출결의를 기다리는 청구 ${f.waiting.length}건 · ${won(f.waiting.reduce((s, i) => s + Math.max(0, i.left), 0))}원`)
-      + li(f.gaps.length, `앞 단계 문서가 빠진 프로그램 ${f.gaps.length}개`) + li(f.overs.length, `예산·항목 범위를 확인할 건 ${f.overs.length}건`);
+    const li = (list, text, row) => (list.length ? `<li class="warn"><div class="w"><details class="td"><summary>${text}</summary><ul class="td-l">${list.map(x => `<li>${row(x)}</li>`).join('')}</ul></details></div></li>` : '');
+    const go = code => { const q = state.byCode.get(code); return `<a href="#p-${esc(code)}"><span class="code">${esc(code)}</span>${esc(q ? q.name : '')}</a>`; };
+    const todo = li(f.noDocs, `문서가 아직 등록되지 않은 프로그램 ${f.noDocs.length}개`, p => `${go(p.code)} <span class="muted">예산 ${won(p.budget)}원</span>`)
+      + li(f.waiting, `지출결의를 기다리는 청구 ${f.waiting.length}건 · ${won(f.waiting.reduce((s, i) => s + Math.max(0, i.left), 0))}원`, i => `<button type="button" class="linkish" data-open-doc="${esc(i.doc.id)}">${esc(shortText(i.doc.title, 60))}</button> <span class="muted">${esc(i.doc.date || '')} · ${won(i.doc.amount)}원 · ${esc(reqStatus(i).text)}</span>`)
+      + li(f.gaps, `앞 단계 문서가 빠진 프로그램 ${f.gaps.length}개`, c => `${go(c.code)} <span class="muted">${esc(c.text)}</span>`)
+      + li(f.overs, `예산·항목 범위를 확인할 건 ${f.overs.length}건`, c => `${go(c.code)} <span class="muted">${esc(c.text)}</span>`);
     detail = `<section class="sec" id="deptDetail">
       <h3>${esc(sel.name)}</h3>
       <div class="sum">${sumHTML(sel.t, sel.name)}</div>
@@ -2865,7 +3030,7 @@ function deptsView() {
     <section class="sec">
       <h3>주관 부서별 현황</h3>
       <div class="table-wrap"><table class="plain depts">
-        <thead><tr><th scope="col">주관 부서</th><th scope="col" class="num">프로그램</th>${STAGE_NAMES.map(n => `<th scope="col" class="num">${n.replace('추진계획 ', '').replace('사업비 ', '')}</th>`).join('')}<th scope="col" class="num">예산</th><th scope="col" class="num">지출</th><th scope="col" class="num">잔액</th><th scope="col">집행률</th></tr></thead>
+        <thead><tr>${deptTh('name', '주관 부서')}${deptTh('n', '프로그램', 'num')}${STAGE_NAMES.map((n, i) => deptTh('s' + i, n.replace('추진계획 ', '').replace('사업비 ', ''), 'num')).join('')}${deptTh('budget', '예산', 'num')}${deptTh('exp', '지출', 'num')}${deptTh('left', '잔액', 'num')}${deptTh('rate', '집행률')}</tr></thead>
         <tbody>${depts.map(d => { const c = stageCounts(d.list); return `<tr class="click${sel && sel.name === d.name ? ' sel' : ''}" data-dept="${esc(d.name)}" data-row="t:${esc(d.name)}" tabindex="0">
           <td class="has-fl">${flagBtn('t:' + d.name)}${esc(d.name)}</td><td class="num">${activePrograms(d.list).length}</td>${c.map((n, i) => `<td class="num${i && n ? ' strong' : ''}">${n || '<span class="dash">–</span>'}</td>`).join('')}
           <td class="num">${won(d.t.budget)}</td><td class="num strong">${dash(d.t.exp)}</td><td class="num${d.t.budget - d.t.exp < 0 ? ' neg' : ''}">${won(d.t.budget - d.t.exp)}</td><td class="c-bar">${barHTML(d.t.budget, d.t)}</td></tr>${flagRows('t:' + d.name, 13)}`; }).join('')}</tbody>
@@ -3067,7 +3232,7 @@ function documentsBody() {
   const ids = new Set(list.map(d => d.id));
   for (const id of [...state.docSel]) if (!ids.has(id)) state.docSel.delete(id);
   const w = state.canWrite, shown = list.slice(0, state.docShow), rest = list.length - shown.length;
-  state.docIds = list.map(d => d.id);
+  state.docIds = list.map(d => d.id); state.docList = list;
   if (!$('#docTable')) box.innerHTML = `<div class="table-wrap"><table class="plain docs dcard" id="docTable"></table><div class="more-row" id="docRest" hidden><button type="button" class="btn" id="docMore"></button></div></div><p class="foot" style="margin-top:8px">줄을 누르면 올린 원본과 함께 내용을 고칠 수 있습니다. 지운 문서는 바로 뜨는 알림의 「되돌리기」로 살릴 수 있습니다.</p>`;
   const head = `<colgroup>${w ? '<col style="width:46px">' : ''}<col style="width:104px"><col style="width:66px"><col style="width:23%"><col><col style="width:112px"><col style="width:106px"><col style="width:118px">${w ? '<col style="width:82px">' : ''}</colgroup><thead><tr>${w ? `<th scope="col" class="x"><input type="checkbox" id="chkAll" aria-label="찾은 문서 모두 선택"></th>` : ''}<th scope="col">일자</th><th scope="col">종류</th><th scope="col">세부 프로그램</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${w ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead>`;
   patchTable($('#docTable'), head, [{ key: 'docs', rows: shown.map(d => [d.id, docRowHTML(d, true, w)]) }]);
@@ -3083,8 +3248,9 @@ function documentsBody() {
 function docBar() {
   const el = $('#docBar'), all = $('#chkAll'), n = state.docSel.size;
   const total = n ? state.docs.reduce((s, d) => s + (state.docSel.has(d.id) ? toInt(d.amount) : 0), 0) : 0;
-  if (el && !state.canWrite) el.innerHTML = '';
-  else if (el) el.innerHTML = `<span class="sm-text${n ? '' : ' muted not-m'}">${n ? `<b>${won(n)}건 선택 · ${won(total)}원</b>` : '문서를 고르면 금액을 더해 보거나 한꺼번에 지울 수 있습니다.'}</span>${n ? '<button type="button" class="btn sm danger" id="delSel">선택한 문서 삭제</button><button type="button" class="btn sm ghost" id="clearSel">선택 풀기</button>' : '<button type="button" class="btn sm ghost only-m" id="selAll">찾은 문서 모두 고르기</button>'}`;
+  const xl = caps.downloads && state.docIds.length ? `<button type="button" class="btn sm" id="docXl">${n ? '고른 것' : '이 목록'} 엑셀로</button>` : '';
+  if (el && !state.canWrite) el.innerHTML = xl;
+  else if (el) el.innerHTML = `<span class="sm-text${n ? '' : ' muted not-m'}">${n ? `<b>${won(n)}건 선택 · ${won(total)}원</b>` : '문서를 고르면 금액을 더해 보거나 한꺼번에 지울 수 있습니다.'}</span>${n ? '<button type="button" class="btn sm danger" id="delSel">선택한 문서 삭제</button><button type="button" class="btn sm ghost" id="clearSel">선택 풀기</button>' : '<button type="button" class="btn sm ghost only-m" id="selAll">찾은 문서 모두 고르기</button>'}${xl}`;
   if (all) { all.checked = n > 0 && n === state.docIds.length; all.indeterminate = n > 0 && n < state.docIds.length; }
   for (const c of document.querySelectorAll('.doc-chk')) c.checked = state.docSel.has(c.dataset.chk);
 }
@@ -3166,6 +3332,7 @@ function checksView() {
       ${done.length ? `<div class="seg" role="group" aria-label="확인 여부"><button type="button" class="seg-b" data-ackshow="0" aria-pressed="${!show}">남은 것 ${state.entries.length - done.length}</button><button type="button" class="seg-b" data-ackshow="1" aria-pressed="${show}">확인한 것 ${done.length}</button></div>` : ''}
       <span class="muted sm-text">${show ? `확인한 내용 ${all.length}건.` : `확인할 내용 ${nCrit + nWarn}건${nCrit && nWarn ? `(초과 ${nCrit}, 주의 ${nWarn})` : ''}, 참고 ${nInfo}건.`} ${byProg ? '프로그램' : '오류 종류'} ${groups.length}개로 묶었습니다.</span>
       <span class="spacer"></span>
+      ${groups.length && caps.downloads ? '<button type="button" class="btn sm" id="chkXl">이 목록 엑셀로</button>' : ''}
       ${groups.length ? `<button type="button" class="btn ghost sm" id="cAll">${allOpen ? '모두 접기' : '모두 펼치기'}</button>` : ''}
     </div>
     ${groups.length ? `<div class="cgroups">${groups.map(g => `<details class="cgrp ${g.level}" data-key="${esc(g.key)}"${state.checkOpen.has(g.key) ? ' open' : ''}>
@@ -3271,10 +3438,10 @@ function itemsHTML(d, idp) {
   return `<div class="f-items-head"><span>${t.items}</span><span class="f-sum"></span></div>
     <div class="items-wrap"><table class="items"><thead><tr><th scope="col">항목</th><th scope="col">${t.itemAmt}</th>${exp ? '' : '<th scope="col">지출방법</th><th scope="col">지출예정</th>'}<th scope="col"><span hidden>삭제</span></th></tr></thead><tbody>
     ${rows.map((it, i) => `<tr>
-      <td><input class="in" id="${idp}-it${i}-name" data-i="${i}" data-k="name" list="${idp}-itemlist" aria-label="항목 ${i + 1} 이름" value="${esc(it.name)}"></td>
-      <td><input class="in num" id="${idp}-it${i}-amount" data-i="${i}" data-k="amount" inputmode="numeric" aria-label="항목 ${i + 1} 금액" value="${it.amount ? won(it.amount) : ''}"></td>
-      ${exp ? '' : `<td><input class="in" id="${idp}-it${i}-method" data-i="${i}" data-k="method" aria-label="항목 ${i + 1} 지출방법" value="${esc(it.method || '')}"></td>
-      <td><input class="in" id="${idp}-it${i}-due" data-i="${i}" data-k="due" aria-label="항목 ${i + 1} 지출예정" value="${esc(it.due || '')}"></td>`}
+      <td data-l="항목"><input class="in" id="${idp}-it${i}-name" data-i="${i}" data-k="name" list="${idp}-itemlist" aria-label="항목 ${i + 1} 이름" value="${esc(it.name)}"></td>
+      <td data-l="${t.itemAmt}"><input class="in num" id="${idp}-it${i}-amount" data-i="${i}" data-k="amount" inputmode="numeric" aria-label="항목 ${i + 1} 금액" value="${it.amount ? won(it.amount) : ''}"></td>
+      ${exp ? '' : `<td data-l="지출방법"><input class="in" id="${idp}-it${i}-method" data-i="${i}" data-k="method" aria-label="항목 ${i + 1} 지출방법" value="${esc(it.method || '')}"></td>
+      <td data-l="지출예정"><input class="in" id="${idp}-it${i}-due" data-i="${i}" data-k="due" aria-label="항목 ${i + 1} 지출예정" value="${esc(it.due || '')}"></td>`}
       <td class="x"><button type="button" class="xbtn" data-act="del-item" data-i="${i}" aria-label="항목 ${i + 1} 삭제">×</button></td></tr>`).join('')}
     </tbody></table></div>
     <div><button type="button" class="btn ghost sm" data-act="add-item">+ 항목 추가</button></div>`;
@@ -3313,17 +3480,17 @@ function formHTML(d, idp, selfId) {
       ${Object.keys(TYPE).map(k => `<label class="pick" for="${idp}-type-${k}"><input type="radio" name="${idp}-type" id="${idp}-type-${k}" value="${k}"${d.type === k ? ' checked' : ''}>${TYPE[k].label}</label>`).join('')}
     </fieldset>
     <div class="f-prog">${progHTML(d, idp)}</div>
-    <div class="fld"><label for="${idp}-title">제목</label><input class="in${u('title')}" id="${idp}-title" data-f="title" value="${esc(d.title)}"></div>
+    <div class="fld"><label for="${idp}-title">제목</label><textarea class="in f-title${u('title')}" id="${idp}-title" data-f="title" rows="1">${esc(d.title)}</textarea></div>
     <div class="f-row">
       <div class="fld"><label for="${idp}-date">${t.date}</label><input class="in${u('date')}" id="${idp}-date" type="date" data-f="date" value="${esc(d.date)}"></div>
       <div class="fld"><label for="${idp}-docNo">문서번호</label><input class="in${u('docNo')}" id="${idp}-docNo" data-f="docNo" value="${esc(d.docNo)}"></div>
       ${d.type === 'notice' ? `<div class="fld"><label for="${idp}-refNo">관련 문서번호(계획 보고)</label><input class="in" id="${idp}-refNo" data-f="refNo" value="${esc(d.refNo || '')}"></div>` : ''}
       ${d.type === 'report' || d.type === 'notice' ? `<div class="fld"><label for="${idp}-revised">계획 구분</label><select class="in" id="${idp}-revised" data-f="revised"><option value="">처음 계획</option><option value="1"${d.revised ? ' selected' : ''}>수정 계획(앞선 계획을 대신함)</option></select></div>` : ''}
-      <div class="fld"><label for="${idp}-dept">작성 부서</label><input class="in${u('dept')}" id="${idp}-dept" data-f="dept" value="${esc(d.dept)}"></div>
+      <div class="fld"><label for="${idp}-dept">작성 부서</label><input class="in${u('dept')}" id="${idp}-dept" data-f="dept" list="${idp}-deptlist" autocomplete="off" value="${esc(d.dept)}"></div>
       <div class="fld"><label for="${idp}-amount">${t.amount}(원)</label><input class="in num${u('totalAmount')}" id="${idp}-amount" inputmode="numeric" data-f="amount" data-num="1" value="${d.amount ? won(d.amount) : ''}"></div>
     </div>
     ${d.type === 'expense' ? `<div class="f-row">
-      <div class="fld"><label for="${idp}-vendor">공급자 상호</label><input class="in${u('vendor')}" id="${idp}-vendor" data-f="vendor" value="${esc(d.vendor)}"></div>
+      <div class="fld"><label for="${idp}-vendor">공급자 상호</label><input class="in${u('vendor')}" id="${idp}-vendor" data-f="vendor" list="${idp}-vendorlist" autocomplete="off" value="${esc(d.vendor)}"></div>
       <div class="fld"><label for="${idp}-supply">공급가액(원)</label><input class="in num${u('supply')}" id="${idp}-supply" inputmode="numeric" data-f="supply" data-num="1" value="${d.supply ? won(d.supply) : ''}"></div>
       <div class="fld"><label for="${idp}-vat">부가세(원)</label><input class="in num${u('vat')}" id="${idp}-vat" inputmode="numeric" data-f="vat" data-num="1" value="${d.vat ? won(d.vat) : ''}"></div>
       <div class="fld"><label for="${idp}-pay">결제 방법</label><select class="in" id="${idp}-pay" data-f="payMethod">${['', '카드', '계좌이체', '기타'].map(v => `<option value="${v}"${d.payMethod === v ? ' selected' : ''}>${v || '선택'}</option>`).join('')}</select></div>
@@ -3334,6 +3501,8 @@ function formHTML(d, idp, selfId) {
     <div class="fld"><label for="${idp}-note">메모</label><input class="in" id="${idp}-note" data-f="note" value="${esc(d.note || '')}"></div>
     <div class="f-warn" aria-live="polite"></div>
     <datalist id="${idp}-itemlist">${itemOptions(d).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
+    <datalist id="${idp}-deptlist">${topNames(x => x.dept).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
+    ${d.type === 'expense' ? `<datalist id="${idp}-vendorlist">${topNames(x => x.vendor).map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>` : ''}
   </div>`;
 }
 function itemOptions(d) {
@@ -3353,7 +3522,7 @@ function mountForm(root, d, idp, selfId) {
     if (fs) fs.textContent = d.items.length ? `항목 합계 ${won(isum)}원` : '';
   };
   const warnSoon = () => { clearTimeout(wt); wt = setTimeout(warn, 160); };
-  const render = () => { root.innerHTML = formHTML(d, idp, selfId); warn(); };
+  const render = () => { root.innerHTML = formHTML(d, idp, selfId); warn(); growTitles(root); };
   const renderProg = () => {
     $('.f-prog', root).innerHTML = progHTML(d, idp);
     const dl = $('datalist', root);
@@ -3377,6 +3546,7 @@ function mountForm(root, d, idp, selfId) {
   root.addEventListener('input', e => {
     const el = e.target;
     if (el.id === idp + '-prog') { showList(el.value); return; }
+    if (el.dataset.f === 'title') { if (/\n/.test(el.value)) el.value = el.value.replace(/\s*\n\s*/g, ' '); growTitles(root); }
     if (el.dataset.f) { d[el.dataset.f] = el.dataset.num ? toInt(el.value) : el.value; }
     else if (el.dataset.k) { const it = d.items[+el.dataset.i]; if (it) it[el.dataset.k] = el.dataset.k === 'amount' ? toInt(el.value) : el.value; }
     else return;
@@ -3403,6 +3573,7 @@ function mountForm(root, d, idp, selfId) {
     if (el.id === idp + '-prog') setTimeout(() => { const ul = list(); if (ul) { ul.hidden = true; el.setAttribute('aria-expanded', 'false'); } }, 180);
   });
   root.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.dataset.f === 'title' && !e.isComposing) { e.preventDefault(); return; }
     if (e.target.id !== idp + '-prog') return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!shown.length) return;
@@ -3903,21 +4074,55 @@ function leaveDialog(why) {
   toast('고친 내용을 아직 저장하지 않았습니다.');
   setTimeout(() => { if (state.dlg === s) { s.leaveArm = false; if (b && b.isConnected) b.textContent = '닫기'; } }, 6000);
 }
-function openDoc(id) {
+// 문서 창에서 앞뒤 문서로 넘길 때의 차례: 지금 화면에 보이는 목록의 순서를 따른다.
+function docRing(id) {
+  const view = $('#view'), ids = state.view === 'documents' ? state.docIds : [...view.querySelectorAll('#secDocs tr[data-doc]')].map(r => r.dataset.doc);
+  let ring = ids.includes(id) ? ids : [...view.querySelectorAll('details[open] [data-open-doc], .sec [data-open-doc]')].map(b => b.dataset.openDoc);
+  ring = [...new Set(ring)];
+  return ring.includes(id) && ring.length > 1 ? ring : null;
+}
+function openDoc(id, ring) {
   const doc = state.docs.find(d => d.id === id);
   if (!doc) return;
   const draft = draftFromDoc(doc);
-  const dlg = $('#dlg');
-  const img = validBlob(doc.imageId)
-    ? `<button type="button" class="q-img" data-act="zoom-saved" aria-label="올린 원본 크게 보기"><img src="/_blob/${doc.imageId}" alt="등록한 문서 원본"></button>`
-    : `<div class="q-img none">${WEB ? '원본 그림은 웹 현황판으로 옮기지 않습니다. Claude 현황판에서 볼 수 있습니다.' : '저장된 원본 그림이 없습니다'}</div>`;
-  dlg.innerHTML = `<div class="d-head"><h2>${esc((TYPE[doc.type] || { label: '문서' }).label)}</h2><button type="button" class="btn sm" data-act="close">닫기</button></div>
+  const dlg = $('#dlg'), w = state.canWrite, p = state.byCode.get(doc.programCode);
+  ring = ring || docRing(id);
+  const at = ring ? ring.indexOf(id) : -1;
+  const img = validBlob(doc.imageId) ? `<button type="button" class="q-img" data-act="zoom-saved" aria-label="올린 원본 크게 보기"><img src="/_blob/${doc.imageId}" alt="등록한 문서 원본"></button>` : '';
+  dlg.innerHTML = `<div class="d-head"><h2>${esc((TYPE[doc.type] || { label: '문서' }).label)}</h2>
+      ${ring ? `<span class="d-nav"><button type="button" class="btn sm ghost" data-act="doc-step" data-n="-1" aria-label="앞 문서"${at > 0 ? '' : ' disabled'}>‹</button><span class="d-at">${won(at + 1)} / ${won(ring.length)}</span><button type="button" class="btn sm ghost" data-act="doc-step" data-n="1" aria-label="다음 문서"${at < ring.length - 1 ? '' : ' disabled'}>›</button></span>` : ''}
+      <button type="button" class="btn sm" data-act="close">닫기</button></div>
     <div class="flags d-flags" id="dlgFlags" data-t="d:${esc(id)}">${flagsHTML('d:' + id)}</div>
-    <div class="d-grid">${img}<div class="q-body">${state.canWrite ? '' : `<p class="msg info">${WEB ? '웹 현황판에서는 볼 수만 있습니다. 고칠 내용은 Claude 현황판에서 고친 뒤 다시 보내면 반영됩니다.' : '보기 전용으로 열려 있어 고칠 수 없습니다.'}</p>`}<div class="q-form"${state.canWrite ? '' : ' inert'}></div>
-    ${state.canWrite ? '<div class="q-actions"><button type="button" class="btn primary" data-act="save">고친 내용 저장</button><button type="button" class="btn danger" data-act="delete">이 문서 삭제</button></div>' : ''}</div></div>`;
-  state.dlg = { id, draft, doc, armed: false, base: docPrint(doc), form: mountForm($('.q-form', dlg), draft, 'e', id) };
+    <div class="d-grid${img ? '' : ' one'}">${img}<div class="q-body">${w ? '' : `<p class="msg info">${WEB ? '웹 현황판에서는 볼 수만 있습니다. 고칠 내용은 Claude 현황판에서 고친 뒤 다시 보내면 반영됩니다.' : '보기 전용으로 열려 있어 고칠 수 없습니다.'}</p>`}<div class="q-form"${w ? '' : ' inert'}></div></div></div>
+    ${w || p ? `<div class="d-foot">${w ? '<button type="button" class="btn primary" data-act="save" title="Ctrl+S">고친 내용 저장</button>' : ''}${p && !(state.view === 'program' && state.code === p.code) ? `<button type="button" class="btn ghost" data-act="go-prog" data-code="${esc(p.code)}">프로그램 보기</button>` : ''}${w ? '<button type="button" class="btn danger" data-act="delete">이 문서 삭제</button>' : ''}</div>` : ''}`;
+  state.dlg = { id, draft, doc, ring, armed: false, base: docPrint(doc), form: mountForm($('.q-form', dlg), draft, 'e', id) };
   showDialog();
+  dlg.scrollTop = 0;
+  growTitles(dlg);
 }
+// 고친 것이 있으면 한 번 알리고, 한 번 더 누를 때 저장하지 않고 넘어간다.
+function mayLeave(what) {
+  const s = state.dlg;
+  if (!s || !dlgDirty() || s.leaveArm) return true;
+  s.leaveArm = true;
+  toast(`고친 내용을 아직 저장하지 않았습니다. 한 번 더 누르면 저장하지 않고 ${what}.`);
+  setTimeout(() => { if (state.dlg === s) s.leaveArm = false; }, 6000);
+  return false;
+}
+function stepDoc(n) {
+  const s = state.dlg;
+  if (!s || !s.ring) return;
+  const have = new Set(state.docs.map(d => d.id));
+  let i = s.ring.indexOf(s.id) + n;
+  while (s.ring[i] && !have.has(s.ring[i])) i += n;
+  if (!s.ring[i] || !mayLeave('넘어갑니다')) return;
+  openDoc(s.ring[i], s.ring);
+  const b = $(`#dlg [data-act="doc-step"][data-n="${n}"]`);
+  if (b && !b.disabled) b.focus(); else { const c = $('#dlg .d-head [data-act="close"]'); if (c) c.focus(); }
+}
+// 제목은 여러 줄로 펼쳐 다 보이게 한다.
+function growTitles(root) { for (const t of root.querySelectorAll('textarea.f-title')) { t.style.height = 'auto'; if (t.scrollHeight) t.style.height = t.scrollHeight + 2 + 'px'; } }
+const topNames = pick => { const m = new Map(); for (const d of state.docs) { const v = String(pick(d) || '').trim(); if (v) m.set(v, (m.get(v) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]).slice(0, 80).map(x => x[0]); };
 function zoom(src) {
   const z = $('#zoomDlg');
   z.innerHTML = `<div class="d-head"><h2>올린 원본</h2><button type="button" class="btn sm" data-act="close">닫기</button></div><div class="d-zoom"><img src="${esc(src)}" alt="올린 원본"></div>`;
@@ -4290,6 +4495,49 @@ async function sendToWeb(btn) {
   } catch (e) { if (e && e.code !== 'declined') toast(e && e.code === 'rate_limited' ? '내려받기 창이 이미 열려 있습니다.' : '파일을 내려받지 못했습니다.'); }
   btn.disabled = false;
 }
+// ── 보이는 목록을 엑셀로 ────────────────────────────────────────────
+async function saveXlsx(btn, filename, sheets) {
+  if (!caps.downloads) return;
+  if (btn) btn.disabled = true;
+  try {
+    const X = await loadSheetJS(), wb = X.utils.book_new();
+    for (const sh of sheets) {
+      const ws = X.utils.aoa_to_sheet(sh.rows);
+      ws['!cols'] = sh.widths.map(w => ({ wch: w }));
+      for (const k of Object.keys(ws)) { const c = ws[k]; if (k[0] !== '!' && c && c.t === 'n' && Number.isInteger(c.v) && Math.abs(c.v) >= 1000) c.z = '#,##0'; }
+      if (sh.filter) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: sh.filter, c: sh.rows[0].length - 1 } }) };
+      X.utils.book_append_sheet(wb, ws, sh.name);
+    }
+    const data = new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })]);
+    try { await caps.downloads.save({ filename: filename.replace(/[^가-힣A-Za-z0-9._-]+/g, ''), data }); }
+    catch (e) { if (e && e.code !== 'declined') toast(e && e.code === 'rate_limited' ? '내려받기 창이 이미 열려 있습니다.' : '파일을 내려받지 못했습니다.'); }
+  } catch (e) { toast('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+  if (btn && btn.isConnected) btn.disabled = false;
+}
+function docSheet(list) {
+  const rows = [['번호', '종류', '일자', '문서번호', '코드', '세부 프로그램', '주관 부서', '제목', '예산 항목', '금액', '작성 부서', '거래처', '지출방법', '지출예정일', '청구상태', '결의상태', '지출결의 등록', '지출결의 전 금액', '비고', '등록 경로']];
+  const uniq = l => [...new Set(l.filter(Boolean))].join(', ');
+  list.forEach((d, i) => {
+    const p = state.byCode.get(d.programCode), its = d.items || [], s = sysStatus(d), r = d.type === 'request' ? state.links.byReq.get(d.id) : null;
+    rows.push([i + 1, (TYPE[d.type] || {}).label || '', d.date || '', d.docNo || '', d.programCode || '', p ? p.name : '', p ? p.dept : '', d.title || '', uniq(its.map(x => x.name)), toInt(d.amount), d.dept || '', d.vendor || '',
+      d.payMethod || uniq(its.map(x => x.method)), uniq(its.map(x => isoDate(x.due) || x.due)), s.req || '', s.res || '', r ? reqStatus(r).text : '', r ? Math.min(toInt(d.amount), Math.max(0, r.left)) : '', d.note || '', d.batch || '']);
+  });
+  const n = list.length;
+  if (n && list.every(d => d.type === list[0].type)) rows.push(['', '합계', '', '', '', '', '', `${n}건`, '', list.reduce((s, d) => s + toInt(d.amount), 0)]);
+  return { name: '문서 목록', rows, filter: n, widths: [6, 13, 11, 16, 12, 38, 16, 60, 18, 13, 18, 20, 16, 13, 10, 10, 24, 14, 40, 30] };
+}
+function exportDocs(btn) {
+  const f = state.docFilter, picked = state.docSel.size ? state.docList.filter(d => state.docSel.has(d.id)) : state.docList;
+  const name = ['등록문서', f.wait ? '지출결의전청구' : f.type ? TYPE[f.type].label : '', f.dept, f.q.trim(), state.docSel.size ? '고른것' : ''].filter(Boolean).join('_');
+  return saveXlsx(btn, `${name}_${todayISO()}.xlsx`, [docSheet(picked)]);
+}
+function exportChecks(btn) {
+  const list = state.entries.filter(e => state.acks.has(e.k) === state.ackShow), lv = { crit: '초과', warn: '주의', info: '참고' };
+  const rows = [['번호', '정도', '구분', '코드', '세부 프로그램', '주관 부서', '내용', '관련 문서']];
+  list.slice().sort((a, b) => CHECK_RANK[a.level] - CHECK_RANK[b.level]).forEach((e, i) => { const p = state.byCode.get(e.code), k = CHECK_KINDS.find(x => x.key === e.kind); rows.push([i + 1, lv[e.level], k ? k.label : '', e.code, p ? p.name : '', p ? p.dept : '', e.text, e.detail || '']); });
+  return saveXlsx(btn, `점검_${state.ackShow ? '확인한것' : '확인할내용'}_${todayISO()}.xlsx`, [{ name: '점검', rows, filter: list.length, widths: [6, 7, 34, 12, 40, 16, 60, 70] }]);
+}
+
 async function exportExcel(btn) {
   if (!caps.downloads) return;
   btn.disabled = true;
@@ -4322,11 +4570,21 @@ async function exportExcel(btn) {
 // ── 이벤트 ──────────────────────────────────────────────────────────
 function bindGlobal() {
   window.addEventListener('hashchange', route);
+  const fitTabs = () => { const s = $('#side'), t = $('#tabs').offsetHeight; if (!t) return; document.documentElement.style.setProperty('--side-top', Math.min(0, t - s.offsetHeight) + 'px'); document.documentElement.style.setProperty('--tabh', t + 'px'); };
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(fitTabs); ro.observe($('#side')); ro.observe($('#tabs')); }
+  fitTabs();
   window.addEventListener('pagehide', rememberSeen);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') rememberSeen(); });
   $('#backBtn').addEventListener('click', goBack);
   let qt = 0;
   $('#topQ').addEventListener('input', e => { searchBox().at.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => searchBox().run(), 130); });
+  $('#topQ').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    clearTimeout(qt); searchBox().at.q = e.target.value; searchBox().run();
+    const one = e.target.value.trim() ? (state.view === 'overview' ? visiblePrograms(false) : state.view === 'documents' ? state.docList : []) : [];
+    if (one.length === 1) { e.target.blur(); if (state.view === 'overview') location.hash = '#p-' + one[0].code; else openDoc(one[0].id); }
+    else if (matchMedia('(hover:none)').matches) e.target.blur();
+  });
   window.addEventListener('look', () => { if ($('#side').dataset.pop === 'look') renderLook(); });
   $('#look').addEventListener('input', e => { if (e.target.id === 'lookName') keep.set('jiphaeng-name', e.target.value.trim()); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#side').dataset.pop) openPop(''); });
@@ -4373,10 +4631,15 @@ function bindGlobal() {
   $('#pickBtn').addEventListener('click', () => $('#fileInput').click());
   $('#fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
   $('#manualBtn').addEventListener('click', () => {
-    const item = { id: ++state.qseq, file: null, url: '', status: 'ready', draft: blankDraft(), msg: '' };
+    const draft = blankDraft();
+    if (state.view === 'program') draft.programCode = state.code;
+    if (state.view === 'documents' && TYPE[state.docFilter.type]) draft.type = state.docFilter.type;
+    if (draft.type === 'expense') draft.items = [{ name: '', amount: 0, method: '', due: '' }];
+    const item = { id: ++state.qseq, file: null, url: '', status: 'ready', draft, msg: '' };
     state.queue.push(item);
     renderQueueItem(item);
-    item.el.scrollIntoView({ block: 'nearest' });
+    growTitles(item.el);
+    item.el.scrollIntoView({ block: 'start' });
   });
   $('#exportBtn').addEventListener('click', e => exportExcel(e.currentTarget));
   $('#sendBtn').addEventListener('click', e => sendToWeb(e.currentTarget));
@@ -4445,6 +4708,11 @@ function bindGlobal() {
       else { state.delArm = ''; removeDocs([del.dataset.del]); }
       return;
     }
+    if (e.target.closest('[data-newdoc]')) { $('#manualBtn').click(); return; }
+    if (e.target.id === 'docXl') { exportDocs(e.target); return; }
+    if (e.target.id === 'chkXl') { exportChecks(e.target); return; }
+    const so = e.target.closest('[data-dsort]');
+    if (so) { const k = so.dataset.dsort, S = state.deptSort; state.deptSort = S.k === k ? (S.d === (k === 'name' ? 1 : -1) ? { k, d: -S.d } : { k: '', d: -1 }) : { k, d: k === 'name' ? 1 : -1 }; inPlace(deptsView); const again = $(`[data-dsort="${k}"]`); if (again) again.focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-clear]')) { clearFilters(); return; }
     const ak = e.target.closest('[data-ack],[data-unack],[data-ackgrp]');
     if (ak) { ak.disabled = true; const D = ak.dataset; if (D.ackgrp !== undefined) { const g = state.checkGroups.get(D.ackgrp) || []; ackKeys(g, !state.ackShow); } else ackKeys([D.ack || D.unack], !!D.ack); return; }
@@ -4495,6 +4763,8 @@ function bindGlobal() {
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'close') leaveDialog('button');
+    else if (act === 'doc-step') stepDoc(+b.dataset.n);
+    else if (act === 'go-prog') { if (mayLeave('프로그램으로 갑니다')) { closeDialog(); location.hash = '#p-' + b.dataset.code; } }
     else if (act === 'zoom-saved') zoom(b.querySelector('img').getAttribute('src'));
     else if (act === 'save') saveDoc(b);
     else if (act === 'delete') deleteDoc(b);
@@ -4522,6 +4792,11 @@ function bindGlobal() {
     const keep = $('.sy-body', dlg) ? $('.sy-body', dlg).scrollTop : 0, top = dlg.scrollTop;
     renderSyncDlg();
     dlg.scrollTop = top; if ($('.sy-body', dlg)) $('.sy-body', dlg).scrollTop = keep;
+  });
+  dlg.addEventListener('keydown', e => {
+    if (!state.dlg || e.isComposing) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); const b = $('#dlg [data-act="save"]'); if (b && !b.disabled) { if (dlgDirty()) saveDoc(b); else toast('고친 내용이 없습니다.'); } }
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select')) { e.preventDefault(); stepDoc(e.key === 'ArrowLeft' ? -1 : 1); }
   });
   dlg.addEventListener('cancel', e => { if (e.target === dlg && dlgDirty() && !state.dlg.leaveArm) { e.preventDefault(); leaveDialog('key'); } });
   dlg.addEventListener('close', () => { dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; });
