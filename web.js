@@ -627,6 +627,25 @@ async function savePrograms(list) {
   await sent(setDoc(ref("meta", "programs"), { json: JSON.stringify(clean), updatedAt: new Date().toISOString(), count: clean.length }));
 }
 
+/* ---------- 자율혁신계획 내용 ----------
+   세부 프로그램 화면을 처음 열 때 한 번만 읽는다. 목록처럼 저장 공간(meta/plan)에만 두고 이 저장소에는 올리지 않는다. */
+let planGet = null;
+function getPlan() {
+  if (!planGet) {
+    planGet = getDoc(ref("meta", "plan")).then(s => {
+      reads++;
+      const d = s.exists() ? s.data() : null;
+      return d && typeof d.json === "string" ? JSON.parse(d.json) : null;
+    });
+    planGet.catch(() => { planGet = null; });      // 못 읽었으면 다음에 다시 읽는다
+  }
+  return planGet;
+}
+async function savePlan(o) {
+  await sent(setDoc(ref("meta", "plan"), { json: JSON.stringify(o), updatedAt: new Date().toISOString() }));
+  planGet = Promise.resolve(o);
+}
+
 /* ---------- 위쪽 띠 ---------- */
 function renderPanel() {
   const t = $("wpTitle"), hp = $("wpHelp");
@@ -815,7 +834,7 @@ const shim = {
 };
 const sampleNs = { limits: async () => ({ images: { maxCount: 8 } }), json: askClaude };
 window.claude = { use: name => Promise.resolve(name === "sample" ? (config.relayUrl ? sampleNs : null) : (shim[name] || null)) };
-window.__board = { programs: () => clone(programs || []), savePrograms, stat: () => ({ reads, docs: live.docs ? live.docs.size : 0, cursor, fullAt, busy: busy.size, stamped: [...stamps.values()].filter(Boolean).length }) };
+window.__board = { programs: () => clone(programs || []), savePrograms, plan: getPlan, savePlan, stat: () => ({ reads, docs: live.docs ? live.docs.size : 0, cursor, fullAt, busy: busy.size, stamped: [...stamps.values()].filter(Boolean).length }) };
 
 /* 머리줄의 업무노트 옆에 사업비 지침 챗봇 바로가기를 둔다. index.html은 만들어져 나오는 파일이라 여기서 붙인다.
    머리줄이 정해진 칸으로 나뉘어 있어, 두 링크를 한 칸으로 묶는다. index.html에 이미 들어 있으면 그대로 둔다. */
