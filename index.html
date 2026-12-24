@@ -5053,7 +5053,7 @@ function bindGlobal() {
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select')) { e.preventDefault(); stepDoc(e.key === 'ArrowLeft' ? -1 : 1); }
   });
   dlg.addEventListener('cancel', e => { if (e.target === dlg && dlgDirty() && !state.dlg.leaveArm) { e.preventDefault(); leaveDialog('key'); } });
-  dlg.addEventListener('close', () => { if (state.docsLoaded && (state.view === 'documents' || state.view === 'overview')) setTimeout(() => { if (!dlg.open) inPlace(renderBody); }, 0); dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; });
+  dlg.addEventListener('close', () => { if (dlg.open) return; if (state.docsLoaded && (state.view === 'documents' || state.view === 'overview')) setTimeout(() => { if (!dlg.open) inPlace(renderBody); }, 0); dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; });
   const z = $('#zoomDlg');
   z.addEventListener('click', e => {
     if (e.target === z || e.target.closest('[data-act="close"]')) { if (z.close) z.close(); else z.removeAttribute('open'); }
