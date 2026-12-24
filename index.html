@@ -1185,6 +1185,8 @@ textarea.f-title{display:block;resize:none;overflow:hidden;line-height:1.5;field
   .pjump .seg-b{padding-inline:8px}
 }
 .docs .c-dept,.dcard .c-dept{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+
+.it-gone td{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1275,7 +1277,8 @@ function toInt(v) {
   const n = parseInt(String(v == null ? '' : v).replace(/[^\d-]/g, ''), 10);
   return Number.isFinite(n) ? n : 0;
 }
-function won(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
+const WON = new Intl.NumberFormat('ko-KR');
+function won(n) { return WON.format(Number(n) || 0); }
 function isoDate(v) {
   const m = String(v == null ? '' : v).match(/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/);
   if (!m) return '';
@@ -1410,15 +1413,18 @@ function aggregate(docs, links) {
       if (k === 'plan') a.nPlan++;
       const add = (key, name, v) => {
         let row = a.items.get(key);
-        if (!row) { row = { key, name, plan: 0, req: 0, exp: 0, wait: 0 }; a.items.set(key, row); }
+        if (!row) { row = { key, name, plan: 0, sys: 0, sysAt: '', req: 0, exp: 0, wait: 0 }; a.items.set(key, row); }
         row[k] += v;
+        return row;
       };
       let rest = amt;
       for (const it of (k === 'exp' ? spentItems(d, links) : Array.isArray(d.items) ? d.items : [])) {
         const v = toInt(it && it.amount);
         if (!v) continue;
         const name = String((it && it.name) || '').trim();
-        add(normItem(name) || '_none', name || '항목 미지정', v);
+        const row = add(normItem(name) || '_none', name || '항목 미지정', v), at = String(d.date || '');
+        // 청구서에는 그때 시스템에 있던 항목 예산이 함께 적혀 있다. 가장 늦은 청구의 것을 쓴다.
+        if (k === 'req' && toInt(it.budget) > 0 && at >= row.sysAt) { row.sys = toInt(it.budget); row.sysAt = at; }
         rest -= v;
       }
       if (rest !== 0) add('_none', '항목 미지정', rest);
@@ -1627,21 +1633,38 @@ function linkExpenses(docs, today) {
   return { reqs, byReq: infos, byExp, unlinked };
 }
 // 예산항목별 표. 기준 예산은 목록의 예산 항목(합계가 맞을 때) → 등록한 추진계획 문서 순으로 쓴다.
-// 기준이 되는 항목 이름: 목록이 있으면 목록, 없으면 추진계획에 적힌 이름
-const itemKeyOf = (p, a) => itemFinder(p.itemsOk ? (p.items || []).map(i => i.name) : (p.items || []).map(i => i.name).concat(a ? [...a.items.values()].filter(r => r.plan > 0).map(r => r.name) : []));
+// 항목별 예산을 무엇에 견줄지 정한다. 예산 항목은 수정 계획으로 바뀌는데 프로그램 목록은 뒤늦게 고쳐져서, 지금 맞는 것부터 본다.
+// ① 추진계획의 항목 합계가 프로그램 예산과 같으면 추진계획  ② 청구 시스템에 적힌 항목 예산의 합계가 같으면 그 금액  ③ 프로그램 목록  ④ 합계가 달라도 있는 추진계획
+function itemBasis(p, a) {
+  if (a && p.budget > 0) {
+    let plan = 0, sys = 0, bare = 0;
+    for (const r of a.items.values()) { if (r.key === '_none') bare += r.plan; else { plan += r.plan; sys += r.sys || 0; } }
+    if (!bare && plan === p.budget) return 'plan';
+    if (sys === p.budget) return 'sys';
+  }
+  return p.itemsOk ? 'list' : a && a.nPlan > 0 ? 'plan' : 'none';
+}
+// 기준이 되는 항목 이름
+const basisNames = (p, a, basis) => {
+  const own = (p.items || []).map(i => i.name), from = k => (a ? [...a.items.values()].filter(r => r[k] > 0 && r.key !== '_none').map(r => r.name) : []);
+  return basis === 'plan' && from('plan').length ? from('plan') : basis === 'sys' ? from('sys') : basis === 'list' ? own : own.concat(from('plan'));
+};
+const itemKeyOf = (p, a) => itemFinder(basisNames(p, a, itemBasis(p, a)));
 function itemRows(p, a) {
-  const rows = new Map();
+  const rows = new Map(), basis = itemBasis(p, a), find = itemFinder(basisNames(p, a, basis));
   const ensure = (key, name) => {
     let r = rows.get(key);
-    if (!r) { r = { key, name, list: 0, plan: 0, req: 0, exp: 0, wait: 0, also: [] }; rows.set(key, r); }
+    if (!r) { r = { key, name, list: 0, plan: 0, sys: 0, req: 0, exp: 0, wait: 0, also: [], listed: [] }; rows.set(key, r); }
     return r;
   };
-  const find = itemKeyOf(p, a);
-  for (const it of (p.items || [])) ensure(normItem(it.name), it.name).list += toInt(it.amount);
-  if (a) for (const r of a.items.values()) { const row = ensure(r.key === '_none' ? '_none' : find(r.name), r.name); row.plan += r.plan; row.req += r.req; row.exp += r.exp; row.wait += r.wait || 0; if (row.key !== r.key) row.also.push(r.name); }
-  const basis = p.itemsOk ? 'list' : (a && a.nPlan > 0 ? 'plan' : 'none');
+  if (basis !== 'list') for (const n of basisNames(p, a, basis)) ensure(find(n), n);
+  for (const it of (p.items || [])) { const k = basis === 'list' ? normItem(it.name) : find(it.name), r = ensure(k, it.name); r.list += toInt(it.amount); if (normItem(r.name) !== normItem(it.name)) r.listed.push(it.name); }
+  if (a) for (const r of a.items.values()) { const row = ensure(r.key === '_none' ? '_none' : find(r.name), r.name); row.plan += r.plan; row.sys += r.sys || 0; row.req += r.req; row.exp += r.exp; row.wait += r.wait || 0; if (normItem(row.name) !== normItem(r.name) && r.key !== '_none') row.also.push(r.name); }
+  for (const r of rows.values()) r.base = basis === 'none' ? null : r[basis];
   for (const r of rows.values()) {
-    r.base = basis === 'list' ? r.list : basis === 'plan' ? r.plan : null;
+    // 목록에만 남아 있고 지금 계획에는 없는 항목
+    r.gone = basis !== 'list' && basis !== 'none' && !r.base && !r.req && !r.exp && !r.plan;
+    r.split = r.gone && [...rows.values()].some(x => x.base && itemBase(x.name) === itemBase(r.name));
     r.left = r.base == null ? null : r.base - r.exp;
     r.free = r.base == null ? null : r.base - r.exp - r.wait;
   }
@@ -2056,8 +2079,8 @@ function itemFinder(names) {
     const key = normItem(name);
     if (!key) return '_none';
     if (list.some(x => x.key === key)) return key;
-    const b = itemBase(name), st = stem(b);
-    return (b && one(list.filter(x => x.base === b))) || (st.length >= 2 && one(list.filter(x => x.inner.includes(st)))) || key;
+    const b = itemBase(name), st = stem(b), bare = k => k.replace(/등$/, '');
+    return one(list.filter(x => bare(x.key) === bare(key))) || (b && one(list.filter(x => x.base === b))) || (st.length >= 2 && one(list.filter(x => x.inner.includes(st)))) || key;
   };
 }
 // 지출결의서의 집행일. 문서의 일자는 발의일이라 청구일보다 앞서기도 하므로, 돈이 나간 달을 셀 때는 집행일을 쓴다.
@@ -3087,7 +3110,8 @@ function programView() {
   const ring = visiblePrograms(false), at = ring.indexOf(p), seq = at < 0 ? state.programs : ring, i = seq.indexOf(p);
   const step = (q, side) => (q ? `<a class="btn sm ghost" href="#p-${esc(q.code)}" title="${esc(q.name)}" data-m="${side < 0 ? '‹' : '›'}" aria-label="${side < 0 ? '앞' : '다음'} 프로그램 ${esc(q.code)} ${esc(q.name)}">${side < 0 ? '‹ 앞' : '다음 ›'}<span class="code">${esc(q.code)}</span></a>` : '');
   const t = { budget: p.budget, carry: p.carry, cur: p.cur, plan: a.plan, req: a.req, exp: a.exp, nReport: a.nReport, nNotice: a.nNotice, nPlan: a.nPlan, nReq: a.nReq, nExp: a.nExp, n: 1 };
-  const basisText = ir.basis === 'list' ? '기준 예산은 프로그램 목록의 예산 항목입니다.' : ir.basis === 'plan' ? '목록에 항목별 예산이 없어, 등록한 추진계획 문서의 예산을 기준으로 삼았습니다.' : '항목별 기준 예산이 없어 잔액은 계산하지 않았습니다. 추진계획 문서를 등록하면 채워집니다.';
+  const planned = ir.rows.reduce((s, r) => s + r.plan, 0) === p.budget, moved = p.itemsOk && ir.rows.some(r => r.list !== r.base);
+  const basisText = ir.basis === 'list' ? '기준 예산은 프로그램 목록의 예산 항목입니다.' : ir.basis === 'sys' ? '청구서에 적힌 시스템의 항목별 예산을 기준으로 삼았습니다(합계가 프로그램 예산과 같음). 프로그램 목록의 항목은 참고로만 보여 줍니다.' : ir.basis === 'plan' ? (planned ? `기준 예산은 추진계획의 항목입니다(합계가 프로그램 예산과 같음).${moved ? ' 프로그램 목록의 항목은 계획과 달라 참고로만 보여 줍니다.' : ''}` : '목록에 항목별 예산이 없어, 등록한 추진계획 문서의 예산을 기준으로 삼았습니다.') : '항목별 기준 예산이 없어 잔액은 계산하지 않았습니다. 추진계획 문서를 등록하면 채워집니다.';
   const tot = ir.rows.reduce((s, r) => ({ list: s.list + r.list, plan: s.plan + r.plan, req: s.req + r.req, exp: s.exp + r.exp }), { list: 0, plan: 0, req: 0, exp: 0 });
   const docs = a.docs.slice().sort(byDateDesc);
   if (state.pd.code !== p.code) state.pd = { code: p.code, type: '', all: false, done: false };
@@ -3117,7 +3141,7 @@ function programView() {
       <h3>예산 항목별</h3>
       ${ir.rows.length ? `<div class="table-wrap"><table class="plain itab">
         <thead><tr><th scope="col">예산 항목</th><th scope="col" class="num">목록 예산</th><th scope="col" class="num">계획</th><th scope="col" class="num">청구</th><th scope="col" class="num">지출</th><th scope="col" class="num" title="예산에서 지출을 뺀 금액">잔액</th><th scope="col" class="num" title="예산에서 지출과 아직 지출되지 않은 청구를 뺀 금액. 새 청구를 검토할 때 봅니다.">더 청구할 수 있는 금액</th><th scope="col">집행률</th></tr></thead>
-        <tbody>${ir.rows.map(r => `<tr><td>${esc(r.name)}${r.also.length ? `<small class="it-also">문서에는 ${esc(r.also.map(n => `「${n}」`).join(', '))}</small>` : ''}</td><td class="num" data-l="예산">${dash(r.list)}</td><td class="num" data-l="계획">${dash(r.plan)}</td><td class="num" data-l="청구">${dash(r.req)}</td><td class="num strong" data-l="지출">${dash(r.exp)}</td>
+        <tbody>${ir.rows.map(r => `<tr${r.gone ? ' class="it-gone"' : ''}><td>${esc(r.name)}${r.gone ? `<small class="it-also">${r.split ? '계획에서 여러 줄로 나뉜 항목' : '지금 계획에는 없는 항목'}</small>` : ''}${r.also.length ? `<small class="it-also">문서에는 ${esc(r.also.map(n => `「${n}」`).join(', '))}</small>` : ''}${r.listed.length ? `<small class="it-also">목록에는 ${esc(r.listed.map(n => `「${n}」`).join(', '))}</small>` : ''}</td><td class="num" data-l="예산">${dash(r.list)}</td><td class="num" data-l="계획">${dash(r.plan)}</td><td class="num" data-l="청구">${dash(r.req)}</td><td class="num strong" data-l="지출">${dash(r.exp)}</td>
           <td class="num${r.left != null && r.left < 0 ? ' neg' : ''}" data-l="잔액">${r.left == null ? '<span class="dash">–</span>' : won(r.left)}</td><td class="num${r.free != null && r.free < 0 ? ' neg' : ''}" data-l="더 청구 가능">${r.free == null ? '<span class="dash">–</span>' : won(r.free)}</td><td class="c-bar">${r.base ? barHTML(r.base, r) : ''}</td></tr>`).join('')}</tbody>
         <tfoot><tr><td>계</td><td class="num" data-l="예산">${dash(tot.list)}</td><td class="num" data-l="계획">${dash(tot.plan)}</td><td class="num" data-l="청구">${dash(tot.req)}</td><td class="num" data-l="지출">${dash(tot.exp)}</td><td class="num" data-l="잔액">${won(p.budget - tot.exp)}</td><td class="num${p.budget - a.exp - a.wait < 0 ? ' neg' : ''}" data-l="더 청구 가능">${won(p.budget - a.exp - a.wait)}</td><td></td></tr></tfoot>
       </table></div><p class="foot">${basisText}</p>` : '<div class="card empty">목록에 예산 항목이 적혀 있지 않고, 등록한 문서도 아직 없습니다.</div>'}
@@ -3590,7 +3614,7 @@ const CHECK_KINDS = [
   { key: 'item-req', label: '남은 청구까지 치르면 항목 예산을 넘음', short: '항목 청구 초과', test: t => /청구 .*항목 예산 .*큽니다/.test(t), help: '이미 지출한 금액에 아직 지출되지 않은 청구를 더하면 그 항목의 예산보다 큰 건입니다. 청구보다 적게 쓰고 끝난 건의 차액은 빼고 셉니다.' },
   { key: 'req', label: '남은 청구까지 치르면 프로그램 예산을 넘음', short: '청구 초과', test: t => /청구 .* 예산 .*큽니다/.test(t) && !/^추진계획/.test(t), help: '이미 지출한 금액에 아직 지출되지 않은 청구를 더하면 프로그램 예산보다 큰 건입니다.' },
   { key: 'plan', label: '추진계획 예산이 프로그램 예산보다 큼', short: '계획 초과', test: t => /^추진계획 예산 합계/.test(t), help: '등록한 추진계획 문서의 예산 합계가 프로그램 예산보다 큰 건입니다.' },
-  { key: 'item-name', label: '예산 항목에 없는 이름으로 청구·지출', short: '항목 이름 다름', test: t => /예산 항목에 없는 이름/.test(t), help: '항목 이름은 띄어쓰기를 무시하고 비교합니다. 문서의 항목 이름을 목록의 항목 이름으로 고치면 사라집니다.' },
+  { key: 'item-name', label: '예산 항목에 없는 이름으로 청구·지출', short: '항목 이름 다름', test: t => /예산 항목에 없는 이름/.test(t), help: '추진계획(합계가 예산과 같을 때), 청구서에 적힌 시스템의 항목 예산, 프로그램 목록 차례로 본 예산 항목에 없는 이름입니다. 항목이 바뀐 것이면 수정 추진계획을 등록하면 사라집니다.' },
   { key: 'nobudget', label: '예산 없는 프로그램에 금액이 있는 문서', short: '예산 없음', test: t => /예산이 편성되지 않은/.test(t), help: '예산이 0원인 프로그램에 금액이 있는 문서가 등록된 경우입니다.' },
   { key: 'nocode', label: '세부 프로그램을 정하지 않은 문서', short: '프로그램 미지정', test: t => /정하지 않은 문서/.test(t), help: '문서를 열어 세부 프로그램을 고르면 사라집니다.' },
   { key: 'badcode', label: '목록에 없는 코드로 등록된 문서', short: '없는 코드', test: t => /목록에 없는 코드/.test(t), help: '프로그램 목록에 없는 코드로 등록된 문서입니다.' },
@@ -3847,7 +3871,7 @@ function itemPicksHTML(d, selfId) {
 }
 function itemOptions(d) {
   const p = state.byCode.get(d.programCode);
-  const own = p ? (p.items || []).map(i => i.name) : [];
+  const own = p ? itemRows(p, state.agg.get(p.code)).rows.filter(r => r.base > 0).map(r => r.name) : [];
   return [...new Set(own.concat(STD_ITEMS))];
 }
 function mountForm(root, d, idp, selfId) {
@@ -4876,14 +4900,15 @@ function reportSheets() {
   sheets.push({ name: '부서별', rows: dRows, widths: [30, 11, 10, 13, 13, 12, 10, 10, 15, 15, 15, 15, 16, 10] });
 
   const s1 = [['코드', '영역', '세부 내용', '세부과제', '프로그램', '세부 프로그램', '주관 부서', '협조 부서', '비목', '1차년도 이월금', '2차년도 예산', '예산 계', '현재 단계', '계획 보고 수', '계획 알림 수', '사업비 청구 수', '지출결의서 수', '결과보고 수', '계획', '청구', '지출', '청구 후 지출 대기', '잔액(예산-지출)', '집행률(%)']];
-  const s3 = [['코드', '세부 프로그램', '예산 항목', '목록 예산', '계획', '청구', '지출', '잔액', '더 청구할 수 있는 금액']];
+  const s3 = [['코드', '세부 프로그램', '예산 항목', '목록 예산', '계획', '청구', '지출', '기준 예산', '잔액', '더 청구할 수 있는 금액', '기준']];
   for (const p of progs) {
     const a = state.agg.get(p.code) || ZERO;
     s1.push([p.code, p.area, p.dName, p.tName, p.pName, p.name, p.dept, p.coDept, p.bimok, p.carry, p.cur, p.budget, STAGE_NAMES[a.stage], a.nReport, a.nNotice, a.nReq, a.nExp, a.nResult, a.plan, a.req, a.exp, a.wait, p.budget - a.exp, pct(a.exp, p.budget)]);
-    for (const r of itemRows(p, state.agg.get(p.code)).rows) s3.push([p.code, p.name, r.name, r.list, r.plan, r.req, r.exp, r.left == null ? '' : r.left, r.free == null ? '' : r.free]);
+    const ir = itemRows(p, state.agg.get(p.code)), why = { plan: '추진계획', sys: '청구 시스템', list: '목록' }[ir.basis] || '';
+    for (const r of ir.rows) s3.push([p.code, p.name, r.name, r.list, r.plan, r.req, r.exp, r.base == null ? '' : r.base, r.left == null ? '' : r.left, r.free == null ? '' : r.free, r.gone ? '목록에만 있음' : why]);
   }
   sheets.push({ name: '프로그램별 현황', rows: s1, widths: [12, 14, 28, 28, 28, 44, 16, 16, 24, 14, 14, 14, 14, 9, 9, 9, 9, 9, 14, 14, 14, 14, 16, 10] });
-  sheets.push({ name: '예산 항목별', rows: s3, widths: [12, 44, 22, 13, 13, 13, 13, 13, 20] });
+  sheets.push({ name: '예산 항목별', rows: s3, widths: [12, 44, 22, 13, 13, 13, 13, 13, 13, 20, 13] });
   const s4 = [['청구일', '코드', '세부 프로그램', '주관 부서', '청구 제목', '예산 항목', '청구금액', '지출결의 건수', '지출결의 금액', '차액', '상태', '대기 일수', '지출예정일']];
   for (const i of state.links.reqs.slice().sort((a, b) => String(a.doc.date || '').localeCompare(String(b.doc.date || '')))) {
     const p = state.byCode.get(i.doc.programCode);
