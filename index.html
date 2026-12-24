@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=6440365111">
-<script type="module" src="web.js?v=6440365111"></script>
+<link rel="stylesheet" href="web.css?v=c73f0d0e79">
+<script type="module" src="web.js?v=c73f0d0e79"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -323,6 +323,60 @@ dialog.dlg:has(.d-grid > .q-img.none){width:min(860px,calc(100% - 24px))}
   .pl li{grid-template-columns:auto 1fr;gap:2px 8px}
   .pl-x{grid-column:1/-1}
   .pl-p{text-align:left}
+}
+
+/* 계획서 증빙 자료 · 프로그램 바로가기 줄 · 문서 합계 */
+.pl-ev{margin:0;padding:0;list-style:none}
+.pl-ev li{padding:8px 0;border-top:1px dashed var(--line);font-size:14.5px}
+.pl-ev li:first-child{border-top:0;padding-top:0}
+.pl-ev p{margin:0}
+.pjump{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px 16px;margin:12px 0;padding:6px 0;background:var(--surface);border-bottom:1px solid var(--line)}
+.pjump .pjump-in{flex-wrap:nowrap;min-width:0;overflow-x:auto;scrollbar-width:none}
+.pjump-n{margin-left:auto;display:flex;gap:6px;flex:none}
+.pjump .code{margin-left:6px}
+.pjump .seg-b{white-space:nowrap;flex:none}
+#secFlow,#secItems,#planSec,#secDocs{scroll-margin-top:64px}
+.plan-head [data-plan-all]{margin-left:auto}
+.plan-head [data-plan-all] + .btn{margin-left:0}
+.doc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:40px;margin:4px 0 8px}
+.doc-pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-left:auto}
+.doc-sum{margin:0;font-size:14.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.doc-sum:empty{display:none}
+.doc-sum b{color:var(--ink)}
+.k-date{white-space:nowrap;font-variant-numeric:tabular-nums}
+.only-m{display:none}
+@media (max-width:640px){
+  .only-m{display:inline-flex}
+  .not-m{display:none}
+  #dDept,#dSort{width:auto;flex:1 1 140px;min-width:0}
+  .pjump{gap:6px}
+  .pjump-n{gap:0}
+  .pjump-n .btn{min-width:40px;padding-inline:6px;justify-content:center;font-size:0}
+  .pjump-n .btn::before{content:attr(data-m);font-size:20px;line-height:1}
+  .pjump-n .code{display:none}
+  .plan-head .btn,.plan-head [data-plan-all]{margin-left:0;width:auto;flex:1 1 auto}
+  /* 문서 표: 옆으로 밀지 않고 한 건을 한 묶음으로 본다 */
+  table.plain.dcard{display:block;min-width:0;table-layout:auto}
+  .dcard thead,.dcard colgroup{display:none}
+  .dcard tbody{display:block}
+  .dcard tr.click{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .dcard tbody tr:last-child{border-bottom:0}
+  .dcard tr.click:has(+ .memo-row){border-bottom:0}
+  .dcard tr > td,.dcard tr > :first-child,.dcard tr > :last-child{display:block;padding:0;border:0}
+  .dcard tr.click:hover > td{background:none}
+  .dcard tr > td.k-chk{width:36px;height:36px;margin:-6px -4px -6px -8px;display:grid;place-items:center}
+  .dcard .k-date{font-size:14px;color:var(--ink-2)}
+  .dcard td.k-amt{margin-left:auto;font-weight:600;font-size:15.5px;order:1}
+  .dcard td.k-title{flex:1 1 100%;order:2;position:relative;line-height:1.5}
+  .dcard td.k-prog{flex:1 1 100%;order:3;min-width:0}
+  .dcard .d-prog{flex-direction:row;align-items:center;gap:6px}
+  .dcard .d-prog > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--ink-2)}
+  .dcard .d-prog .code{flex:none;align-self:center}
+  .dcard td.k-items{order:4;min-width:0;max-width:52%;font-size:13.5px;color:var(--muted)}
+  .dcard .d-items{-webkit-line-clamp:1}
+  .dcard td.k-dept{order:5}
+  .dcard td.k-del{order:6;margin-left:auto;width:auto}
+  .dcard tr.memo-row{display:block;padding:0 14px 12px;border-bottom:1px solid var(--line)}
 }
 
 /* 요약 */
@@ -727,7 +781,8 @@ dialog.dlg::backdrop{background:var(--backdrop)}
 .c-y{--fb1:var(--f-y);--fk1:var(--fk-y)}.c-p{--fb1:var(--f-p);--fk1:var(--fk-p)}.c-b{--fb1:var(--f-b);--fk1:var(--fk-b)}.c-g{--fb1:var(--f-g);--fk1:var(--fk-g)}
 .has-fl{position:relative}
 .fl{position:absolute;z-index:1;right:4px;top:50%;width:32px;height:32px;margin-top:-16px;padding:0;border:0;border-radius:var(--r-sm);background:var(--f-y);color:var(--fk-y);display:grid;place-items:center;cursor:pointer;opacity:0}
-.fl svg,.fl-b svg{width:18px;height:18px}
+.fl-b svg{width:18px;height:18px}
+.fl::before{content:"";width:18px;height:18px;background:currentColor;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h11l5 5-5 5H4z'/%3E%3Cpath d='M8 12h5'/%3E%3C/svg%3E");-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 tr:hover > .has-fl > .fl,.fl:focus-visible{opacity:1}
 .memo-row > td{padding:0 16px 10px!important;background:var(--surface)!important}
 .ledger tr:has(+ .memo-row) > *,.plain tr:has(+ .memo-row) > *{border-bottom-color:transparent}
@@ -1636,6 +1691,7 @@ function planFor(plan, p) {
   const nums = [...pages].sort((a, b) => a - b);
   return { by, kpis, q: own.q || [], page: own.p, from: nums[0], to: nums[nums.length - 1], src: plan.src || '자율혁신계획' };
 }
+const planWays = v => { const m = new Map(); for (const k of v.kpis) if (k.whole.st && !m.has(k.whole.n)) m.set(k.whole.n, { n: k.whole.n, x: k.whole.st, p: k.whole.sp }); return [...m.values()]; };
 const planNum = n => (Number.isInteger(n) ? String(n) + '.0' : String(n));
 // 추진계획서에 붙여넣을 글. part를 주면 그 묶음만 만든다.
 function planText(p, v, part) {
@@ -1646,18 +1702,49 @@ function planText(p, v, part) {
     ...g('base').map(x => ' - 대학 중장기 발전계획 : ' + x.x), ...g('aimd').map(x => ' - 사업목표 : ' + x.x), ...g('kpis').map(x => ' - 성과지표 : ' + x.x)]);
   sec('need', '추진 배경 및 필요성', g('need').map(x => ' - ' + x.x));
   sec('goal', '2차년도 목표', [...g('goal').map(x => ` - (정량) ${x.x}${tail(x)}`), ...g('aim').map(x => ` - (정성) ${x.x}${tail(x)}`)]);
-  sec('kpi', '연계 성과지표', v.kpis.map(k => ` - ${k.whole.n}(${k.n}) : 1차년도 실적 ${planNum(k.y[1])} → 2차년도 목표 ${planNum(k.y[2])} → 3차년도 목표 ${planNum(k.y[3])}`));
-  sec('plan', '2차년도 추진 내용', [...(v.q.length ? [` - 추진 시기 : ${v.q.map(n => n + 'Q').join(', ')}`] : []), ...g('plan').map(x => ' - ' + x.x), ...g('how').map(x => ' - 추진방법 : ' + x.x.replace(/^※\s*/, ''))]);
-  sec('done', '1차년도 추진실적', g('done').map(x => ' - ' + x.x));
-  sec('loop', '1차년도 평가 결과 반영', [...g('bad').map(x => ' - (문제) ' + x.x), ...g('fix').map(x => ' - (개선) ' + x.x), ...g('say').map(x => ' - (연차평가 의견) ' + x.x), ...g('loop').map(x => ' - (환류계획) ' + x.x.replace(/^\((자체평가|연차평가|여건분석)\)\s*/, '$1 : '))]);
+  if (part === 'tri') sec('tri', '3개년 목표와 기대성과', [...g('tri').map(x => ` - (정량) ${x.x}${tail(x)}`), ...g('trq').map(x => ` - (정성) ${x.x}${tail(x)}`)]);
+  sec('kpi', '연계 성과지표', [...v.kpis.map(k => ` - ${k.whole.n}(${k.n}) : 1차년도 실적 ${planNum(k.y[1])} → 2차년도 목표 ${planNum(k.y[2])} → 3차년도 목표 ${planNum(k.y[3])}`),
+    ...(part === 'kpi' ? planWays(v).map(w => ` - 달성 전략(${w.n}) : ${w.x}`) : [])]);
+  if (part === 'ev') sec('ev', '성과지표 증빙 자료', v.kpis.flatMap(k => (k.ev || []).map(e => ` - ${e[0]} : ${e[2]} (${e[1]} / ${e[3]} / ${e[4]})`)));
+  sec('plan', '2차년도 추진 내용', [...g('step').map(x => ` - 추진 단계(${x.near >= 3 ? '세부내용' : '세부과제'}) : ${x.x}`), ...(v.q.length ? [` - 추진 시기 : ${v.q.map(n => n + 'Q').join(', ')}`] : []), ...g('plan').map(x => ' - ' + x.x), ...g('how').map(x => ' - 추진방법 : ' + x.x.replace(/^※\s*/, '')), ...g('talk').map(x => ` - 의견수렴(${x.e}) : ${x.x}`)]);
+  sec('done', '1차년도 추진실적', [...g('res1').map(x => ' - (계획 대비 실적) ' + x.x), ...g('done').map(x => ' - ' + x.x)]);
+  sec('loop', '1차년도 평가 결과 반영', [...g('bad').map(x => ' - (문제) ' + x.x), ...g('fix').map(x => ' - (개선) ' + x.x), ...g('say').map(x => ' - (연차평가 의견) ' + x.x), ...g('loop').map(x => ' - (환류계획) ' + x.x.replace(/^\((자체평가|연차평가|여건분석)\)\s*/, '$1 : ')), ...g('chg').map(x => ' - (과제 변경 사유) ' + x.x)]);
   sec('eff', '기대효과', [...g('eff').map(x => ' - (양적) ' + x.x), ...g('efq').map(x => ' - (질적) ' + x.x)]);
   if (L.length) {
-    const kinds = { base: ['base', 'aimd', 'kpis'], goal: ['goal', 'aim'], plan: ['plan', 'how'], loop: ['bad', 'fix', 'say', 'loop'], eff: ['eff', 'efq'] };
-    const ps = part ? (part === 'kpi' ? v.kpis.map(k => k.p) : (kinds[part] || [part]).flatMap(k => g(k).map(x => x.p))) : [v.from, v.to];
+    const kinds = { base: ['base', 'aimd', 'kpis'], goal: ['goal', 'aim'], tri: ['tri', 'trq'], plan: ['step', 'plan', 'how', 'talk'], done: ['res1', 'done'], loop: ['bad', 'fix', 'say', 'loop', 'chg'], eff: ['eff', 'efq'] };
+    const ps = part ? (part === 'kpi' ? v.kpis.flatMap(k => [k.p, k.whole.sp || k.p]) : part === 'ev' ? v.kpis.flatMap(k => (k.ev || []).map(e => e[5])) : (kinds[part] || [part]).flatMap(k => g(k).map(x => x.p))) : [v.from, v.to];
     const a = Math.min(...ps), b = Math.max(...ps);
     L.push('', `※ 출처 : ${v.src} ${a === b ? a : a + '~' + b}쪽`);
   }
   return L.join('\n');
+}
+// ── 찾기 ──
+// 띄어 쓴 낱말은 순서와 상관없이 모두 들어 있으면 찾는다. 금액은 쉼표가 있든 없든, 「400만」처럼 적어도 꼭 같은 금액을 찾는다.
+function findWords(q) { return String(q || '').trim().split(/\s+/).map(w => ({ raw: w.toUpperCase(), n: normText(w), won: findWon(w), whole: /[,만억]|\d원$|\d000$/.test(w) })).filter(w => w.n); }
+function findWon(w) {
+  const m = String(w).replace(/,/g, '').match(/^(\d+(?:\.\d+)?)(만|천만|억)?원?$/);
+  if (!m) return 0;
+  const v = Math.round(Number(m[1]) * ({ 만: 1e4, 천만: 1e7, 억: 1e8 }[m[2]] || 1));
+  return v >= 1000 ? v : 0;
+}
+function hasWords(hay, ws, amounts) {
+  if (!ws.length) return true;
+  // 금액으로 적은 낱말(4,000,000)은 14,000,000의 일부로 찾지 않는다.
+  const num = w => { const t = String(w.won); for (let i = hay.indexOf(t); i >= 0; i = hay.indexOf(t, i + 1)) if (!/\d/.test(hay[i - 1] || '') && !/\d/.test(hay[i + t.length] || '')) return true; return false; };
+  return ws.every(w => (w.won > 0 && ((!!amounts && amounts.includes(w.won)) || num(w))) || (!(w.won > 0 && w.whole) && hay.includes(w.n))) || (ws.length > 1 && hay.includes(ws.map(w => w.n).join('')));
+}
+function docHay(d, p) {
+  const s = sysStatus(d), items = Array.isArray(d.items) ? d.items : [];
+  return {
+    text: [d.title, d.dept, d.vendor, d.docNo, d.refNo, d.programCode, p ? p.name : '', d.batch, d.note, d.date, s.req, s.res, ...items.map(i => i.name)].map(normText).join('|'),
+    won: [toInt(d.amount), ...items.map(i => toInt(i.amount))].filter(v => v > 0)
+  };
+}
+// 세부 프로그램: 이름·부서·프로그램 이름, 코드는 앞에서부터(N-3-2, n32 모두)
+function progHit(p, ws) {
+  if (!ws.length) return true;
+  const c = normText(p.code), hay = p._n + '|' + p._dept + '|' + p._p;
+  return hasWords(hay, ws) || ws.every(w => p.code.startsWith(w.raw) || (/^[a-z]\d+$/.test(w.n) && c.startsWith(w.n)) || hay.includes(w.n));
 }
 /*LOGIC-END*/
 
@@ -1690,7 +1777,7 @@ const state = {
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '', memo: false },
   open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
-  pos: {}, docFilter: { type: '', q: '' }, docShow: 200, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
+  pos: {}, docFilter: { type: '', q: '', dept: '', wait: false, sort: '' }, docShow: 100, docHay: new WeakMap(), entries: [], acks: new Set(), ackDocs: [], ackShow: false, nAct: 0, nInfo: 0, planOpen: null, backTo: 0, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -1769,6 +1856,7 @@ function setPrograms(list) {
 }
 async function init() {
   bindGlobal();
+  recallSeen();
   try {
     let list;
     if (WEB) list = window.__board.programs();
@@ -1891,14 +1979,23 @@ function recompute() {
   state.checks = computeChecks(state.programs, state.agg, state.docs, state.byCode);
   state.flow = flowGaps(state.programs, state.agg);
   state.links = linkExpenses(state.docs, todayISO());
-  state.checkByCode = new Map();
-  for (const c of state.checks) if (c.code && state.checkByCode.get(c.code) !== 'crit') state.checkByCode.set(c.code, c.level);
+  tallyChecks();
   // 세부 내용 묶음은 처음에 모두 접힌 채로 보여 준다.
 }
+// 확인한 것을 뺀 나머지를 센다. 탭·집행 현황·점검이 모두 이 수를 쓴다.
+function tallyChecks() {
+  state.entries = checkEntries();
+  const left = state.entries.filter(e => !state.acks.has(e.k));
+  state.nAct = left.filter(e => e.level !== 'info').length; state.nInfo = left.length - state.nAct;
+  state.checkByCode = new Map();
+  for (const e of left) if (e.main && e.code && state.checkByCode.get(e.code) !== 'crit') state.checkByCode.set(e.code, e.level);
+}
 function onDocsChanged() {
-  state.delArm = '';   // 다시 그리면 '한 번 더' 표시가 지워지므로, 눌러 둔 것도 함께 푼다
+  // 다시 그리면 눌러 둔 '한 번 더'도 함께 푼다. 줄을 그대로 두고 갈아 끼우므로 글자도 되돌린다.
+  if (state.delArm) { for (const b of document.querySelectorAll('#view [data-del]')) if (b.dataset.del === state.delArm) b.textContent = '삭제'; state.delArm = ''; }
   try { recompute(); } catch (e) { console.error('[현황판] 계산 실패', e); state.docsNote = '계산할 수 없는 문서가 섞여 있어 합계가 맞지 않을 수 있습니다.'; }
   renderMast(); inPlace(renderBody); renderBulk();
+  if (state.backTo && state.docsLoaded) { const y = state.backTo; state.backTo = 0; if (window.scrollY < 5) requestAnimationFrame(() => window.scrollTo(0, y)); }
 }
 
 // ── 일괄 등록 ───────────────────────────────────────────────────────
@@ -1967,8 +2064,8 @@ function renderMast() {
   const box = searchBox(), tq = $('#topQ');
   tq.placeholder = box.hint; if (document.activeElement !== tq) tq.value = box.at.q;
   const tc = $('#tabChecks');
-  tc.textContent = state.checks.length;
-  tc.classList.toggle('hot', state.checks.length > 0);
+  tc.textContent = state.nAct;
+  tc.classList.toggle('hot', state.nAct > 0);
   for (const a of document.querySelectorAll('#tabs a')) {
     const on = a.dataset.view === state.view || (state.view === 'program' && a.dataset.view === 'overview');
     if (on) { if (a.getAttribute('aria-current') !== 'page') { a.setAttribute('aria-current', 'page'); const n = a.parentNode; n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; } } else a.removeAttribute('aria-current');
@@ -2003,7 +2100,7 @@ function searchBox() {
   const v = state.view;
   if (v === 'receipts') return { at: state.rc, hint: '프로그램·코드 검색', run: receiptsBody };
   if (v === 'changes') return { at: state.bc, hint: '프로그램·코드 검색', run: changesBody };
-  if (v === 'documents') return { at: state.docFilter, hint: '제목·부서·거래처 검색', run: () => { state.docShow = 200; documentsBody(); } };
+  if (v === 'documents') return { at: state.docFilter, hint: '제목·금액·부서·상태 검색', run: () => { state.docShow = DOC_PAGE; documentsBody(); } };
   if (v === 'memos') return { at: state.mf, hint: '메모 검색', run: memosView };
   return { at: state.filters, hint: '프로그램·코드 검색', run: () => { if (state.view === 'overview') overviewBody(); else location.hash = 'overview'; } };
 }
@@ -2013,12 +2110,12 @@ function filterSet() {
   if (v === 'overview') return [f, { area: '', dept: '', q: '', onlyDocs: false, stage: '', memo: false }];
   if (v === 'receipts') return [state.rc, { area: '', dept: '', q: '', miss: '' }];
   if (v === 'changes') return [state.bc, { area: '', dept: '', q: '', kind: '' }];
-  if (v === 'documents') return [state.docFilter, { type: '', q: '' }];
+  if (v === 'documents') return [state.docFilter, { type: '', q: '', dept: '', wait: false }];
   if (v === 'memos') return [state.mf, { color: '', q: '' }];
   return null;
 }
 function showClear() { const s = filterSet(); $('#clearF').hidden = !s || !Object.keys(s[1]).some(k => s[0][k] !== s[1][k]); }
-function clearFilters() { const s = filterSet(); if (!s) return; Object.assign(s[0], s[1]); state.docShow = 200; renderMast(); renderShell(); $('#topQ').value = ''; showClear(); }
+function clearFilters() { const s = filterSet(); if (!s) return; Object.assign(s[0], s[1]); state.docShow = DOC_PAGE; renderMast(); renderShell(); $('#topQ').value = ''; showClear(); }
 function renderLook() {
   const L = window.__look, c = L.cur, opt = (k, v, on, inner, cls) => `<button type="button" class="opt${cls || ''}" data-look="${k}" data-v="${v}" aria-pressed="${on}">${inner}</button>`;
   $('#look').innerHTML = `<h2>꾸미기</h2>
@@ -2045,11 +2142,13 @@ const keep = { get(k) { try { return localStorage.getItem(k); } catch (e) { retu
 const myName = () => (keep.get('jiphaeng-name') || keep.get('reviewnote-name') || '').trim();
 const memosAt = target => state.memoBy.get(target) || [];
 function setMemos(list) {
+  setAcks(list.concat(memoRemote() ? [] : state.ackDocs.filter(a => !list.includes(a))));
   state.memos = list.filter(m => m && typeof m.text === 'string').sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   state.memoBy = new Map();
   for (const m of state.memos) if (!m.done && m.target) { const l = state.memoBy.get(m.target); if (l) l.push(m); else state.memoBy.set(m.target, [m]); }
 }
 function onMemosChanged() {
+  tallyChecks();
   renderMast(); inPlace(renderBody);
   const el = $('#dlgFlags');
   if (el) el.innerHTML = flagsHTML(el.dataset.t);
@@ -2070,7 +2169,7 @@ function memoPlace(target) {
 const stripHTML = (m, bare) => `<div class="strip c-${FLAG_COLORS.some(c => c[0] === m.color) ? m.color : 'y'}${m.done ? ' done' : ''}"><span class="t">${esc(m.text)}</span><span class="m">${esc([m.by, m.createdAt ? md(localDay(m.createdAt)) : ''].filter(Boolean).join(' '))}</span>${bare || !state.canWrite ? '' : `<button type="button" data-mdone="${esc(m.id)}">다 고침</button><button type="button" data-medit="${esc(m.id)}">메모 고치기</button>`}</div>`;
 const localDay = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 // 줄에 커서를 올리면 나오는 띠지 단추, 줄 아래에 붙은 띠지
-const flagBtn = target => (state.canWrite ? `<button type="button" class="fl" data-flag="${esc(target)}" aria-label="띠지 메모 붙이기" title="띠지 메모 붙이기">${FLAG_ICON}</button>` : '');
+const flagBtn = target => (state.canWrite ? `<button type="button" class="fl" data-flag="${esc(target)}" aria-label="띠지 메모 붙이기" title="띠지 메모 붙이기"></button>` : '');
 const flagRows = (target, cols) => { const l = memosAt(target); return l.length ? `<tr class="memo-row"><td colspan="${cols}">${l.map(m => stripHTML(m)).join('')}</td></tr>` : ''; };
 const flagsHTML = target => memosAt(target).map(m => stripHTML(m)).join('') + (state.canWrite ? `<button type="button" class="fl-b" data-flag="${esc(target)}">${FLAG_ICON}띠지 메모 붙이기</button>` : '');
 
@@ -2148,8 +2247,8 @@ function goMemo(id) {
 // 메모 서류철: 붙여 둔 메모만 모아 본다.
 function memosView() {
   showClear();
-  const f = state.mf, qn = normText(f.q), open = state.memos.filter(m => !m.done), done = state.memos.filter(m => m.done);
-  const list = (f.done ? done : open).filter(m => (!f.color || (m.color || 'y') === f.color) && (!qn || normText([m.text, m.by, m.target, memoPlace(m.target).name].join(' ')).includes(qn)));
+  const f = state.mf, ws = findWords(f.q), open = state.memos.filter(m => !m.done), done = state.memos.filter(m => m.done);
+  const list = (f.done ? done : open).filter(m => (!f.color || (m.color || 'y') === f.color) && hasWords([m.text, m.by, m.target, memoPlace(m.target).name].map(normText).join('|'), ws));
   const row = m => {
     const at = memoPlace(m.target), id = esc(m.id);
     return `<li>${stripHTML(m, true)}<div class="memo-at">${at.code ? `<span class="code">${esc(at.code)}</span>` : ''}<span>${esc(at.name)}</span>${m.done && m.doneAt ? `<span>${esc([m.doneBy, md(localDay(m.doneAt))].filter(Boolean).join(' '))} 다 고침</span>` : ''}</div>
@@ -2159,7 +2258,7 @@ function memosView() {
       <div class="seg" role="group" aria-label="메모 상태"><button type="button" class="seg-b" data-mf="open" aria-pressed="${!f.done}">남은 메모 ${open.length}</button><button type="button" class="seg-b" data-mf="done" aria-pressed="${f.done}">다 고친 메모 ${done.length}</button></div>
       <div class="seg" role="group" aria-label="띠지 색"><button type="button" class="seg-b" data-mcolor="" aria-pressed="${!f.color}">모든 색</button>${FLAG_COLORS.map(([k, n]) => `<button type="button" class="seg-b" data-mcolor="${k}" aria-pressed="${f.color === k}">${n}</button>`).join('')}</div>
       <span class="spacer"></span>${state.canWrite ? `<button type="button" class="fl-b" data-flag="">${FLAG_ICON}새 메모</button>` : ''}</div>
-    ${list.length ? `<ul class="memo-list">${list.map(row).join('')}</ul>` : `<p class="empty">${state.memoDead ? '메모 저장소에 연결하지 못했습니다. 페이지를 다시 열어 주세요.' : f.done ? '다 고친 메모가 없습니다.' : state.memos.length && (f.color || qn) ? '조건에 맞는 메모가 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>' : '붙여 둔 메모가 없습니다. 장부나 문서 줄에 커서를 올리면 나오는 노란 띠지를 눌러 붙입니다.'}</p>`}`;
+    ${list.length ? `<ul class="memo-list">${list.map(row).join('')}</ul>` : `<p class="empty">${state.memoDead ? '메모 저장소에 연결하지 못했습니다. 페이지를 다시 열어 주세요.' : f.done ? '다 고친 메모가 없습니다.' : state.memos.length && (f.color || ws.length) ? '조건에 맞는 메모가 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>' : '붙여 둔 메모가 없습니다. 장부나 문서 줄에 커서를 올리면 나오는 노란 띠지를 눌러 붙입니다.'}</p>`}`;
 }
 
 // ── 화면 전환 ───────────────────────────────────────────────────────
@@ -2220,6 +2319,86 @@ function drawBody() {
   else if (state.view === 'depts') deptsView();
   else if (state.view === 'memos') memosView();
   else programView();
+}
+
+// ── 표 줄 갈아 끼우기 ───────────────────────────────────────────────
+// 표를 통째로 다시 쓰면 줄이 많을수록 느리다. 바뀐 줄만 새로 만들고 나머지 줄은 그대로 둔다.
+// bodies: [{ key, rows: [[줄 이름, HTML]] }]. 줄 HTML은 tr 하나이고, 뒤에 붙은 메모 줄(.memo-row)은 그 줄에 딸린 것으로 본다.
+function patchTable(table, head, bodies) {
+  const was = table._rows, trs = list => { const out = []; for (const tr of list) if (tr.classList.contains('memo-row') && out.length) out[out.length - 1].push(tr); else out.push([tr]); return out; };
+  if (!was || !table.tBodies.length) {
+    table.innerHTML = head + bodies.map(b => `<tbody>${b.rows.map(r => r[1]).join('')}</tbody>`).join('');
+    table._rows = { head, bodies: new Map(bodies.map((b, i) => { const el = table.tBodies[i], g = trs([...el.children]); return [b.key, { el, rows: new Map(b.rows.map((r, j) => [r[0], { h: r[1], els: g[j] || [] }])) }]; })) };
+    return;
+  }
+  if (was.head !== head) { const t = document.createElement('table'); t.innerHTML = head; if (table.tHead) table.tHead.replaceWith(t.tHead); was.head = head; }
+  const next = new Map();
+  let at = table.tBodies[0];
+  for (const b of bodies) {
+    const old = was.bodies.get(b.key) || { el: document.createElement('tbody'), rows: new Map() }, rows = new Map(), fresh = [];
+    for (const [k, h] of b.rows) { const o = old.rows.get(k); if (o && o.h === h && !rows.has(k)) rows.set(k, o); else { const n = { h, els: [] }; rows.set(k, n); fresh.push(n); } }
+    if (fresh.length) { const t = document.createElement('template'); t.innerHTML = `<table><tbody>${fresh.map(n => n.h).join('')}</tbody></table>`; const g = trs([...t.content.querySelector('tbody').children]); fresh.forEach((n, i) => { n.els = g[i] || []; }); }
+    const stay = new Set(); for (const r of rows.values()) for (const e of r.els) stay.add(e);
+    for (const e of [...old.el.children]) if (!stay.has(e)) e.remove();
+    let cur = old.el.firstChild;
+    for (const r of rows.values()) for (const e of r.els) { if (e === cur) cur = cur.nextSibling; else old.el.insertBefore(e, cur); }
+    next.set(b.key, { el: old.el, rows });
+  }
+  for (const [k, b] of was.bodies) if (!next.has(k)) b.el.remove();
+  at = table.tBodies[0] || null;
+  for (const b of next.values()) { if (b.el === at) at = at.nextElementSibling && at.nextElementSibling.tagName === 'TBODY' ? at.nextElementSibling : null; else table.insertBefore(b.el, at || table.tFoot || null); }
+  was.bodies = next;
+}
+
+// ── 보던 자리 기억 ──────────────────────────────────────────────────
+// 새로 고치거나 업무노트에 다녀와도 이 탭에서 보던 조건·펼친 칸·자리를 이어 본다. 탭을 닫으면 지워진다.
+const SEEN = 'jiphaeng-seen';
+function rememberSeen() {
+  if (window.__leaving) return;      // 이 기기에서 나가는 중이면 남기지 않는다
+  try {
+    const s = state, set = x => [...x];
+    s.pos[location.hash || '#overview'] = window.scrollY;
+    sessionStorage.setItem(SEEN, JSON.stringify({ v: 1, filters: s.filters, docFilter: s.docFilter, docShow: Math.min(s.docShow, 500), rc: s.rc, bc: Object.assign({}, s.bc, { open: set(s.bc.open) }), mf: s.mf,
+      open: set(s.open), closedAreas: set(s.closedAreas), checkMode: s.checkMode, checkOpen: set(s.checkOpen), ackShow: s.ackShow, fold: s.fold, planOpen: s.planOpen ? set(s.planOpen) : null, deptSel: s.deptSel, hist: s.hist.slice(-20), pos: s.pos }));
+  } catch (e) { /* 기억하지 못해도 쓰는 데 지장이 없다 */ }
+}
+function recallSeen() {
+  let o = null;
+  try { o = JSON.parse(sessionStorage.getItem(SEEN) || 'null'); } catch (e) { o = null; }
+  if (!o || o.v !== 1) return;
+  const like = (to, from) => { for (const k of Object.keys(to)) if (from && typeof from[k] === typeof to[k] && !(to[k] instanceof Set)) to[k] = from[k]; };
+  const arr = x => (Array.isArray(x) ? x.filter(v => typeof v === 'string') : []);
+  for (const k of ['filters', 'docFilter', 'rc', 'bc', 'mf', 'fold']) like(state[k], o[k]);
+  if (o.bc) state.bc.open = new Set(arr(o.bc.open));
+  if (Array.isArray(o.open)) { state.open = new Set(arr(o.open)); state.closedAreas = new Set(arr(o.closedAreas)); state.openSet = true; }
+  state.checkOpen = new Set(arr(o.checkOpen)); if (o.checkMode === 'prog') state.checkMode = 'prog'; state.ackShow = !!o.ackShow;
+  if (Array.isArray(o.planOpen)) state.planOpen = new Set(arr(o.planOpen));
+  if (o.docShow > state.docShow) state.docShow = Math.min(500, o.docShow | 0);
+  if (typeof o.deptSel === 'string') state.deptSel = o.deptSel;
+  state.hist = arr(o.hist); if (isObj(o.pos)) state.pos = o.pos;
+  state.backTo = Number(state.pos[location.hash || '#overview']) || 0;
+}
+
+// ── 점검에서 확인한 것 ──────────────────────────────────────────────
+// 「확인함」을 누른 내용은 목록과 건수에서 빠진다. 메모와 같은 저장 칸에 두어 함께 쓰는 사람에게도 보이고, 금액이나 내용이 바뀌면 다시 나온다.
+const ackOf = m => m && m.kind === 'ack' && Array.isArray(m.keys);
+function setAcks(list) {
+  state.ackDocs = list.filter(ackOf); state.acks = new Set();
+  for (const a of state.ackDocs) for (const k of a.keys) state.acks.add(k);
+}
+async function putAck(a) {
+  const data = Object.assign({}, a); delete data.id;
+  if (memoRemote()) await withRetry(() => (a.id ? caps.db.doc('memos/' + a.id) : caps.db.collection('memos').doc())[data.keys.length ? 'set' : 'delete'](data.keys.length ? data : undefined));
+  else { const id = a.id || 'local-' + (++state.localSeq); setAcks(state.ackDocs.filter(x => x.id !== id).concat(data.keys.length ? [Object.assign({ id }, data)] : [])); onMemosChanged(); }
+}
+async function ackKeys(keys, on) {
+  keys = [...new Set(keys)].filter(k => state.acks.has(k) !== on);
+  if (!keys.length) return;
+  try {
+    if (on) for (let i = 0; i < keys.length; i += 500) await putAck({ kind: 'ack', keys: keys.slice(i, i + 500), at: new Date().toISOString(), by: myName() });
+    else { const out = new Set(keys); for (const a of state.ackDocs.filter(a => a.keys.some(k => out.has(k)))) await putAck(Object.assign({}, a, { keys: a.keys.filter(k => !out.has(k)) })); }
+    toast(on ? `${keys.length}건을 확인한 것으로 옮겼습니다.` : `${keys.length}건을 다시 확인할 내용으로 돌렸습니다.`, null, on ? { label: '되돌리기', fn: () => ackKeys(keys, false) } : null);
+  } catch (e) { toast(writeError(e)); }
 }
 
 // ── 집행 현황 ───────────────────────────────────────────────────────
@@ -2286,7 +2465,7 @@ function overviewShell() {
   overviewBody();
 }
 function visiblePrograms(ignoreStage) {
-  const f = state.filters, q = f.q.trim(), qn = normText(q), qu = q.toUpperCase();
+  const f = state.filters, q = f.q.trim(), ws = findWords(q);
   return state.programs.filter(p => {
     const a = state.agg.get(p.code);
     if (f.area && p.area !== f.area) return false;
@@ -2294,7 +2473,7 @@ function visiblePrograms(ignoreStage) {
     if (f.onlyDocs && !a) return false;
     if (f.memo) return memosAt('p:' + p.code).length > 0 || LEVELS.some(l => memosAt('p:' + p[l.code]).length > 0);
     if (!f.zero && !q && p.budget === 0 && !a) return false;
-    if (q && !(p.code.startsWith(qu) || (qn && (p._n.includes(qn) || p._dept.includes(qn))))) return false;
+    if (ws.length && !progHit(p, ws)) return false;
     if (!ignoreStage && f.stage !== '' && String(a ? a.stage : 0) !== f.stage) return false;
     return true;
   });
@@ -2361,11 +2540,10 @@ function overviewBody() {
   renderBasis();
   const oc = $('#ovChecks');
   if (oc) {
-    const rank = { crit: 0, warn: 1, info: 2 };
-    const top = state.checks.slice().sort((a, b) => (rank[a.level] ?? 3) - (rank[b.level] ?? 3)).slice(0, 3);
+    const left = state.entries.filter(e => !state.acks.has(e.k)), top = left.slice().sort((a, b) => CHECK_RANK[a.level] - CHECK_RANK[b.level]).slice(0, 3);
     oc.hidden = $('#chkFold').hidden = !top.length;
-    $('#chkLine').innerHTML = `<b>${state.checks.length}건</b>`;
-    oc.innerHTML = top.length ? `<ul>${top.map(c => `<li>${c.code ? `<a href="#p-${esc(c.code)}">${esc(c.code)}</a>` : '<span>등록 문서</span>'}${esc(c.text)}</li>`).join('')}</ul><a class="more" href="#checks">${state.checks.length}건 모두 보기</a>` : '';
+    $('#chkLine').innerHTML = state.nAct ? `<b>${state.nAct}건</b>` : `<span class="muted">참고 ${state.nInfo}건</span>`;
+    oc.innerHTML = top.length ? `<ul>${top.map(c => `<li>${c.code ? `<a href="#p-${esc(c.code)}">${esc(c.code)}</a>` : '<span>등록 문서</span>'}${esc(c.text)}</li>`).join('')}</ul><a class="more" href="#checks">모두 보기${state.nInfo && state.nAct ? ` (참고 ${state.nInfo}건 더)` : ''}</a>` : '';
   }
   for (const b of document.querySelectorAll('.seg-b[data-area]')) b.setAttribute('aria-pressed', String(b.dataset.area === f.area));
 
@@ -2394,27 +2572,28 @@ function overviewBody() {
   const cells = (t, red) => `<td class="c-steps">${stepsHTML(t, true)}</td>
       <td class="num">${won(t.budget)}</td><td class="num${red && t.plan > t.budget ? ' neg' : ''}">${dash(t.plan)}</td><td class="num${red && t.req > t.budget ? ' neg' : ''}">${dash(t.req)}</td><td class="num${red && t.exp > t.budget ? ' neg' : ''}">${dash(t.exp)}</td>
       <td class="num${t.budget - t.exp < 0 ? ' neg' : ''}">${won(t.budget - t.exp)}</td><td class="c-bar">${barHTML(t.budget, t)}</td>`;
-  const draw = (ps, i) => {
+  const draw = (ps, i, out) => {
     const l = LEVELS[i], last = i === LEVELS.length - 1;
-    let h = '';
     for (const [code, sub] of bucket(ps, l.code)) {
       const t = totals(sub), open = isOpen(code), all = whole.get(code) || 0;
       const over = last ? 0 : [...bucket(sub, 'pCode').values()].filter(x => isOver(totals(x))).length;
-      h += `<tr class="grp lv-${l.key}" data-row="p:${esc(code)}"><th scope="row" class="has-fl"><button type="button" class="grp-btn" data-grp="${esc(code)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"></span><span class="code">${esc(code)}</span><span>${esc(sub[0][l.name])}</span><small>${all > sub.length ? `${all}개 중 ${sub.length}개` : `${sub.length}개`}${over ? `<span class="over">예산 넘음 ${over}</span>` : ''}</small></button>${flagBtn('p:' + code)}</th>${cells(t, last)}</tr>${flagRows('p:' + code, 8)}`;
-      if (open) h += last ? sub.map(progRowHTML).join('') : draw(sub, i + 1);
+      out.push(['g:' + code, `<tr class="grp lv-${l.key}" data-row="p:${esc(code)}"><th scope="row" class="has-fl"><button type="button" class="grp-btn" data-grp="${esc(code)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"></span><span class="code">${esc(code)}</span><span>${esc(sub[0][l.name])}</span><small>${all > sub.length ? `${all}개 중 ${sub.length}개` : `${sub.length}개`}${over ? `<span class="over">예산 넘음 ${over}</span>` : ''}</small></button>${flagBtn('p:' + code)}</th>${cells(t, last)}</tr>${flagRows('p:' + code, 8)}`]);
+      if (!open) continue;
+      if (last) for (const p of sub) out.push(['p:' + p.code, progRowHTML(p)]); else draw(sub, i + 1, out);
     }
-    return h;
   };
 
-  let html = ledgerHeadHTML();
+  const bodies = [];
   if (!list.length) {
-    html += `<tbody><tr><td colspan="8" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : '조건에 맞는 프로그램이 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>'}</td></tr></tbody>`;
+    bodies.push({ key: 'none', rows: [['none', `<tr><td colspan="8" class="empty">${state.loadError ? '프로그램 목록을 불러오지 못했습니다.' : '조건에 맞는 프로그램이 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>'}</td></tr>`]] });
   }
   for (const [area, ps] of bucket(list, 'area')) {
     const aOpen = forceOpen || !state.closedAreas.has(area);
-    html += `<tbody><tr class="area-row"><th scope="rowgroup"><button type="button" class="grp-btn area-btn" data-area-grp="${esc(area)}" aria-expanded="${aOpen}"><span class="chev" aria-hidden="true"></span><span>${esc(area || '영역 미지정')}</span><small>${ps.length}개</small></button></th>${cells(totals(ps), false)}</tr>${aOpen ? draw(ps, 0) : ''}</tbody>`;
+    const rows = [['a:' + area, `<tr class="area-row"><th scope="rowgroup"><button type="button" class="grp-btn area-btn" data-area-grp="${esc(area)}" aria-expanded="${aOpen}"><span class="chev" aria-hidden="true"></span><span>${esc(area || '영역 미지정')}</span><small>${ps.length}개</small></button></th>${cells(totals(ps), false)}</tr>`]];
+    if (aOpen) draw(ps, 0, rows);
+    bodies.push({ key: 'a:' + area, rows });
   }
-  $('#ledger').innerHTML = html;
+  patchTable($('#ledger'), ledgerHeadHTML(), bodies);
 }
 
 // ── 프로그램 상세 ───────────────────────────────────────────────────
@@ -2429,15 +2608,15 @@ function docRowHTML(d, withProgram, pick) {
   const p = state.byCode.get(d.programCode);
   const items = (d.items || []).map(i => i.name).filter(Boolean).join(', ');
   return `<tr class="click" data-doc="${esc(d.id)}" data-row="d:${esc(d.id)}" tabindex="0">
-    ${pick ? `<td class="x"><input type="checkbox" class="doc-chk" id="chk-${esc(d.id)}" data-chk="${esc(d.id)}" aria-label="이 문서 선택"${state.docSel.has(d.id) ? ' checked' : ''}></td>` : ''}
-    <td class="num" style="text-align:left;white-space:nowrap">${esc(d.date || '–')}</td>
-    <td><span class="tag s${STAGE_NO[d.type] || 1}">${esc(t.short)}</span></td>
-    ${withProgram ? `<td>${p ? `<span class="d-prog"><span class="code">${esc(p.code)}</span><span>${esc(p.name)}</span></span>` : '<span class="neg">미지정</span>'}</td>` : ''}
-    <td class="has-fl">${flagBtn('d:' + d.id)}${esc(d.title || '(제목 없음)')}${planMark(d)}${d.vendor ? `<br><span class="muted sm-text">${esc(d.vendor)}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
-    <td><span class="d-items" title="${esc(items)}">${esc(items || '–')}</span></td>
-    <td class="num">${won(d.amount)}</td>
-    <td class="c-dept">${esc(d.dept || '')}</td>
-    ${state.canWrite ? `<td class="x"><button type="button" class="btn sm danger" data-del="${esc(d.id)}">삭제</button></td>` : ''}</tr>${flagRows('d:' + d.id, 6 + (withProgram ? 1 : 0) + (pick ? 1 : 0) + (state.canWrite ? 1 : 0))}`;
+    ${pick ? `<td class="x k-chk"><input type="checkbox" class="doc-chk" id="chk-${esc(d.id)}" data-chk="${esc(d.id)}" aria-label="이 문서 선택"></td>` : ''}
+    <td class="k-date">${esc(d.date || '–')}</td>
+    <td class="k-tag"><span class="tag s${STAGE_NO[d.type] || 1}">${esc(t.short)}</span></td>
+    ${withProgram ? `<td class="k-prog">${p ? `<span class="d-prog"><span class="code">${esc(p.code)}</span><span>${esc(p.name)}</span></span>` : '<span class="neg">미지정</span>'}</td>` : ''}
+    <td class="k-title has-fl">${flagBtn('d:' + d.id)}${esc(d.title || '(제목 없음)')}${planMark(d)}${d.vendor ? `<br><span class="muted sm-text">${esc(d.vendor)}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
+    <td class="k-items"><span class="d-items" title="${esc(items)}">${esc(items || '–')}</span></td>
+    <td class="num k-amt">${won(d.amount)}</td>
+    <td class="c-dept k-dept">${esc(d.dept || '')}</td>
+    ${state.canWrite ? `<td class="x k-del"><button type="button" class="btn sm danger" data-del="${esc(d.id)}">삭제</button></td>` : ''}</tr>${flagRows('d:' + d.id, 6 + (withProgram ? 1 : 0) + (pick ? 1 : 0) + (state.canWrite ? 1 : 0))}`;
 }
 const byDateDesc = (a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
 // 프로그램 한 건의 네 단계를 크게 보여 준다.
@@ -2465,7 +2644,9 @@ function programView() {
   if (!p) { location.hash = '#overview'; return; }
   const a = state.agg.get(p.code) || ZERO;
   const ir = itemRows(p, state.agg.get(p.code));
-  const checks = state.checks.filter(c => c.code === p.code).concat(state.notes.filter(c => c.code === p.code));
+  const checks = state.entries.filter(e => e.code === p.code && (e.main || e.kind === 'note'));
+  const ring = visiblePrograms(false), at = ring.indexOf(p), seq = at < 0 ? state.programs : ring, i = seq.indexOf(p);
+  const step = (q, side) => (q ? `<a class="btn sm ghost" href="#p-${esc(q.code)}" title="${esc(q.name)}" data-m="${side < 0 ? '‹' : '›'}" aria-label="${side < 0 ? '앞' : '다음'} 프로그램 ${esc(q.code)} ${esc(q.name)}">${side < 0 ? '‹ 앞' : '다음 ›'}<span class="code">${esc(q.code)}</span></a>` : '');
   const t = { budget: p.budget, carry: p.carry, cur: p.cur, plan: a.plan, req: a.req, exp: a.exp, nReport: a.nReport, nNotice: a.nNotice, nPlan: a.nPlan, nReq: a.nReq, nExp: a.nExp, n: 1 };
   const basisText = ir.basis === 'list' ? '기준 예산은 프로그램 목록의 예산 항목입니다.' : ir.basis === 'plan' ? '목록에 항목별 예산이 없어, 등록한 추진계획 문서의 예산을 기준으로 삼았습니다.' : '항목별 기준 예산이 없어 잔액은 계산하지 않았습니다. 추진계획 문서를 등록하면 채워집니다.';
   const tot = ir.rows.reduce((s, r) => ({ list: s.list + r.list, plan: s.plan + r.plan, req: s.req + r.req, exp: s.exp + r.exp }), { list: 0, plan: 0, req: 0, exp: 0 });
@@ -2483,14 +2664,15 @@ function programView() {
       </div>
     </section>
     <div class="flags">${flagsHTML('p:' + p.code)}</div>
-    <section class="sec">
+    <nav class="pjump" aria-label="이 화면에서 바로 가기"><span class="seg pjump-in"><button type="button" class="seg-b" data-jump="secFlow">단계</button><button type="button" class="seg-b" data-jump="secItems">예산</button><button type="button" class="seg-b" data-jump="planSec">계획서</button><button type="button" class="seg-b" data-jump="secDocs">문서 ${docs.length}</button></span><span class="pjump-n">${step(seq[i - 1], -1)}${step(seq[i + 1], 1)}</span></nav>
+    <section class="sec" id="secFlow">
       <h3>진행 단계</h3>
       ${flowHTML(a)}
       <ul class="flow-notes">${flowNotes(a).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
     </section>
     <section class="sum" aria-label="이 프로그램 요약">${sumHTML(t, '이 프로그램').replace(' · 프로그램 1개', '')}</section>
-    ${checks.length ? `<section class="card"><ul class="chk-list">${checks.map(c => `<li class="${c.level}"><div class="w">${esc(c.text)}</div></li>`).join('')}</ul></section>` : ''}
-    <section class="sec">
+    ${checks.length ? `<section class="card"><ul class="chk-list">${checks.map(c => { const ok = state.acks.has(c.k); return `<li class="${ok ? 'info' : c.level}"><div class="w">${esc(c.text)}${ok ? ' <span class="pill muted-pill">확인함</span>' : ''}</div>${state.canWrite ? `<button type="button" class="btn sm ghost" data-${ok ? 'unack' : 'ack'}="${c.k}">${ok ? '되돌리기' : '확인함'}</button>` : ''}</li>`; }).join('')}</ul></section>` : ''}
+    <section class="sec" id="secItems">
       <h3>예산 항목별</h3>
       ${ir.rows.length ? `<div class="table-wrap"><table class="plain">
         <thead><tr><th scope="col">예산 항목</th><th scope="col" class="num">목록 예산</th><th scope="col" class="num">계획</th><th scope="col" class="num">청구</th><th scope="col" class="num">지출</th><th scope="col" class="num">잔액</th><th scope="col">집행률</th></tr></thead>
@@ -2502,9 +2684,9 @@ function programView() {
     </section>
     ${planSectionHTML(p)}
     ${linkSectionHTML(p.code)}
-    <section class="sec">
+    <section class="sec" id="secDocs">
       <h3>등록 문서 ${docs.length}건</h3>
-      ${docs.length ? `<div class="table-wrap"><table class="plain"><thead><tr><th scope="col">일자</th><th scope="col">단계</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${state.canWrite ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead><tbody>${docs.map(d => docRowHTML(d, false, false)).join('')}</tbody></table></div>`
+      ${docs.length ? `<div class="table-wrap"><table class="plain dcard"><thead><tr><th scope="col">일자</th><th scope="col">단계</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${state.canWrite ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead><tbody>${docs.map(d => docRowHTML(d, false, false)).join('')}</tbody></table></div>`
         : `<div class="card empty">이 프로그램으로 등록한 문서가 없습니다.${state.canWrite ? ' 위에서 캡처나 PDF를 올리면 여기에 쌓입니다.' : ''}</div>`}
     </section>`;
   if (!state.plan && !state.planNone && !state.planFail) ensurePlan();
@@ -2512,6 +2694,9 @@ function programView() {
 
 // ── 자율혁신계획에 적힌 내용 ────────────────────────────────────────
 const PLAN_MONTHS = ['3~5월', '6~8월', '9~11월', '12~2월'];
+const PLAN_BOXES = ['goal', 'kpi', 'plan', 'ev', 'loop', 'need', 'base', 'done', 'who', 'eff', 'tri', 'next'];
+// 어느 칸을 펼쳐 두었는지는 다른 세부 프로그램으로 넘어가도 그대로 둔다. 휴대폰에서는 목표만 펼친 채로 시작한다.
+function planOpen() { return state.planOpen || (state.planOpen = new Set(matchMedia('(max-width:560px)').matches ? ['goal'] : ['goal', 'kpi', 'plan'])); }
 function ensurePlan() {
   if (state.plan || state.planWait) return state.planWait || Promise.resolve(state.plan);
   state.planFail = false;
@@ -2532,30 +2717,39 @@ function planSectionHTML(p) {
   const li = (x, tag) => `<li><span class="pl-x">${tag ? `<b>${tag}</b> ` : ''}${esc(x.x)}</span><span class="pl-n n${x.near}">${PLAN_NEAR[x.near]}</span><span class="pl-p">${x.p}쪽</span>${x.w ? `<span class="pl-w">${esc(x.w)}</span>` : ''}</li>`;
   const ul = rows => `<ul class="pl">${rows.join('')}</ul>`;
   const copy = (part, label) => `<button type="button" class="btn sm ghost" data-plan-copy="${part}" aria-label="${label} 복사">복사</button>`;
-  const box = (part, title, body, open) => body ? `<details class="pl-box"${open ? ' open' : ''}><summary><span class="pl-t">${title}</span></summary><div class="pl-in">${copy(part, title)}${body}</div></details>` : '';
+  const opened = planOpen();
+  const box = (key, title, body, part) => body ? `<details class="pl-box" data-key="pl-${key}"${opened.has(key) ? ' open' : ''}><summary><span class="pl-t">${title}</span></summary><div class="pl-in">${part === '' ? '' : copy(part || key, title)}${body}</div></details>` : '';
   const q = `<ol class="pl-q" aria-label="계획서의 추진 시기">${[1, 2, 3, 4].map(n => `<li class="${v.q.includes(n) ? 'on' : ''}"><b>${n}Q</b><span>${PLAN_MONTHS[n - 1]}</span></li>`).join('')}</ol>`;
   const kpi = v.kpis.map(k => `<div class="pl-k"><p><b>${esc(k.n)}</b> <span class="muted">${esc(k.whole.n)}</span></p>
       <p class="pl-kn"><span>1차년도 실적 <b>${planNum(k.y[1])}</b></span><span>2차년도 목표 <b class="hot">${planNum(k.y[2])}</b></span><span>3차년도 목표 <b>${planNum(k.y[3])}</b></span></p>
       ${k.w ? `<p class="pl-w">${esc(k.w)}</p>` : ''}
       ${k.s.length > 1 || (k.s[0] && k.s[0][0] !== k.n) ? `<ul class="pl-s">${k.s.map(s => `<li><span>${esc(s[0])}</span><span>1차년도 목표 ${s[1]} · 실적 ${s[2]} · 달성도 ${s[3]}%</span></li>`).join('')}</ul>` : ''}
       ${k.f ? `<p class="muted sm-text">산식: ${esc(k.f)}</p>` : ''}</div>`).join('');
+  const ways = planWays(v).map(w => `<p class="muted sm-text">달성 전략(${esc(w.n)}, ${w.p}쪽): ${esc(w.x)}</p>`).join('');
   const goals = [...g('goal').map(x => li(x, '정량')), ...g('aim').map(x => li(x, '정성'))];
-  const loop = [...g('bad').map(x => li(x, '문제')), ...g('fix').map(x => li(x, '개선')), ...g('say').map(x => li(x, '연차평가')), ...g('loop').map(x => li(x, '환류계획'))];
+  const tri = [...g('tri').map(x => li(x, '정량')), ...g('trq').map(x => li(x, '정성'))];
+  const todo = [...g('step').map(x => li(x, '올해 단계')), ...g('plan').map(x => li(x)), ...g('how').map(x => li(x, '추진방법')), ...g('talk').map(x => li(x, `의견수렴(${esc(x.e)})`))];
+  const done = [...g('res1').map(x => li(x, '계획 대비 실적')), ...g('done').map(x => li(x))];
+  const loop = [...g('bad').map(x => li(x, '문제')), ...g('fix').map(x => li(x, '개선')), ...g('say').map(x => li(x, '연차평가')), ...g('loop').map(x => li(x, '환류계획')), ...g('chg').map(x => li(x, '과제 변경 사유'))];
   const back = [...g('base').map(x => li(x, '발전계획')), ...g('aimd').map(x => li(x, '사업목표')), ...g('kpis').map(x => li(x, '성과지표')), ...g('intro').map(x => li(x, '추진개요'))];
-  const who = [...g('org').map(x => li({ ...x, x: `${x.x} : ${x.e}` }, '담당')), ...g('bud').map(x => li({ ...x, x: `${x.x}${x.e === '-' ? ' : 금액 없음' : ` : ${x.e}천원`}` }, '예산')), ...g('rule').map(x => li(x, '제도')), ...g('link').map(x => li(x, '타 사업 연계')), ...g('res').map(x => li(x, '자원'))];
-  return `${head(`<span class="muted sm-text">인쇄 ${v.from}~${v.to}쪽 · 세부 프로그램 표 ${v.page}쪽</span><button type="button" class="btn sm primary" data-plan-copy="">추진계획서에 붙여넣기용 복사</button>`)}
+  const who = [...g('org').map(x => li({ ...x, x: `${x.x} : ${x.e}${x.m ? ` (${x.m})` : ''}` }, '담당')), ...g('bud').map(x => li({ ...x, x: `${x.x}${x.e === '-' ? ' : 금액 없음' : ` : ${x.e}천원`}` }, '예산')), ...g('rule').map(x => li(x, '제도')), ...g('link').map(x => li(x, '타 사업 연계')), ...g('res').map(x => li(x, '자원'))];
+  const ev = v.kpis.flatMap(k => (k.ev || []).map(e => `<li><p><b>${esc(e[0])}</b> <span class="muted">${esc(k.n)}</span></p><p>${esc(e[2])}</p><p class="muted sm-text">모을 내용: ${esc(e[1])}</p><p class="pl-kn"><span>${esc(e[3])}</span><span>${esc(e[4])}</span><span class="muted">${e[5]}쪽</span></p></li>`));
+  const allOpen = PLAN_BOXES.every(k => opened.has(k));
+  return `${head(`<span class="muted sm-text">인쇄 ${v.from}~${v.to}쪽 · 세부 프로그램 표 ${v.page}쪽</span><button type="button" class="btn sm ghost" data-plan-all>${allOpen ? '모두 접기' : '모두 펼치기'}</button><button type="button" class="btn sm primary" data-plan-copy="">추진계획서에 붙여넣기용 복사</button>`)}
     <div class="card plan-card">
       ${q}
-      ${box('goal', '2차년도 목표', (goals.length ? ul(goals) : '') + (g('goal').length ? '' : '<p class="muted">계획서에 이 프로그램을 따로 가리키는 정량 목표가 없습니다.</p>'), true)}
-      ${box('kpi', '연계 성과지표', kpi, true)}
-      ${box('plan', '2차년도 추진 내용과 방법', ul([...g('plan').map(x => li(x)), ...g('how').map(x => li(x, '추진방법'))]), true)}
-      ${box('loop', '1차년도 평가와 반영할 점', loop.length ? ul(loop) : '', false)}
-      ${box('need', '추진 배경과 필요성', g('need').length ? ul(g('need').map(x => li(x))) : '', false)}
-      ${box('base', '추진 근거', ul(back), false)}
-      ${box('done', '1차년도 추진실적', g('done').length ? ul(g('done').map(x => li(x))) : '', false)}
-      ${who.length ? `<details class="pl-box"><summary><span class="pl-t">담당·예산·제도·자원</span></summary><div class="pl-in">${ul(who)}</div></details>` : ''}
-      ${box('eff', '기대효과', ul([...g('eff').map(x => li(x, '양적')), ...g('efq').map(x => li(x, '질적'))]), false)}
-      ${g('next').length ? `<details class="pl-box"><summary><span class="pl-t">3차년도 방향</span></summary><div class="pl-in">${ul(g('next').map(x => li(x)))}</div></details>` : ''}
+      ${box('goal', '2차년도 목표', (goals.length ? ul(goals) : '') + (g('goal').length ? '' : '<p class="muted">계획서에 이 프로그램을 따로 가리키는 정량 목표가 없습니다.</p>'))}
+      ${box('kpi', '연계 성과지표', kpi + ways)}
+      ${box('plan', '2차년도 추진 내용과 방법', ul(todo))}
+      ${box('ev', '성과지표 증빙 자료', ev.length ? `<ul class="pl-ev">${ev.join('')}</ul>` : '')}
+      ${box('loop', '1차년도 평가와 반영할 점', loop.length ? ul(loop) : '')}
+      ${box('need', '추진 배경과 필요성', g('need').length ? ul(g('need').map(x => li(x))) : '')}
+      ${box('base', '추진 근거', ul(back))}
+      ${box('done', '1차년도 추진실적', done.length ? ul(done) : '')}
+      ${box('who', '담당·예산·제도·자원', who.length ? ul(who) : '', '')}
+      ${box('eff', '기대효과', ul([...g('eff').map(x => li(x, '양적')), ...g('efq').map(x => li(x, '질적'))]))}
+      ${box('tri', '3개년 목표와 기대성과', tri.length ? ul(tri) : '')}
+      ${box('next', '3차년도 방향', g('next').length ? ul(g('next').map(x => li(x))) : '', '')}
     </div>
     <p class="foot">${esc(v.src)}의 문장을 옮겼습니다. 계획서는 목표를 대부분 세부내용 단위로 적어 두어, 어느 세부과제·프로그램에 해당하는지는 내용을 보고 이었습니다. 꼬리표가 「세부과제」·「세부내용 공통」인 목표는 여러 프로그램이 함께 이루는 값입니다. 분기 옆의 달은 사업연도(3월~다음 해 2월)를 넷으로 나눈 것입니다.</p></section>`;
 }
@@ -2710,13 +2904,13 @@ function receiptsBody() {
   const box = $('#rcTable');
   if (!box) return;
   if (!state.docsLoaded) { $('#rcTiles').innerHTML = '<span class="pipe-k">세부 프로그램별 접수 현황</span>'; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
-  const f = state.rc, qn = normText(f.q), qu = f.q.trim().toUpperCase();
+  const f = state.rc, ws = findWords(f.q);
   for (const b of document.querySelectorAll('#view [data-rarea]')) b.setAttribute('aria-pressed', String(b.dataset.rarea === f.area));
   const rows = state.programs.filter(p => {
     if (f.area && p.area !== f.area) return false;
     if (f.dept && !p._depts.includes(f.dept)) return false;
-    if (!f.zero && !qu && p.budget === 0 && !state.agg.has(p.code)) return false;
-    return !qu || p.code.startsWith(qu) || (qn && (p._n.includes(qn) || p._dept.includes(qn)));
+    if (!f.zero && !ws.length && p.budget === 0 && !state.agg.has(p.code)) return false;
+    return progHit(p, ws);
   }).map(p => ({ p, r: receiptOf((state.agg.get(p.code) || ZERO).docs) }));
   const got = (l, k) => l.filter(x => x.r.slots[k].n).length;
   const tile = (key, label, big, small, share) => `<button type="button" class="pipe-b" data-miss="${key}" aria-pressed="${f.miss === key}"><span>${label}</span><b>${big}${small ? `<small>${small}</small>` : ''}</b>${share == null ? '' : `<span class="rc-bar" aria-hidden="true"><i style="width:${share}%"></i></span>`}</button>`;
@@ -2783,12 +2977,12 @@ function changesBody() {
   const box = $('#bcTable');
   if (!box) return;
   if (!state.docsLoaded) { $('#bcTiles').innerHTML = '<span class="pipe-k">예산이 바뀐 세부 프로그램</span>'; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
-  const f = state.bc, qn = normText(f.q), qu = f.q.trim().toUpperCase();
+  const f = state.bc, ws = findWords(f.q);
   for (const b of document.querySelectorAll('#view [data-barea]')) b.setAttribute('aria-pressed', String(b.dataset.barea === f.area));
   const found = state.programs.filter(p => {
     if (f.area && p.area !== f.area) return false;
     if (f.dept && !p._depts.includes(f.dept)) return false;
-    return !qu || p.code.startsWith(qu) || (qn && (p._n.includes(qn) || p._dept.includes(qn)));
+    return progHit(p, ws);
   }).map(p => ({ p, a: state.agg.get(p.code) })).filter(x => x.a).map(x => Object.assign(x, { c: budgetChange(x.a.docs) })).filter(x => x.c);
   const same = found.filter(x => x.c.kind === 'same'), rows = found.filter(x => x.c.kind !== 'same');
   const is = (x, k) => !k || (k === 'off' ? x.c.now !== x.p.budget : x.c.kind === k);
@@ -2824,6 +3018,9 @@ function changesBody() {
 }
 
 // ── 등록 문서 ───────────────────────────────────────────────────────
+const DOC_PAGE = 100;
+const DOC_SORT = { '': byDateDesc, old: (a, b) => byDateDesc(b, a), big: (a, b) => toInt(b.amount) - toInt(a.amount) || byDateDesc(a, b), prog: (a, b) => String(a.programCode || 'zz').localeCompare(String(b.programCode || 'zz'), 'ko', { numeric: true }) || byDateDesc(a, b) };
+const docDept = d => String(d.dept || '').trim();
 function documentsShell() {
   const f = state.docFilter;
   $('#view').innerHTML = `
@@ -2831,43 +3028,63 @@ function documentsShell() {
       <div class="seg" role="group" aria-label="문서 종류">
         ${[['', '전체'], ['report', '계획 보고'], ['notice', '계획 알림'], ['request', '사업비 청구'], ['expense', '지출결의서'], ['result', '결과보고']].map(([v, l]) => `<button type="button" class="seg-b" data-dtype="${v}" aria-pressed="${f.type === v}">${l}</button>`).join('')}
       </div>
+      <select class="in sm" id="dDept" aria-label="부서"></select>
+      <select class="in sm" id="dSort" aria-label="차례">${[['', '최근 날짜부터'], ['old', '오래된 날짜부터'], ['big', '금액 큰 것부터'], ['prog', '프로그램 차례로']].map(([v, l]) => `<option value="${v}"${f.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <label class="chk" for="dWait"><input type="checkbox" id="dWait"> 지출결의 안 된 청구만</label>
     </div>
+    <div class="doc-bar"><p class="doc-sum" id="docSum" aria-live="polite"></p><span class="doc-pick" id="docBar"></span></div>
     <div id="docBody"></div>`;
   documentsBody();
 }
+let docEye = null;
 function documentsBody() {
   showClear();
   const box = $('#docBody');
   if (!box) return;
-  const f = state.docFilter, qn = normText(f.q);
+  const f = state.docFilter, ws = findWords(f.q), sum = $('#docSum');
   for (const b of document.querySelectorAll('.seg-b[data-dtype]')) b.setAttribute('aria-pressed', String(b.dataset.dtype === f.type));
-  const list = state.docs.filter(d => {
-    if (f.type && d.type !== f.type) return false;
-    if (!qn) return true;
-    const p = state.byCode.get(d.programCode);
-    return normText([d.title, d.dept, d.vendor, d.docNo, d.programCode, p ? p.name : '', d.batch].join(' ')).includes(qn);
-  }).sort(byDateDesc);
-  if (!state.docsLoaded) { box.innerHTML = '<div class="card empty">등록 문서를 불러오는 중입니다.</div>'; return; }
+  $('#dWait').checked = f.wait;
+  if (!state.docsLoaded) { sum.textContent = ''; box.innerHTML = '<div class="card empty">등록 문서를 불러오는 중입니다.</div>'; return; }
+  const depts = new Map();
+  for (const d of state.docs) { const k = docDept(d); if (k) depts.set(k, (depts.get(k) || 0) + 1); }
+  if (f.dept && !depts.has(f.dept)) f.dept = '';
+  const opts = '<option value="">부서 전체</option>' + [...depts].sort((a, b) => a[0].localeCompare(b[0], 'ko')).map(([d, n]) => `<option value="${esc(d)}">${esc(d)} (${n})</option>`).join('');
+  const sel = $('#dDept');
+  if (sel._opts !== opts) { sel.innerHTML = opts; sel._opts = opts; }
+  sel.value = f.dept;
+  const hay = d => { let h = state.docHay.get(d); if (!h) { h = docHay(d, state.byCode.get(d.programCode)); state.docHay.set(d, h); } return h; };
+  const waiting = d => { const i = d.type === 'request' && state.links.byReq.get(d.id); return !!i && i.status !== 'done'; };
+  const list = state.docs.filter(d => (!f.type || d.type === f.type) && (!f.dept || docDept(d) === f.dept) && (!f.wait || waiting(d)) && (!ws.length || hasWords(hay(d).text, ws, hay(d).won))).sort(DOC_SORT[f.sort] || byDateDesc);
   if (!list.length) {
+    sum.textContent = ''; $('#docBar').innerHTML = '';
     box.innerHTML = `<div class="card empty">${state.docs.length ? '조건에 맞는 문서가 없습니다.<br><button type="button" class="btn" data-clear>조건 지우기</button>' : ('아직 등록한 문서가 없습니다.' + (state.canWrite ? ' 위에서 결재 화면 캡처나 PDF를 올려 보세요.' : ''))}</div>`;
     return;
   }
-  const sum = list.reduce((s, d) => s + toInt(d.amount), 0);
+  // 종류가 섞이면 같은 돈이 계획·청구·지출로 거듭 더해지므로, 한 종류만 볼 때 합계를 적는다.
+  const one = f.type || (list.every(d => d.type === list[0].type) ? list[0].type : '');
+  const total = list.reduce((s, d) => s + toInt(d.amount), 0), open = f.wait ? list.reduce((s, d) => s + Math.min(toInt(d.amount), Math.max(0, state.links.byReq.get(d.id).left)), 0) : total;
+  sum.innerHTML = `<b>${won(list.length)}건</b>${one ? ` · 합계 <b>${won(total)}원</b>` : ''}${open < total ? ` · 그중 지출결의 전 <b>${won(open)}원</b>` : ''}`;
   const ids = new Set(list.map(d => d.id));
   for (const id of [...state.docSel]) if (!ids.has(id)) state.docSel.delete(id);
   const w = state.canWrite, shown = list.slice(0, state.docShow), rest = list.length - shown.length;
   state.docIds = list.map(d => d.id);
-  box.innerHTML = `${w ? '<div class="q-actions doc-bar" id="docBar"></div>' : ''}<div class="table-wrap"><table class="plain docs"><colgroup>${w ? '<col style="width:46px">' : ''}<col style="width:104px"><col style="width:66px"><col style="width:23%"><col><col style="width:112px"><col style="width:106px"><col style="width:118px">${w ? '<col style="width:82px">' : ''}</colgroup>
-    <thead><tr>${w ? `<th scope="col" class="x"><input type="checkbox" id="chkAll" aria-label="찾은 문서 모두 선택"></th>` : ''}<th scope="col">일자</th><th scope="col">종류</th><th scope="col">세부 프로그램</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${w ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead>
-    <tbody>${shown.map(d => docRowHTML(d, true, w)).join('')}</tbody>
-    ${f.type ? `<tfoot><tr><td colspan="${w ? 6 : 5}">${list.length}건 합계</td><td class="num">${won(sum)}</td><td${w ? ' colspan="2"' : ''}></td></tr></tfoot>` : ''}
-  </table>${rest ? `<div class="more-row"><button type="button" class="btn" id="docMore">${Math.min(rest, 300)}건 더 보기 (${won(shown.length)} / ${won(list.length)})</button></div>` : ''}</div><p class="foot" style="margin-top:8px">줄을 누르면 올린 원본과 함께 내용을 고칠 수 있습니다. 지운 문서는 바로 뜨는 알림의 「되돌리기」로 살릴 수 있습니다.</p>`;
+  if (!$('#docTable')) box.innerHTML = `<div class="table-wrap"><table class="plain docs dcard" id="docTable"></table><div class="more-row" id="docRest" hidden><button type="button" class="btn" id="docMore"></button></div></div><p class="foot" style="margin-top:8px">줄을 누르면 올린 원본과 함께 내용을 고칠 수 있습니다. 지운 문서는 바로 뜨는 알림의 「되돌리기」로 살릴 수 있습니다.</p>`;
+  const head = `<colgroup>${w ? '<col style="width:46px">' : ''}<col style="width:104px"><col style="width:66px"><col style="width:23%"><col><col style="width:112px"><col style="width:106px"><col style="width:118px">${w ? '<col style="width:82px">' : ''}</colgroup><thead><tr>${w ? `<th scope="col" class="x"><input type="checkbox" id="chkAll" aria-label="찾은 문서 모두 선택"></th>` : ''}<th scope="col">일자</th><th scope="col">종류</th><th scope="col">세부 프로그램</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${w ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead>`;
+  patchTable($('#docTable'), head, [{ key: 'docs', rows: shown.map(d => [d.id, docRowHTML(d, true, w)]) }]);
+  const more = $('#docRest');
+  more.hidden = !rest;
+  $('#docMore').textContent = `더 보기 (${won(shown.length)} / ${won(list.length)})`;
+  // 끝 가까이 내려가면 이어서 그린다.
+  if (docEye) docEye.disconnect();
+  if (rest && 'IntersectionObserver' in window) { docEye = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && more.isConnected) { state.docShow += DOC_PAGE; documentsBody(); } }, { rootMargin: '900px 0px' }); docEye.observe(more); }
   docBar();
 }
 // 고른 문서 수와 단추만 바꾼다. 문서가 수백 건이라 고를 때마다 표를 다시 그리면 느리다.
 function docBar() {
   const el = $('#docBar'), all = $('#chkAll'), n = state.docSel.size;
-  if (el) el.innerHTML = `<span class="muted sm-text">${n ? won(n) + '건 선택' : '지울 문서를 왼쪽 칸에서 고르거나, 줄 끝의 삭제를 누르세요.'}</span>${n ? '<button type="button" class="btn sm danger" id="delSel">선택한 문서 삭제</button><button type="button" class="btn sm ghost" id="clearSel">선택 풀기</button>' : ''}`;
+  const total = n ? state.docs.reduce((s, d) => s + (state.docSel.has(d.id) ? toInt(d.amount) : 0), 0) : 0;
+  if (el && !state.canWrite) el.innerHTML = '';
+  else if (el) el.innerHTML = `<span class="sm-text${n ? '' : ' muted not-m'}">${n ? `<b>${won(n)}건 선택 · ${won(total)}원</b>` : '문서를 고르면 금액을 더해 보거나 한꺼번에 지울 수 있습니다.'}</span>${n ? '<button type="button" class="btn sm danger" id="delSel">선택한 문서 삭제</button><button type="button" class="btn sm ghost" id="clearSel">선택 풀기</button>' : '<button type="button" class="btn sm ghost only-m" id="selAll">찾은 문서 모두 고르기</button>'}`;
   if (all) { all.checked = n > 0 && n === state.docIds.length; all.indeterminate = n > 0 && n < state.docIds.length; }
   for (const c of document.querySelectorAll('.doc-chk')) c.checked = state.docSel.has(c.dataset.chk);
 }
@@ -2893,20 +3110,23 @@ const CHECK_KINDS = [
 const CHECK_RANK = { crit: 0, warn: 1, info: 2 };
 function checkEntries() {
   const out = [];
+  const key = (...a) => strHash(a.join('|'));
   const doc = (id, t) => `<button type="button" class="btn sm" data-open-doc="${esc(id)}">${t}</button>`;
   for (const c of state.checks) {
     const k = CHECK_KINDS.find(x => x.test && x.test(c.text)) || CHECK_KINDS[CHECK_KINDS.length - 1];
-    out.push({ kind: k.key, level: c.level, code: c.code || '', text: c.text, detail: c.code ? '' : (c.sub || ''), doc: c.docId ? doc(c.docId, '문서 열기') : '' });
+    out.push({ k: key('c', k.key, c.code, c.docId, c.text), main: true, kind: k.key, level: c.level, code: c.code || '', text: c.text, detail: c.code ? '' : (c.sub || ''), doc: c.docId ? doc(c.docId, '문서 열기') : '' });
   }
   const waiting = state.links.reqs.filter(i => i.status !== 'done').sort((a, b) => (b.overdue - a.overdue) || ((b.days || 0) - (a.days || 0)));
-  for (const i of waiting) out.push({ kind: 'wait', level: i.overdue ? 'warn' : 'info', code: i.doc.programCode || '', text: `${reqStatus(i).text}, 청구 ${won(i.doc.amount)}원${i.spent ? ` 중 지출결의 ${won(i.spent)}원 등록` : ''}`, detail: (i.doc.date || '일자 없음') + ' ' + (i.doc.title || ''), doc: doc(i.doc.id, '청구 열기') });
-  for (const e of state.links.unlinked) out.push({ kind: 'unlinked', level: 'info', code: e.programCode || '', text: `짝이 되는 사업비 청구가 없습니다, 지출 ${won(e.amount)}원`, detail: (e.date || '일자 없음') + ' ' + (e.title || ''), doc: doc(e.id, '지출결의서 열기') });
-  for (const c of state.flow) out.push({ kind: 'flow', level: 'info', code: c.code || '', text: c.text, detail: '', doc: '' });
-  for (const c of state.notes) out.push({ kind: 'note', level: 'info', code: c.code || '', text: c.text, detail: '', doc: '' });
+  for (const i of waiting) out.push({ k: key('w', i.doc.id, i.doc.amount, i.spent, i.overdue > 0 ? 1 : 0), kind: 'wait', level: i.overdue ? 'warn' : 'info', code: i.doc.programCode || '', text: `${reqStatus(i).text}, 청구 ${won(i.doc.amount)}원${i.spent ? ` 중 지출결의 ${won(i.spent)}원 등록` : ''}`, detail: (i.doc.date || '일자 없음') + ' ' + (i.doc.title || ''), doc: doc(i.doc.id, '청구 열기') });
+  for (const e of state.links.unlinked) out.push({ k: key('u', e.id, e.amount), kind: 'unlinked', level: 'info', code: e.programCode || '', text: `짝이 되는 사업비 청구가 없습니다, 지출 ${won(e.amount)}원`, detail: (e.date || '일자 없음') + ' ' + (e.title || ''), doc: doc(e.id, '지출결의서 열기') });
+  for (const c of state.flow) out.push({ k: key('f', c.code, c.text), kind: 'flow', level: 'info', code: c.code || '', text: c.text, detail: '', doc: '' });
+  for (const c of state.notes) out.push({ k: key('n', c.code, c.text), kind: 'note', level: 'info', code: c.code || '', text: c.text, detail: '', doc: '' });
   return out;
 }
 function checksView() {
-  const all = checkEntries(), byProg = state.checkMode === 'prog';
+  const done = state.entries.filter(e => state.acks.has(e.k)), show = state.ackShow && done.length > 0;
+  state.ackShow = show;
+  const all = show ? done : state.entries.filter(e => !state.acks.has(e.k)), byProg = state.checkMode === 'prog', w = state.canWrite;
   const pname = code => { const q = state.byCode.get(code); return q ? q.code + ' ' + q.name : code; };
   const kindOf = key => CHECK_KINDS.find(k => k.key === key) || CHECK_KINDS[CHECK_KINDS.length - 1];
   const worst = items => items.reduce((w, e) => (CHECK_RANK[e.level] < CHECK_RANK[w] ? e.level : w), 'info');
@@ -2935,22 +3155,24 @@ function checksView() {
   const li = e => {
     const sub = byProg ? [kindOf(e.kind).short, e.detail].filter(Boolean).join(', ') : [e.code ? pname(e.code) : '', e.detail].filter(Boolean).join(', ');
     const act = e.doc || (!byProg && e.code ? `<a class="btn sm" href="#p-${esc(e.code)}">프로그램 보기</a>` : '');
-    return `<li class="${e.level}"><div class="w">${esc(e.text)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>${act}</li>`;
+    return `<li class="${e.level}"><div class="w">${esc(e.text)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>${act}${w ? `<button type="button" class="btn sm ghost" data-${show ? 'unack' : 'ack'}="${e.k}">${show ? '되돌리기' : '확인함'}</button>` : ''}</li>`;
   };
   const allOpen = groups.length > 0 && groups.every(g => state.checkOpen.has(g.key));
-  const nCrit = all.filter(e => e.level === 'crit').length, nWarn = all.filter(e => e.level === 'warn').length;
+  const n = l => all.filter(e => e.level === l).length, nCrit = n('crit'), nWarn = n('warn'), nInfo = n('info');
+  state.checkGroups = new Map(groups.map(g => [g.key, g.items.map(e => e.k)]));
   $('#view').innerHTML = `
     <div class="filters">
       <div class="seg" role="group" aria-label="묶는 방법"><button type="button" class="seg-b" data-cmode="kind" aria-pressed="${!byProg}">오류별</button><button type="button" class="seg-b" data-cmode="prog" aria-pressed="${byProg}">프로그램별</button></div>
-      <span class="muted sm-text">확인할 내용 ${all.length}건${nCrit ? `, 초과 ${nCrit}건` : ''}${nWarn ? `, 주의 ${nWarn}건` : ''}. ${byProg ? '프로그램' : '오류 종류'} ${groups.length}개로 묶었습니다.</span>
+      ${done.length ? `<div class="seg" role="group" aria-label="확인 여부"><button type="button" class="seg-b" data-ackshow="0" aria-pressed="${!show}">남은 것 ${state.entries.length - done.length}</button><button type="button" class="seg-b" data-ackshow="1" aria-pressed="${show}">확인한 것 ${done.length}</button></div>` : ''}
+      <span class="muted sm-text">${show ? `확인한 내용 ${all.length}건.` : `확인할 내용 ${nCrit + nWarn}건${nCrit && nWarn ? `(초과 ${nCrit}, 주의 ${nWarn})` : ''}, 참고 ${nInfo}건.`} ${byProg ? '프로그램' : '오류 종류'} ${groups.length}개로 묶었습니다.</span>
       <span class="spacer"></span>
       ${groups.length ? `<button type="button" class="btn ghost sm" id="cAll">${allOpen ? '모두 접기' : '모두 펼치기'}</button>` : ''}
     </div>
     ${groups.length ? `<div class="cgroups">${groups.map(g => `<details class="cgrp ${g.level}" data-key="${esc(g.key)}"${state.checkOpen.has(g.key) ? ' open' : ''}>
       <summary><span class="chev" aria-hidden="true"></span><span class="lv">${g.level === 'crit' ? '초과' : g.level === 'warn' ? '주의' : '참고'}</span><span class="cg-t">${g.code && byProg ? `<span class="code">${esc(g.code)}</span> ${esc((state.byCode.get(g.code) || { name: '' }).name || '')}` : esc(g.title)}${byProg && g.kinds ? `<small>${esc(g.kinds)}</small>` : ''}</span><span class="cg-n">${g.items.length}건</span></summary>
-      <div class="cg-body">${g.help ? `<p class="cg-help">${esc(g.help)}</p>` : ''}${byProg && g.code && state.byCode.has(g.code) ? `<p class="cg-help"><a href="#p-${esc(g.code)}">이 프로그램 상세 보기</a></p>` : ''}<ul class="chk-list${!byProg && g.items.every(e => e.level === g.level) ? ' same' : ''}">${g.items.map(li).join('')}</ul></div>
+      <div class="cg-body">${g.help ? `<p class="cg-help">${esc(g.help)}</p>` : ''}${byProg && g.code && state.byCode.has(g.code) ? `<p class="cg-help"><a href="#p-${esc(g.code)}">이 프로그램 상세 보기</a></p>` : ''}${w && g.items.length > 1 ? `<p class="cg-help"><button type="button" class="btn sm ghost" data-ackgrp="${esc(g.key)}">${show ? `이 묶음 ${g.items.length}건 되돌리기` : `이 묶음 ${g.items.length}건 모두 확인함`}</button></p>` : ''}<ul class="chk-list${!byProg && g.items.every(e => e.level === g.level) ? ' same' : ''}">${g.items.map(li).join('')}</ul></div>
     </details>`).join('')}</div>` : '<div class="card empty">지금 확인할 내용이 없습니다.</div>'}
-    <p class="foot">묶음을 눌러 펼치면 내용과 바로가기가 나옵니다. 초과가 있는 묶음이 위에 옵니다.</p>`;
+    <p class="foot">묶음을 눌러 펼치면 내용과 바로가기가 나옵니다. 초과가 있는 묶음이 위에 옵니다. 「확인함」을 누른 것은 목록과 건수에서 빠지고, 금액이나 내용이 바뀌면 다시 나옵니다.</p>`;
   for (const b of document.querySelectorAll('#view [data-cmode]')) b.addEventListener('click', () => { state.checkMode = b.dataset.cmode; checksView(); });
   for (const d of document.querySelectorAll('#view details.cgrp')) d.addEventListener('toggle', () => {
     if (d.open) state.checkOpen.add(d.dataset.key); else state.checkOpen.delete(d.dataset.key);
@@ -4100,6 +4322,8 @@ async function exportExcel(btn) {
 // ── 이벤트 ──────────────────────────────────────────────────────────
 function bindGlobal() {
   window.addEventListener('hashchange', route);
+  window.addEventListener('pagehide', rememberSeen);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') rememberSeen(); });
   $('#backBtn').addEventListener('click', goBack);
   let qt = 0;
   $('#topQ').addEventListener('input', e => { searchBox().at.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => searchBox().run(), 130); });
@@ -4196,8 +4420,8 @@ function bindGlobal() {
     if (pb) { state.filters.stage = state.filters.stage === pb.dataset.stage ? '' : pb.dataset.stage; overviewBody(); return; }
     const seg = e.target.closest('.seg-b');
     if (seg && seg.dataset.area !== undefined) { state.filters.area = seg.dataset.area; overviewBody(); return; }
-    if (seg && seg.dataset.dtype !== undefined) { state.docFilter.type = seg.dataset.dtype; state.docShow = 200; documentsBody(); return; }
-    if (e.target.id === 'docMore') { state.docShow += 300; documentsBody(); return; }
+    if (seg && seg.dataset.dtype !== undefined) { const f = state.docFilter; f.type = seg.dataset.dtype; if (f.type !== 'request') f.wait = false; state.docShow = DOC_PAGE; documentsBody(); return; }
+    if (e.target.id === 'docMore') { state.docShow += DOC_PAGE * 2; documentsBody(); return; }
     const ab = e.target.closest('.area-btn');
     if (ab) { const a = ab.dataset.areaGrp; if (state.closedAreas.has(a)) state.closedAreas.delete(a); else state.closedAreas.add(a); overviewBody(); return; }
     const g = e.target.closest('.grp-btn');
@@ -4206,6 +4430,7 @@ function bindGlobal() {
     if (dr) { state.deptSel = state.deptSel === dr.dataset.dept ? '' : dr.dataset.dept; deptsView(); renderMast(); const dd = $('#deptDetail'); if (dd) dd.scrollIntoView({ block: 'start' }); return; }
     const pc = e.target.closest('[data-plan-copy]');
     if (pc) { copyPlan(pc.dataset.planCopy); return; }
+    if (e.target.closest('[data-plan-all]')) { const on = !PLAN_BOXES.every(k => planOpen().has(k)), p = state.byCode.get(state.code); state.planOpen = new Set(on ? PLAN_BOXES : []); if (p) { $('#planSec').outerHTML = planSectionHTML(p); $('[data-plan-all]').focus({ preventScroll: true }); } return; }
     if (e.target.closest('[data-plan-again]')) { state.planFail = false; const p = state.byCode.get(state.code); if (p) $('#planSec').outerHTML = planSectionHTML(p); ensurePlan(); return; }
     const ma = e.target.closest('[data-act="copy-msg"],[data-act="reset-msg"]');
     if (ma) {
@@ -4221,9 +4446,15 @@ function bindGlobal() {
       return;
     }
     if (e.target.closest('[data-clear]')) { clearFilters(); return; }
+    const ak = e.target.closest('[data-ack],[data-unack],[data-ackgrp]');
+    if (ak) { ak.disabled = true; const D = ak.dataset; if (D.ackgrp !== undefined) { const g = state.checkGroups.get(D.ackgrp) || []; ackKeys(g, !state.ackShow); } else ackKeys([D.ack || D.unack], !!D.ack); return; }
+    if (e.target.closest('[data-ackshow]')) { state.ackShow = e.target.closest('[data-ackshow]').dataset.ackshow === '1'; checksView(); return; }
+    const jp = e.target.closest('[data-jump]');
+    if (jp) { const t = $('#' + jp.dataset.jump); if (t) t.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
     if (e.target.id === 'redraw') { renderShell(); return; }
     if (e.target.closest('.doc-chk') || e.target.id === 'chkAll') return;
     if (e.target.id === 'clearSel') { state.docSel.clear(); docBar(); return; }
+    if (e.target.id === 'selAll') { for (const id of state.docIds) state.docSel.add(id); docBar(); return; }
     if (e.target.id === 'delSel') {
       if (state.delArm !== '*') { state.delArm = '*'; e.target.textContent = `${state.docSel.size}건 삭제, 한 번 더 누르면 지웁니다`; setTimeout(() => { if (state.delArm === '*') { state.delArm = ''; docBar(); } }, 4000); }
       else { state.delArm = ''; removeDocs([...state.docSel]); }
@@ -4241,12 +4472,16 @@ function bindGlobal() {
     const dr = e.target.closest && e.target.closest('tr[data-dept]');
     if (dr && e.target === dr) { e.preventDefault(); dr.click(); }
   });
+  view.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.key; if (k && k.startsWith('pl-')) { if (e.target.open) planOpen().add(k.slice(3)); else planOpen().delete(k.slice(3)); } }, true);
   view.addEventListener('input', e => {
     if (e.target.id === 'deptMsg') { if (state.deptMsg) { state.deptMsg.text = e.target.value; state.deptMsg.edited = true; } }
   });
   view.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.chk) { if (e.target.checked) state.docSel.add(e.target.dataset.chk); else state.docSel.delete(e.target.dataset.chk); docBar(); }
     else if (e.target.id === 'chkAll') { const on = e.target.checked; for (const id of state.docIds) { if (on) state.docSel.add(id); else state.docSel.delete(id); } docBar(); }
+    else if (e.target.id === 'dDept') { state.docFilter.dept = e.target.value; state.docShow = DOC_PAGE; documentsBody(); }
+    else if (e.target.id === 'dSort') { state.docFilter.sort = e.target.value; state.docShow = DOC_PAGE; documentsBody(); }
+    else if (e.target.id === 'dWait') { const f = state.docFilter; f.wait = e.target.checked; if (f.wait) f.type = 'request'; state.docShow = DOC_PAGE; documentsBody(); }
     else if (e.target.id === 'fDept') { state.filters.dept = e.target.value; overviewBody(); }
     else if (e.target.id === 'fDocs') { state.filters.onlyDocs = e.target.checked; overviewBody(); }
     else if (e.target.id === 'fMemo') { state.filters.memo = e.target.checked; overviewBody(); }

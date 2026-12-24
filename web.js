@@ -242,6 +242,7 @@ async function leave() {
   const n = sending + waiting.length + clash.length;
   if (n && Date.now() - leaveArm > 8000) { leaveArm = Date.now(); note(`아직 저장되지 않은 ${n}건이 있습니다. 한 번 더 누르면 버리고 나갑니다.`); return; }
   left = true; lsSet(KEY + "-team", null);
+  window.__leaving = true; try { sessionStorage.removeItem("jiphaeng-seen"); } catch (e) { /* 남아 있어도 문서 내용은 없다 */ }
   await Promise.all([cacheClear(), Promise.race([outDo("readwrite", s => s.clear()), new Promise(r => setTimeout(r, 1500))])]);
   sending = 0;
   location.reload();
