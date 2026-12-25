@@ -36,6 +36,24 @@ db.document(f"rooms/{room}/docs/{id}").set({**문서, "syncAt": firestore.SERVER
   "updateTransforms": [{ "fieldPath": "syncAt", "setToServerValue": "REQUEST_TIME" }] }] }
 ```
 
+### 묶음 문서: 한 문서에 세부 프로그램이 여럿일 때
+
+문서는 한 건으로 저장하고 `shares`에 프로그램마다의 몫을 적습니다. 모든 종류(`report`, `notice`, `request`, `expense`, `result`)에 쓸 수 있습니다.
+
+```json
+{ "type": "report", "amount": 6000000, "programCode": "N-1-1-1-1",
+  "items": [{ "name": "외부용역비", "amount": 6000000, "method": "세금계산서", "due": "2026.12." }],
+  "shares": [
+    { "programCode": "N-1-1-1-1", "amount": 5000000, "items": [{ "name": "외부용역비", "amount": 5000000 }] },
+    { "programCode": "N-1-1-1-2", "amount": 1000000, "items": [{ "name": "외부용역비", "amount": 1000000 }] }
+  ] }
+```
+
+- `amount`와 `items`는 문서에 적힌 전체 금액이고, `shares`의 `amount`를 더한 값과 같아야 합니다. 다르면 「점검」에 나옵니다.
+- `programCode`에는 첫 몫의 코드를 적습니다. 서로 다른 프로그램이 둘 이상일 때만 묶음으로 봅니다.
+- 몫의 `items`에 없는 지출방법·지출예정일은 문서의 같은 항목 것을 씁니다.
+- 지출결의서의 `linkId`는 몫이 아니라 청구 문서의 id를 적습니다.
+
 문서를 지울 때는 `docs/<id>`를 지우고 `deleted/<id>`에 `{ at: ISO 시각, syncAt: 서버 시각 }`을 남깁니다.
 
 ## 중계 서버 설정 (Cloudflare Worker)
