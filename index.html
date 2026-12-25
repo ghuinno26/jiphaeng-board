@@ -1349,6 +1349,48 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
   .seg > .seg-b{flex:1 0 auto;white-space:nowrap;padding-inline:7px}
   .to-top{width:40px;height:40px;border-radius:999px;bottom:16px}
 }
+/* ── 창이 좁을 때(화면 반쪽 창 등, 본문 폭 701~1089px): 표의 마지막 열까지 옆으로 밀지 않고 한 화면에 ── */
+.h-s,.lg-narrow{display:none}
+@container main (min-width:701px) and (max-width:1089px){
+  /* 집행 현황: 계획 금액 열을 접고(막대의 파란 부분으로 남는다) 칸 사이를 좁힌다 */
+  table.ledger:not(.rc,.bc){min-width:0}
+  .ledger:not(.rc,.bc) .c-plan{display:none}
+  .ledger:not(.rc,.bc) .num{padding-inline:5px}
+  .ledger:not(.rc,.bc) td.c-name,.ledger:not(.rc,.bc) .grp th,.ledger:not(.rc,.bc) .area-row th{min-width:200px}
+  .ledger:not(.rc,.bc) .prow .c-name{padding-left:52px}
+  .ledger .pname,.ledger .pdept,.ledger .grp-btn > span{overflow-wrap:anywhere}
+  .ledger:not(.rc,.bc) > tbody > tr > td.c-bar{padding-inline:6px}
+  .ledger .c-bar .bar{width:44px}
+  .ledger .c-bar .pct{min-width:40px;margin-left:2px}
+  .ledger:not(.rc,.bc) .steps,.ledger:not(.rc,.bc) .steps-head{grid-template-columns:repeat(5,25px)}
+  .ledger:not(.rc,.bc) .steps-head{font-size:11.5px;letter-spacing:-.03em}
+  .lg-narrow{display:inline}
+  /* 부서별: 머리글을 줄이고 집행률은 숫자만 */
+  table.depts{min-width:0}
+  .depts .h-l{display:none}
+  .depts .h-s{display:inline}
+  .depts .bar{display:none}
+  .depts .pct{min-width:0;margin-left:0}
+  /* 접수 현황·예산 변경 */
+  table.rc,table.bc{min-width:0}
+  .ledger.rc td.c-name,.ledger.rc .area-row th{min-width:200px}
+  .rc .rc-c{min-width:84px}
+  .rc .rc-note{white-space:normal;min-width:104px}
+  .ledger.rc .num{padding-right:8px}
+  /* 프로그램 화면의 항목 표: 긴 머리글은 두 줄로 */
+  #secItems thead th{white-space:normal}
+  .ledger.bc .num{padding-inline:6px}
+  /* 등록 문서: 부서 열을 접는다(부서로 거르기는 위의 고르는 칸에서) */
+  table.docs{min-width:0}
+  .docs col.c-d{width:0!important}
+  .docs .k-dept,.docs .th-dept{padding:0!important;font-size:0;visibility:hidden;overflow:hidden}
+  .docs col.c-p{width:23%!important}
+  .docs col.c-i{width:96px!important}
+  .docs col.c-x{width:54px!important}
+  .docs col.c-k{width:40px!important}
+}
+/* 등록 문서의 삭제 칸: 좁아진 칸에서 단추가 표 밖으로 나가지 않게 */
+.docs .k-del{padding-inline:3px;text-align:center}
 </style>
 </head>
 <body>
@@ -3374,7 +3416,7 @@ function overviewShell() {
     </div>
     <div class="finds" id="docFinds" hidden></div>
     <div class="table-wrap"><table class="ledger" id="ledger"></table></div>
-    <div class="legend" aria-hidden="true"><span>진행 단계</span><span><span class="st done">2</span> 등록한 문서 건수</span><span><span class="st skip">!</span> 뒤 단계는 있는데 이 단계 문서가 없음</span><span><span class="st"></span> 아직 없음</span><span class="lg-gap">집행률 막대</span><span><i class="l1"></i>계획</span><span><i class="l2"></i>청구</span><span><i class="l3"></i>지출</span><span>금액 단위: 원</span></div>
+    <div class="legend" aria-hidden="true"><span>진행 단계</span><span><span class="st done">2</span> 등록한 문서 건수</span><span><span class="st skip">!</span> 뒤 단계는 있는데 이 단계 문서가 없음</span><span><span class="st"></span> 아직 없음</span><span class="lg-gap">집행률 막대</span><span class="lg-narrow">창이 좁아 계획 금액 열은 접었습니다 ·</span><span><i class="l1"></i>계획</span><span><i class="l2"></i>청구</span><span><i class="l3"></i>지출</span><span>금액 단위: 원</span></div>
     <p class="foot">예산은 올려 주신 「2차년도 프로그램 및 예산」 목록의 예산 계(1차년도 이월금 + 2차년도 예산)입니다. 계획·청구·지출은 이 현황판에 등록한 문서만 더한 값이고, 잔액은 예산에서 지출을 뺀 값입니다. 프로그램 줄의 빨간 금액은 그 프로그램 예산을 넘은 것입니다. 계획 금액은 추진계획 알림 기준이며, 같은 계획의 보고와 알림은 한 번만 더합니다.</p>
     </section>`;
   for (const b of document.querySelectorAll('#view [data-depth]')) b.addEventListener('click', () => {
@@ -3446,7 +3488,7 @@ function sumHTML(t, scope) {
     + `<p class="sum-note">예산은 이월 ${won(t.carry)} + 2차년도 ${won(t.cur)} · 보고 ${t.nReport}건 · 알림 ${t.nNotice}건 · 사업비 청구 ${t.nReq}건 · 지출결의서 ${t.nExp}건</p></div>`;
 }
 function ledgerHeadHTML() {
-  return `<thead><tr><th scope="col">세부 프로그램 · 주관 부서</th><th scope="col" class="c-steps"><span class="steps-head" aria-label="진행 단계: 보고, 알림, 청구, 지출, 결과">${STAGES.map(s => `<span>${s.short}</span>`).join('')}</span></th><th scope="col" class="num">예산</th><th scope="col" class="num">계획</th><th scope="col" class="num">청구</th><th scope="col" class="num">지출</th><th scope="col" class="num">잔액</th><th scope="col">집행률</th></tr></thead>`;
+  return `<thead><tr><th scope="col">세부 프로그램 · 주관 부서</th><th scope="col" class="c-steps"><span class="steps-head" aria-label="진행 단계: 보고, 알림, 청구, 지출, 결과">${STAGES.map(s => `<span>${s.short}</span>`).join('')}</span></th><th scope="col" class="num">예산</th><th scope="col" class="num c-plan">계획</th><th scope="col" class="num">청구</th><th scope="col" class="num">지출</th><th scope="col" class="num">잔액</th><th scope="col">집행률</th></tr></thead>`;
 }
 function progRowHTML(p) {
   const a = state.agg.get(p.code) || ZERO;
@@ -3455,7 +3497,7 @@ function progRowHTML(p) {
   return `<tr class="prow" data-row="p:${esc(p.code)}">
     <td class="c-name has-fl">${flagBtn('p:' + p.code)}<span class="c-name-in"><a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a>${flag ? `<span class="flag ${flag}" title="점검 탭에 확인할 내용이 있습니다" aria-label="점검 필요">!</span>` : ''}</span></td>
     <td class="c-steps">${stepsHTML(a, false)}</td>
-    <td class="num">${won(p.budget)}</td><td class="num">${dash(a.plan)}</td><td class="num">${dash(a.req)}</td><td class="num strong">${dash(a.exp)}</td>
+    <td class="num">${won(p.budget)}</td><td class="num c-plan">${dash(a.plan)}</td><td class="num">${dash(a.req)}</td><td class="num strong">${dash(a.exp)}</td>
     <td class="num${left < 0 ? ' neg' : ''}">${won(left)}</td><td class="c-bar">${barHTML(p.budget, a)}</td></tr>${flagRows('p:' + p.code, 8)}`;
 }
 const STAGE_NAMES = ['문서 없음', '추진계획 보고', '추진계획 알림', '사업비 청구', '지출결의', '결과보고'];
@@ -3502,7 +3544,7 @@ function overviewBody() {
   for (const b of document.querySelectorAll('#view [data-depth]')) b.setAttribute('aria-pressed', String(!state.closedAreas.size && codes.every((cs, i) => cs.every(c => state.open.has(c) === (i < +b.dataset.depth)))));
 
   const cells = (t, red) => `<td class="c-steps">${stepsHTML(t, true)}</td>
-      <td class="num">${won(t.budget)}</td><td class="num${red && t.plan > t.budget ? ' neg' : ''}">${dash(t.plan)}</td><td class="num${red && t.wait && t.exp + t.wait > t.budget ? ' neg' : ''}">${dash(t.req)}</td><td class="num${red && t.exp > t.budget ? ' neg' : ''}">${dash(t.exp)}</td>
+      <td class="num">${won(t.budget)}</td><td class="num c-plan${red && t.plan > t.budget ? ' neg' : ''}">${dash(t.plan)}</td><td class="num${red && t.wait && t.exp + t.wait > t.budget ? ' neg' : ''}">${dash(t.req)}</td><td class="num${red && t.exp > t.budget ? ' neg' : ''}">${dash(t.exp)}</td>
       <td class="num${t.budget - t.exp < 0 ? ' neg' : ''}">${won(t.budget - t.exp)}</td><td class="c-bar">${barHTML(t.budget, t)}</td>`;
   const draw = (ps, i, out) => {
     const l = LEVELS[i], last = i === LEVELS.length - 1;
@@ -3819,7 +3861,8 @@ function sortDepts(list) {
   const f = /^s\d$/.test(s.k) ? d => stageCounts(d.list)[+s.k[1]] : DEPT_KEYS[s.k];
   return list.map((d, i) => [f(d), i, d]).sort((a, b) => (typeof a[0] === 'string' ? a[0].localeCompare(b[0], 'ko') : a[0] - b[0]) * s.d || a[1] - b[1]).map(x => x[2]);
 }
-const deptTh = (k, t, cls) => { const on = state.deptSort.k === k; return `<th scope="col"${cls ? ` class="${cls}"` : ''} aria-sort="${on ? (state.deptSort.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="th-b" data-dsort="${k}">${t}</button></th>`; };
+const DEPT_SHORT = { '문서 없음': '없음', '지출결의': '결의', '결과보고': '결과', '지출결의 대기': '대기' };
+const deptTh = (k, t, cls) => { const on = state.deptSort.k === k, sh = DEPT_SHORT[t]; return `<th scope="col"${cls ? ` class="${cls}"` : ''} aria-sort="${on ? (state.deptSort.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="th-b" data-dsort="${k}"${sh ? ` title="${t}"` : ''}>${sh ? `<span class="h-l">${t}</span><span class="h-s" aria-hidden="true">${sh}</span>` : t}</button></th>`; };
 function deptsView() {
   const depts = sortDepts(deptList());
   const sel = depts.find(d => d.name === state.deptSel) || null;
@@ -4071,7 +4114,7 @@ function documentsBody() {
   const w = state.canWrite, shown = list.slice(0, state.docShow), rest = list.length - shown.length;
   state.docIds = list.map(d => d.id); state.docList = list;
   if (!$('#docTable')) box.innerHTML = `<div class="table-wrap"><table class="plain docs dcard" id="docTable"></table><div class="more-row" id="docRest" hidden><button type="button" class="btn" id="docMore"></button></div></div><p class="foot" style="margin-top:8px">제목은 프로그램 이름과 겹치는 앞부분을 줄여 보여 줍니다. 지우려면 줄에 커서를 올려 「삭제」를 누르거나 문서를 열어 지웁니다. 지운 문서는 바로 뜨는 알림의 「되돌리기」로 살릴 수 있습니다.</p>`;
-  const head = `<colgroup>${w ? '<col class="c-k" style="width:46px">' : ''}<col style="width:104px"><col style="width:64px"><col class="c-p" style="width:27%"><col><col class="c-i" style="width:116px"><col style="width:108px"><col class="c-d" style="width:136px">${w ? '<col class="c-x" style="width:66px">' : ''}</colgroup><thead><tr>${w ? `<th scope="col" class="x"><input type="checkbox" id="chkAll" aria-label="찾은 문서 모두 선택"></th>` : ''}<th scope="col">일자</th><th scope="col">종류</th><th scope="col">세부 프로그램</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${w ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead>`;
+  const head = `<colgroup>${w ? '<col class="c-k" style="width:46px">' : ''}<col style="width:104px"><col style="width:64px"><col class="c-p" style="width:27%"><col><col class="c-i" style="width:116px"><col style="width:108px"><col class="c-d" style="width:136px">${w ? '<col class="c-x" style="width:66px">' : ''}</colgroup><thead><tr>${w ? `<th scope="col" class="x"><input type="checkbox" id="chkAll" aria-label="찾은 문서 모두 선택"></th>` : ''}<th scope="col">일자</th><th scope="col">종류</th><th scope="col">세부 프로그램</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col" class="th-dept">부서</th>${w ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead>`;
   patchTable($('#docTable'), head, [{ key: 'docs', rows: shown.map(d => [d.id, docRowHTML(d, true, w)]) }]);
   const more = $('#docRest');
   more.hidden = !rest;
