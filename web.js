@@ -3,7 +3,7 @@ import { getFirestore, doc, collection, onSnapshot, getDoc, setDoc, deleteDoc, w
 
 /* 혁신지원사업 집행 현황판 — 웹 현황판.
    팀 암호로 여는 저장 공간에 문서를 한 건씩 저장한다. 캡처·PDF는 중계 서버를 거쳐 Claude가 읽는다.
-   Claude 현황판과는 전송 파일로 서로 맞춰 본다(화면의 「Claude 자료 맞춰 보기」·「Claude 현황판으로 보내기」).
+   이 웹 현황판이 기준 자료다. 메뉴의 「자료 백업 받기」로 모든 자료를 파일로 받고, 「백업 파일과 견주기」로 되돌린다.
    이 저장소에는 화면 코드만 있다. 프로그램 목록과 등록 문서는 저장 공간에만, API 키는 중계 서버에만 있다. */
 
 /* Firebase 웹 설정값: 사이트 코드에 공개로 들어가는 식별 정보다. 접근 제한은 Firestore 보안 규칙이 맡는다.
@@ -658,11 +658,11 @@ function renderPanel() {
   const reading = config.relayUrl ? "자동 읽기 켜짐" : "자동 읽기 꺼짐(읽기 설정에서 켭니다)";
   if (empty) {
     t.textContent = "아직 프로그램 목록이 없습니다";
-    hp.textContent = "Claude 현황판에서 「웹 현황판으로 보내기」로 받은 파일을 오른쪽 위 메뉴의 「Claude 자료 맞춰 보기」로 올리면 프로그램 목록과 문서가 들어옵니다.";
+    hp.textContent = "백업 파일이나 Claude 현황판에서 받은 전송 파일을 메뉴의 「백업 파일과 견주기」로 올리면 프로그램 목록과 문서가 들어옵니다.";
     return;
   }
   t.textContent = `등록 문서 ${won(n)}건 · ${reading}`;
-  hp.textContent = `캡처·PDF를 올려 바로 등록할 수 있습니다. Claude 현황판과는 「Claude 자료 맞춰 보기」·「Claude 현황판으로 보내기」로 서로 맞춥니다.${programsAt ? ` 프로그램 목록 ${when(programsAt)} 기준.` : ""}`;
+  hp.textContent = `캡처·PDF를 올려 바로 등록할 수 있습니다. 이 웹 현황판이 기준 자료이니 등록과 수정은 모두 여기서 합니다.${programsAt ? ` 프로그램 목록 ${when(programsAt)} 기준.` : ""}`;
 }
 
 /* ---------- 읽기 설정 ---------- */

@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=c73f0d0e79">
-<script type="module" src="web.js?v=c73f0d0e79"></script>
+<link rel="stylesheet" href="web.css?v=59c56d0259">
+<script type="module" src="web.js?v=59c56d0259"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -1187,6 +1187,68 @@ textarea.f-title{display:block;resize:none;overflow:hidden;line-height:1.5;field
 .docs .c-dept,.dcard .c-dept{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 
 .it-gone td{color:var(--muted)}
+/* 프로그램 예산·부서 고치기 */
+dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
+.pe-body{display:flex;flex-direction:column;gap:14px;padding:16px 20px 20px}
+.pe-t{font-weight:600;font-size:15.5px}
+.pe-t .code{margin-right:4px}
+.pe-now{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;font-variant-numeric:tabular-nums}
+.pe-now b{font-weight:500;color:var(--muted);margin-right:8px}
+.pe-plan{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.pe-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pe-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pe-sum{display:flex;align-items:center;justify-content:flex-end;min-height:42px;padding:0 12px;font-weight:700;font-size:16px}
+.pe-items{display:flex;flex-direction:column;gap:6px}
+.pe-it{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px) auto;gap:8px}
+.pe-items-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:14px}
+.pe-log{display:flex;flex-direction:column;gap:4px;padding:8px 0 0;list-style:none;font-size:13.5px}
+.pe-body .err{color:var(--crit);font-size:14px}
+.bc-fix{display:block;margin:4px 0 0 auto;padding:0;min-height:0;font-size:13px;font-weight:500;white-space:nowrap}
+/* 화면 머리: 탭 이름과 같은 제목을 두 번 적지 않고, 프로그램 화면은 이름이 곧 제목이 된다 */
+.main[data-prog] .mast{align-items:flex-start}
+.main[data-prog] .mast-title{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:2px}
+.main[data-prog] .mast h2{line-height:1.35}
+.mast h2 .code{font-size:14px;vertical-align:4px;margin-right:2px}
+.pd-head{flex-flow:row wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px 20px}
+.pd-head .meta{flex:1 1 480px;margin:0}
+.pd-head .flags{flex-flow:row wrap;margin:0;gap:8px}
+.pd-head .flags:has(.strip){flex-basis:100%}
+.pd-head .flags .strip{flex-basis:100%}
+.pe-mark{color:var(--accent-deep)}
+/* 등록 문서: 한 건을 두 줄 안에 */
+@media (min-width:641px){
+  .docs .d-prog{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .docs .d-prog .code{margin-right:5px}
+  .docs tbody td{padding-block:9px}
+}
+@media (max-width:640px){
+  .pe-row,.pe-row.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pe-row.three > :last-child{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between}
+  .pe-it{grid-template-columns:minmax(0,1fr) minmax(0,120px) auto}
+  .pe-body{padding-inline:14px}
+  .pd-head{padding:14px}
+  .crumb-a{display:none}
+  .main[data-prog] .mast-title{flex:1 1 100%}
+  .main[data-prog] .mast h2{font-size:20px}
+  .bc-fix{margin-left:0}
+}
+@media (hover:hover){
+  .k-del .btn{opacity:0;transition:opacity .12s}
+  tr:hover > .k-del .btn,tr:focus-within > .k-del .btn,.k-del .btn:focus-visible{opacity:1}
+}
+@media (hover:none){.k-del .btn{display:none}}
+@media (min-width:1281px){.dw-l{display:inline;margin-left:6px}}
+@media (min-width:641px) and (max-width:1280px){
+  .plain.depts th,.plain.depts td{padding-inline:5px;font-size:13.5px}
+  .plain.depts th:first-child,.plain.depts td:first-child{padding-left:14px}
+  .docs col.c-p{width:21%!important}.docs col.c-d{width:96px!important}.docs col.c-i{width:92px!important}.docs col.c-x{width:58px!important}
+}
+@container main (min-width:1090px){
+  #pipe .pipe-k{flex:0 0 116px;flex-wrap:nowrap;align-self:center;font-size:15px;line-height:1.35;padding:0 12px 10px 0}
+  #pipe .pipe-k small{display:none}
+  #pipe .pipe-b{align-items:center}
+}
+.std{justify-content:space-between}
 </style>
 </head>
 <body>
@@ -1242,6 +1304,7 @@ textarea.f-title{display:block;resize:none;overflow:hidden;line-height:1.5;field
       </div>
       <button type="button" class="btn sm" id="clearF" hidden>조건 지우기</button>
     </header>
+    <p class="fresh std" id="stdNote" hidden></p>
 
     <div class="cap-main" id="capMain">
       <p class="note" id="capNote" hidden></p>
@@ -1255,6 +1318,7 @@ textarea.f-title{display:block;resize:none;overflow:hidden;line-height:1.5;field
 <dialog class="dlg" id="dlg"></dialog>
 <dialog class="dlg" id="zoomDlg"></dialog>
 <dialog class="memo-dlg" id="memoDlg" aria-label="띠지 메모"></dialog>
+<dialog class="dlg prog-dlg" id="progDlg" aria-label="예산·부서 고치기"></dialog>
 <button type="button" class="to-top" id="toTop" aria-label="맨 위로" title="맨 위로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
@@ -1697,6 +1761,43 @@ function computeChecks(programs, agg, docs, byCode) {
   }
   return out;
 }
+// ── 프로그램 목록 고치기 ──
+// 목록 원본은 그대로 두고 고친 값만 따로 저장해 겹쳐 본다(메모 칸의 kind:'prog', 번호는 prog-코드). 원본과 같은 값은 남기지 않는다.
+const isProgEdit = m => !!m && m.kind === 'prog' && typeof m.code === 'string' && !!m.set && typeof m.set === 'object';
+const PROG_KEYS = ['carry', 'cur', 'dept', 'coDept', 'items'];
+const PROG_NAMES = { carry: '예산', cur: '예산', dept: '주관 부서', coDept: '협조 부서', items: '예산 항목' };
+const progItems = l => (Array.isArray(l) ? l : []).map(i => ({ name: String((i && i.name) || '').trim(), amount: toInt(i && i.amount) })).filter(i => i.name || i.amount);
+const progVal = (p, k) => (k === 'items' ? progItems(p.items) : k === 'carry' || k === 'cur' ? toInt(p[k]) : String(p[k] || '').trim());
+function progDiffSet(base, v) {
+  const o = {};
+  for (const k of PROG_KEYS) if (k in v && JSON.stringify(progVal(v, k)) !== JSON.stringify(progVal(base, k))) o[k] = progVal(v, k);
+  return o;
+}
+function editPrograms(base, edits) {
+  const by = new Map();
+  for (const e of edits) { const o = by.get(e.code); if (isProgEdit(e) && (!o || String(e.at || '') > String(o.at || ''))) by.set(e.code, e); }
+  if (!by.size) return base;
+  return base.map(p => {
+    const e = by.get(p.code), keys = e ? PROG_KEYS.filter(k => k in e.set) : [];
+    if (!e) return p;
+    const q = Object.assign({}, p, { _base: p, _edit: e, _keys: keys });
+    for (const k of keys) q[k] = progVal(e.set, k);
+    if (keys.includes('carry') || keys.includes('cur')) q.budget = toInt(q.carry) + toInt(q.cur);
+    if (keys.includes('items')) q.itemsText = q.items.map(i => `${i.name}: ${won(i.amount)}원`).join('\n');
+    if (keys.length) q.itemsOk = (q.items || []).length > 0 && q.items.reduce((s, i) => s + toInt(i.amount), 0) === q.budget;
+    return q;
+  });
+}
+// 무엇이 바뀌었는지 한 줄로
+function progWhat(a, b) {
+  const out = [], t = (n, x, y) => out.push(`${n} ${x || '없음'} → ${y || '없음'}`);
+  if (toInt(a.budget) !== toInt(b.budget)) t('예산', won(a.budget), won(b.budget));
+  else if (toInt(a.carry) !== toInt(b.carry)) t('이월금', won(a.carry), won(b.carry));
+  if (progVal(a, 'dept') !== progVal(b, 'dept')) t('주관 부서', a.dept, b.dept);
+  if (progVal(a, 'coDept') !== progVal(b, 'coDept')) t('협조 부서', a.coDept, b.coDept);
+  if (JSON.stringify(progVal(a, 'items')) !== JSON.stringify(progVal(b, 'items'))) out.push('예산 항목');
+  return out.join(', ');
+}
 function listNotes(programs) {
   const out = [];
   for (const p of programs) {
@@ -1756,7 +1857,7 @@ function normalizeExtraction(raw) {
   return d;
 }
 // 웹 현황판으로 보낼 자료. 화면에서 쓰려고 덧붙인 값(_로 시작)과 원본 그림 번호, 등록한 사람 번호는 뺀다.
-function buildTransfer(programs, docs, nowISO, tombs, side, plan) {
+function buildTransfer(programs, docs, nowISO, tombs, side, plan, memos) {
   const strip = (o, drop) => { const r = {}; for (const k of Object.keys(o)) if (k[0] !== '_' && !drop.includes(k)) r[k] = o[k]; return r; };
   const deleted = [];
   if (tombs) for (const [id, t] of tombs) deleted.push(Object.assign({}, strip(t || {}, []), { id }));
@@ -1767,6 +1868,7 @@ function buildTransfer(programs, docs, nowISO, tombs, side, plan) {
     deleted
   };
   if (plan) out.plan = plan;
+  if (memos) out.memos = memos;
   return out;
 }
 // ── 두 현황판 맞춰 보기 ──
@@ -1842,7 +1944,7 @@ function readSyncFile(text) {
   const tombs = new Map();
   for (const t of Array.isArray(o.deleted) ? o.deleted : []) if (t && typeof t.id === 'string' && t.id && !t.id.includes('/')) tombs.set(t.id, t);
   const programs = Array.isArray(o.programs) ? o.programs.filter(p => p && typeof p === 'object' && typeof p.code === 'string' && p.code) : [];
-  return { side: o.side === 'web' ? 'web' : 'claude', exportedAt: new Date(o.exportedAt).toISOString(), docs, tombs, programs, plan: o.plan && typeof o.plan === 'object' && o.plan.areas && o.plan.prog && o.plan.kpi ? o.plan : null, skipped: o.docs.length - docs.length };
+  return { side: o.side === 'web' ? 'web' : 'claude', exportedAt: new Date(o.exportedAt).toISOString(), docs, tombs, programs, plan: o.plan && typeof o.plan === 'object' && o.plan.areas && o.plan.prog && o.plan.kpi ? o.plan : null, memos: (Array.isArray(o.memos) ? o.memos : []).filter(m => m && typeof m === 'object' && typeof m.id === 'string' && m.id && !m.id.includes('/')), skipped: o.docs.length - docs.length };
 }
 // ── 시스템 조회 자료: 상태·기준일·엑셀 가져오기 ─────────────────────
 // 청구상태·결의상태·조회일은 문서의 reqStatus·resStatus·asOf에 둔다. 예전에 비고 글로만 적어 둔 문서는 비고에서 읽는다.
@@ -2139,7 +2241,7 @@ const state = {
   view: 'overview', code: '', ovScroll: 0,
   filters: { area: '', dept: '', q: '', onlyDocs: false, zero: false, stage: '', memo: false },
   open: new Set(), openSet: false, seenGroups: new Set(), closedAreas: new Set(), checkMode: 'kind', checkOpen: new Set(), fold: { sum: false, checks: false },
-  pos: {}, pd: { code: '', type: '', all: false, done: false }, docFilter: { type: '', q: '', dept: '', month: '', wait: false, fresh: false, sort: '' }, docShow: 100, docHay: new WeakMap(), docList: [], known: null, fresh: [], mine: new Set(), deptSort: { k: '', d: -1 }, entries: [], acks: new Set(), ackDocs: [], ackShow: false, nAct: 0, nInfo: 0, planOpen: null, backTo: 0, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
+  pos: {}, pd: { code: '', type: '', all: false, done: false }, docFilter: { type: '', q: '', dept: '', month: '', wait: false, fresh: false, sort: '' }, docShow: 100, docHay: new WeakMap(), docList: [], known: null, fresh: [], mine: new Set(), deptSort: { k: '', d: -1 }, entries: [], acks: new Set(), progEdits: new Map(), progKey: '[]', memoRaw: [], ackDocs: [], ackShow: false, nAct: 0, nInfo: 0, planOpen: null, backTo: 0, docIds: [], rc: { area: '', dept: '', q: '', miss: '', zero: false }, bc: { area: '', dept: '', q: '', kind: '', open: new Set() }, memos: [], memoBy: new Map(), memoDead: false, mf: { done: false, color: '', q: '' }, docSel: new Set(), delArm: '', tombs: new Map(), sync: null,
   queue: [], qseq: 0, localSeq: 0, dlg: null
 };
 const caps = { db: null, sample: null, assets: null, downloads: null, user: null, images: null, uid: null, sampleKnown: false, sampleOff: false };
@@ -2207,7 +2309,8 @@ async function removeDocs(ids) {
 
 // ── 시작 ────────────────────────────────────────────────────────────
 function setPrograms(list) {
-  state.programs = indexPrograms(Array.isArray(list) ? list : []);
+  state.baseList = Array.isArray(list) ? list : [];
+  state.programs = indexPrograms(editPrograms(state.baseList, [...state.progEdits.values()]));
   state.byCode = new Map(); state.areas = [];
   for (const p of state.programs) {
     state.byCode.set(p.code, p);
@@ -2216,7 +2319,10 @@ function setPrograms(list) {
   state.notes = listNotes(state.programs);
   if (!state.openSet && state.programs.length) { state.openSet = true; openTo(START_DEPTH); }
 }
+const WEB_URL = 'https://ghuinno26.github.io/jiphaeng-board/', MATCHED = '2026-12-24 23:51';   // Claude 현황판을 웹과 마지막으로 맞춘 때
 async function init() {
+  if (WEB) $('#syncBtn').before($('#sendBtn'));   // 웹에서는 백업 받기가 먼저다
+  if (!WEB) { const n = $('#stdNote'); n.hidden = false; n.innerHTML = `<span><b>웹 현황판이 기준입니다.</b> 이 화면은 ${esc(MATCHED)}에 웹과 맞춘 자료이고, 그 뒤에 웹에서 등록하거나 고친 것은 들어 있지 않습니다.</span><a class="btn sm" href="${WEB_URL}" target="_blank" rel="noopener">웹 현황판 열기</a>`; }
   bindGlobal();
   recallSeen();
   try {
@@ -2273,8 +2379,9 @@ function initCaps() {
 }
 const OTHER = WEB ? 'Claude 현황판' : '웹 현황판';
 function renderSend() {
-  $('#sendBtn').textContent = OTHER + '으로 보내기';
-  $('#syncBtn').textContent = (WEB ? 'Claude' : '웹') + ' 자료 맞춰 보기';
+  const last = WEB ? keep.get('jiphaeng-backup') : '';
+  $('#sendBtn').textContent = WEB ? `자료 백업 받기${last ? ` (마지막 ${md(localDay(last))})` : ''}` : OTHER + '으로 보내기';
+  $('#syncBtn').textContent = WEB ? '백업 파일과 견주기' : '웹 자료 맞춰 보기';
   $('#sendBtn').hidden = !caps.downloads || !state.canWrite || !state.programs.length;
   $('#syncBtn').hidden = !state.canWrite || !caps.db || state.dbDead || state.local;
 }
@@ -2413,13 +2520,18 @@ async function runBulk() {
 }
 
 // ── 머리·탭 ─────────────────────────────────────────────────────────
+const MAST_SUB = { depts: '부서를 누르면 그 부서의 프로그램별 현황과 보낼 문안이 아래에 나옵니다', receipts: '문서를 누르면 아직 접수되지 않은 프로그램만 봅니다', changes: '수정 계획을 당초 계획과 견준 결과입니다', documents: '줄을 누르면 전체 제목과 원본을 보고 고칠 수 있습니다' };
 function renderMast() {
   const n = state.programs.length, nb = state.programs.filter(p => p.budget > 0).length;
+  const cp = state.view === 'program' ? state.byCode.get(state.code) : null;
   $('#mastSub').textContent = state.loadError
     ? '프로그램 목록을 불러오지 못했습니다. 페이지를 다시 열어 주세요.'
-    : `2차년도(2026) · 세부 프로그램 ${n}개 중 예산 편성 ${nb}개 · 등록 문서 ${state.docsLoaded ? state.docs.length + '건' : '불러오는 중'}`;
-  $('#mastSub').toggleAttribute('data-ok', state.docsLoaded && !state.loadError && state.view !== 'overview');
+    : state.view !== 'overview' && state.docsLoaded ? (MAST_SUB[state.view] || '') : `2차년도(2026) · 세부 프로그램 ${n}개 중 예산 편성 ${nb}개 · 등록 문서 ${state.docsLoaded ? state.docs.length + '건' : '불러오는 중'}`;
+  $('#mastSub').toggleAttribute('data-ok', state.docsLoaded && !state.loadError && state.view !== 'overview' && state.view !== 'depts');
+  if (cp) { $('#mastSub').innerHTML = `<span class="crumb-a">${[cp.area, cp.dName, cp.tName].map(esc).join(' › ')} › </span>${esc(cp.pName)}`; $('#mastSub').removeAttribute('data-ok'); }
+  $('#mainTop').toggleAttribute('data-prog', !!cp);
   $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', changes: '예산 변경', documents: '등록 문서', checks: '점검', memos: '메모', program: '프로그램 상세' })[state.view] || '집행 현황';
+  if (cp) $('#viewTitle').innerHTML = `<span class="code">${esc(cp.code)}</span> ${esc(cp.name)}`;
   $('#tabDocs').textContent = state.docs.length;
   const nm = state.memos.filter(m => !m.done).length;
   $('#tabMemos').textContent = nm; $('#tabMemos').dataset.n = nm;
@@ -2507,13 +2619,15 @@ const myName = () => (keep.get('jiphaeng-name') || keep.get('reviewnote-name') |
 const memosAt = target => state.memoBy.get(target) || [];
 function setMemos(list) {
   setAcks(list.concat(memoRemote() ? [] : state.ackDocs.filter(a => !list.includes(a))));
+  setProgEdits(memoRemote() ? list : [...state.progEdits.values()]);
+  state.memoRaw = list;
   state.memos = list.filter(m => m && typeof m.text === 'string').sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
   state.memoBy = new Map();
   for (const m of state.memos) if (!m.done && m.target) { const l = state.memoBy.get(m.target); if (l) l.push(m); else state.memoBy.set(m.target, [m]); }
 }
 function onMemosChanged() {
   tallyChecks();
-  renderMast(); inPlace(renderBody);
+  renderMast(); inPlace(state.reshape ? renderShell : renderBody); state.reshape = false;
   const el = $('#dlgFlags');
   if (el) el.innerHTML = flagsHTML(el.dataset.t);
 }
@@ -2854,6 +2968,133 @@ async function ackKeys(keys, on) {
   } catch (e) { toast(writeError(e)); }
 }
 
+// ── 프로그램 예산·부서·항목 고치기 ──────────────────────────────────
+const canEditProg = () => WEB && state.canWrite;
+function setProgEdits(list) {
+  const l = list.filter(isProgEdit), key = JSON.stringify(l.map(e => [e.code, e.at, e.set]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  state.progEdits = new Map(l.map(e => [e.code, e]));
+  if (key === state.progKey) return;
+  state.progKey = key;
+  if (state.baseList) { setPrograms(state.baseList); recompute(); state.reshape = true; }
+}
+async function putProgEdit(e) {
+  const data = Object.assign({}, e), id = 'prog-' + e.code; delete data.id;
+  if (memoRemote()) await withRetry(() => caps.db.doc('memos/' + id).set(data));
+  else { setProgEdits([...state.progEdits.values()].filter(x => x.code !== e.code).concat([Object.assign({ id }, data)])); onMemosChanged(); }
+}
+// 지금 살아 있는 계획(가장 뒤 차수)의 금액과 항목
+function planNow(code) {
+  const a = state.agg.get(code), vs = a ? planVersions(a.docs) : [], z = vs[vs.length - 1];
+  return z ? { label: z.label, amount: z.amount, items: [...z.items.values()].filter(i => i.amount).map(i => ({ name: i.name, amount: i.amount })) } : null;
+}
+const progStamp = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+let progForm = null;
+function openProg(code, fill) {
+  const p = state.byCode.get(code);
+  if (!p || !canEditProg()) return;
+  const base = p._base || p, e = state.progEdits.get(code) || null, a = state.agg.get(code) || ZERO, plan = planNow(code), dlg = $('#progDlg');
+  const pick = x => ({ carry: toInt(x.carry), cur: toInt(x.cur), dept: x.dept || '', coDept: x.coDept || '', items: progItems(x.items) });
+  const F = progForm = { code, at: e ? e.at : '', v: pick(p), start: '', arm: false };
+  F.start = JSON.stringify(F.v);
+  const usePlan = () => {
+    const more = plan.amount - F.v.carry;
+    if (more >= 0) F.v.cur = more; else { F.v.carry = plan.amount; F.v.cur = 0; }
+    if (plan.items.length) F.v.items = plan.items.map(i => Object.assign({}, i));
+  };
+  const log = e && Array.isArray(e.log) ? e.log.slice().reverse() : [];
+  dlg.innerHTML = `<form id="progEdit" novalidate><div class="d-head"><h2>예산·부서 고치기</h2><button type="button" class="btn sm" data-pe="close">닫기</button></div>
+    <div class="pe-body">
+      <p class="pe-t"><span class="code">${esc(code)}</span> ${esc(p.name)}</p>
+      <p class="pe-now"><span><b>계획</b>${won(a.plan)}</span><span><b>청구</b>${won(a.req)}</span><span><b>지출</b>${won(a.exp)}</span></p>
+      ${plan && plan.amount !== p.budget ? `<p class="msg info pe-plan"><span>등록한 계획(${esc(plan.label)})은 <b>${won(plan.amount)}원</b>으로, 지금 예산보다 ${won(Math.abs(plan.amount - p.budget))}원 ${plan.amount > p.budget ? '많습니다' : '적습니다'}.</span><button type="button" class="btn sm" data-pe="plan">계획대로 채우기</button></p>` : ''}
+      <div class="pe-row three">
+        <div class="fld"><label for="peCarry">1차년도 이월금(원)</label><input class="in num" id="peCarry" data-k="carry" inputmode="numeric" autocomplete="off"></div>
+        <div class="fld"><label for="peCur">2차년도 예산(원)</label><input class="in num" id="peCur" data-k="cur" inputmode="numeric" autocomplete="off"></div>
+        <div class="fld"><span class="lab">예산 계</span><output class="pe-sum num" id="peSum" for="peCarry peCur"></output></div>
+      </div>
+      <p class="msg warn" id="peLow" hidden></p>
+      <div class="pe-row">
+        <div class="fld"><label for="peDept">주관 부서</label><input class="in" id="peDept" data-k="dept" list="peDepts" autocomplete="off"></div>
+        <div class="fld"><label for="peCo">협조 부서</label><input class="in" id="peCo" data-k="coDept" list="peDepts" autocomplete="off"></div>
+      </div>
+      <datalist id="peDepts">${deptOptions().map(([d]) => `<option value="${esc(d)}"></option>`).join('')}</datalist>
+      <div class="fld"><span class="lab">예산 항목</span><div id="peItems" class="pe-items"></div>
+        <p class="pe-items-f"><button type="button" class="btn sm ghost" data-pe="add">+ 항목</button><span id="peDiff" aria-live="polite"></span></p></div>
+      <div class="pe-row">
+        <div class="fld"><label for="peNote">근거</label><input class="in" id="peNote" maxlength="120" placeholder="예: 12월 예산 변경 승인" autocomplete="off"></div>
+        <div class="fld"><label for="peBy">고친 사람</label><input class="in" id="peBy" maxlength="12" value="${esc(myName())}" autocomplete="off"></div>
+      </div>
+      <p class="foot">처음 목록의 값은 따로 남아 있어 언제든 되돌릴 수 있습니다. 부서가 둘이면 「/」로 나눠 적습니다.</p>
+      ${log.length ? `<details class="f-extra"><summary>고친 기록 ${log.length}건</summary><ul class="pe-log">${log.map(l => `<li><span class="muted">${esc([progStamp(l.at), l.by].filter(Boolean).join(' '))}</span> ${esc(l.what || '')}${l.note ? ` <span class="muted">(${esc(l.note)})</span>` : ''}</li>`).join('')}</ul></details>` : ''}
+      <p class="err" id="peErr" role="alert" hidden></p>
+    </div>
+    <div class="d-foot"><button type="submit" class="btn primary">저장</button>${p._keys && p._keys.length ? '<button type="button" class="btn ghost" data-pe="base">처음 목록 값으로</button>' : ''}</div></form>`;
+  const err = t => { const el = $('#peErr'); el.textContent = t || ''; el.hidden = !t; if (t) el.scrollIntoView({ block: 'nearest' }); };
+  const tally = () => {
+    const sum = F.v.carry + F.v.cur, s = F.v.items.reduce((t, i) => t + i.amount, 0), used = a.exp + a.wait;
+    $('#peSum').textContent = won(sum);
+    $('#peLow').hidden = sum >= used; $('#peLow').textContent = `지출과 지출 전 청구를 더한 ${won(used)}원보다 예산이 적습니다.`;
+    $('#peDiff').className = F.v.items.length && s !== sum ? 'neg' : 'muted';
+    $('#peDiff').textContent = !F.v.items.length ? '' : s === sum ? `항목 합계 ${won(s)}원, 예산 계와 같습니다` : `항목 합계 ${won(s)}원, 예산 계보다 ${won(Math.abs(s - sum))}원 ${s > sum ? '많습니다' : '적습니다'}`;
+  };
+  const drawItems = () => {
+    $('#peItems').innerHTML = F.v.items.map((i, n) => `<div class="pe-it"><input class="in" data-i="${n}" data-k="name" aria-label="항목 ${n + 1} 이름" value="${esc(i.name)}" autocomplete="off"><input class="in num" data-i="${n}" data-k="amount" inputmode="numeric" aria-label="항목 ${n + 1} 금액" value="${i.amount ? won(i.amount) : ''}" autocomplete="off"><button type="button" class="btn sm ghost" data-pe="drop" data-i="${n}" aria-label="항목 ${n + 1} 빼기">빼기</button></div>`).join('');
+  };
+  const fillIn = () => { for (const k of ['carry', 'cur']) $(`#progEdit [data-k="${k}"]`).value = won(F.v[k]); for (const k of ['dept', 'coDept']) $(`#progEdit [data-k="${k}"]`).value = F.v[k]; drawItems(); tally(); err(''); };
+  const form = $('#progEdit');
+  form.addEventListener('input', ev => {
+    const t = ev.target, k = t.dataset.k;
+    if (!k) return;
+    const o = t.dataset.i === undefined ? F.v : F.v.items[+t.dataset.i];
+    o[k] = k === 'carry' || k === 'cur' || k === 'amount' ? Math.max(0, toInt(t.value)) : t.value;
+    tally();
+  });
+  form.addEventListener('focusout', ev => { const t = ev.target; if (t.classList && t.classList.contains('num') && t.value) t.value = won(Math.max(0, toInt(t.value))); });
+  form.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-pe]');
+    if (!b) return;
+    const act = b.dataset.pe;
+    if (act === 'close') leaveProg();
+    else if (act === 'plan') { usePlan(); fillIn(); }
+    else if (act === 'base') { F.v = pick(base); fillIn(); }
+    else if (act === 'add') { F.v.items.push({ name: '', amount: 0 }); drawItems(); $('#peItems .pe-it:last-child .in').focus(); }
+    else if (act === 'drop') { F.v.items.splice(+b.dataset.i, 1); drawItems(); tally(); const n = $('#peItems .pe-it:last-child .in'); (n || $('#progEdit [data-pe="add"]')).focus(); }
+  });
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (F.v.items.some(i => i.amount && !i.name.trim())) { err('이름이 없는 항목이 있습니다. 항목 이름을 적어 주세요.'); return; }
+    const cur = state.progEdits.get(code) || null;
+    if ((cur ? cur.at : '') !== F.at) { err('이 창을 연 뒤에 다른 사람이 이 프로그램을 고쳤습니다. 닫고 다시 열어 주세요.'); return; }
+    const by = $('#peBy').value.trim(), note = $('#peNote').value.trim(), at = new Date().toISOString();
+    const set = progDiffSet(base, F.v), next = editPrograms([base], [{ kind: 'prog', code, set, at }])[0], what = progWhat(p, next);
+    if (!what) { err('바뀐 값이 없습니다.'); return; }
+    if (by !== myName()) keep.set('jiphaeng-name', by);
+    const old = cur && Array.isArray(cur.log) ? cur.log : [], logs = old.concat([{ at, by, note, what }]).slice(-30);
+    const b = ev.submitter || $('#progEdit [type=submit]'); b.disabled = true;
+    try { await putProgEdit({ kind: 'prog', code, set, note, at, by, log: logs }); }
+    catch (x) { b.disabled = false; err(writeError(x)); return; }
+    progForm = null; dlg.close();
+    toast(`${code} ${what}`, null, { label: '되돌리기', fn: () => { const t = new Date().toISOString(); putProgEdit({ kind: 'prog', code, set: cur ? cur.set : {}, note: cur ? cur.note || '' : '', at: t, by, log: logs.concat([{ at: t, by, note: '바로 되돌림', what: progWhat(next, p) }]).slice(-30) }).catch(x => toast(writeError(x))); } });
+  });
+  fillIn();
+  if (fill === 'plan' && plan) { usePlan(); fillIn(); }
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  if (matchMedia('(hover:hover)').matches) $('#peCur').focus();   // 휴대폰에서는 자판이 바로 올라오지 않게 한다
+}
+const progDirty = () => { const d = $('#progDlg'); return !!(progForm && d && d.open && JSON.stringify(progForm.v) !== progForm.start); };
+function leaveProg() {
+  const F = progForm, dlg = $('#progDlg');
+  if (F && progDirty() && !F.arm) {
+    F.arm = true;
+    const b = $('#progEdit [data-pe="close"]'); b.textContent = '저장하지 않고 닫기';
+    toast('고친 값을 아직 저장하지 않았습니다.');
+    setTimeout(() => { if (progForm === F) { F.arm = false; if (b.isConnected) b.textContent = '닫기'; } }, 6000);
+    return;
+  }
+  progForm = null; dlg.close();
+}
+
 // ── 집행 현황 ───────────────────────────────────────────────────────
 function deptOptions() {
   const m = new Map();
@@ -2893,12 +3134,12 @@ function overviewShell() {
         <option value="">주관 부서 전체</option>
         ${deptOptions().map(([d, n]) => `<option value="${esc(d)}"${f.dept === d ? ' selected' : ''}>${esc(d)} (${n})</option>`).join('')}
       </select>
-      <label class="chk" for="fDocs"><input type="checkbox" id="fDocs"${f.onlyDocs ? ' checked' : ''}> 문서 등록된 프로그램만</label>
-      <label class="chk" for="fZero"><input type="checkbox" id="fZero"${f.zero ? ' checked' : ''}> 예산 없는 프로그램 포함</label>
+      <label class="chk" for="fDocs"><input type="checkbox" id="fDocs"${f.onlyDocs ? ' checked' : ''}> 문서 있는 것만</label>
+      <label class="chk" for="fZero"><input type="checkbox" id="fZero"${f.zero ? ' checked' : ''}> 예산 없는 것도</label>
       <label class="chk" for="fMemo"><input type="checkbox" id="fMemo"${f.memo ? ' checked' : ''}> 메모 붙은 것만</label>
     </div>
     <div class="gby" id="gby"><span class="gby-k" id="gbyK">펼칠 단계</span>
-      <div class="seg" role="group" aria-labelledby="gbyK">${LEVELS.map((l, i) => `<button type="button" class="seg-b" data-depth="${i}">${l.label}<span class="code">${l.ex}</span></button>`).join('')}<button type="button" class="seg-b" data-depth="3">세부 프로그램</button></div>
+      <div class="seg" role="group" aria-labelledby="gbyK">${LEVELS.map((l, i) => `<button type="button" class="seg-b" data-depth="${i}" title="${l.ex} 단위까지 펼치기">${l.label}</button>`).join('')}<button type="button" class="seg-b" data-depth="3">세부 프로그램</button></div>
     </div>
     </div>
     <div class="finds" id="docFinds" hidden></div>
@@ -3065,6 +3306,8 @@ function reqMark(d) {
   const s = reqStatus(i);
   return ` <span class="pill${s.cls === 'late' ? ' late' : ''}">${esc(s.text)}</span>`;
 }
+// 목록에서는 계획·결과 문서 제목 앞의 「2026학년도 전문대학 혁신지원사업」을 줄인다
+const listTitle = (d, p) => { const t = shortTitle(d, p); if (d.type === 'request' || d.type === 'expense') return t; const c = t.replace(/^\s*20\d\d\s*(학년도|년도?)\s*/, '').replace(/^(전문대학\s*)?혁신지원사업\s*/, ''); return normText(c).length >= 3 ? c : t; };
 function docRowHTML(d, withProgram, pick) {
   const t = TYPE[d.type] || { short: '?' };
   const p = state.byCode.get(d.programCode);
@@ -3073,8 +3316,8 @@ function docRowHTML(d, withProgram, pick) {
     ${pick ? `<td class="x k-chk"><input type="checkbox" class="doc-chk" id="chk-${esc(d.id)}" data-chk="${esc(d.id)}" aria-label="이 문서 선택"></td>` : ''}
     <td class="k-date">${esc(d.date || '–')}</td>
     <td class="k-tag"><span class="tag s${STAGE_NO[d.type] || 1}">${esc(t.short)}</span></td>
-    ${withProgram ? `<td class="k-prog">${p ? `<span class="d-prog"><span class="code">${esc(p.code)}</span><span>${esc(p.name)}</span></span>` : '<span class="neg">미지정</span>'}</td>` : ''}
-    <td class="k-title has-fl">${flagBtn('d:' + d.id)}<span title="${esc(d.title || '')}">${esc(shortTitle(d, p) || '(제목 없음)')}</span>${isFresh(d) ? ' <span class="pill new">새 문서</span>' : ''}${planMark(d)}${reqMark(d)}${d.vendor || payDay(d) ? `<br><span class="muted sm-text">${esc([d.vendor, payDay(d) && '집행 ' + payDay(d)].filter(Boolean).join(' · '))}</span>` : ''}${d.batch ? `<br><span class="muted sm-text">${esc(d.batch)}</span>` : ''}</td>
+    ${withProgram ? `<td class="k-prog">${p ? `<span class="d-prog" title="${esc(p.code + ' ' + p.name)}"><span class="code">${esc(p.code)}</span><span>${esc(p.name)}</span></span>` : '<span class="neg">미지정</span>'}</td>` : ''}
+    <td class="k-title has-fl">${flagBtn('d:' + d.id)}<span title="${esc(d.title || '')}">${esc(listTitle(d, p) || '(제목 없음)')}</span>${isFresh(d) ? ' <span class="pill new">새 문서</span>' : ''}${planMark(d)}${reqMark(d)}${d.vendor || payDay(d) ? `<br><span class="muted sm-text">${esc([d.vendor, payDay(d) && '집행 ' + payDay(d)].filter(Boolean).join(' · '))}</span>` : ''}</td>
     <td class="k-items"><span class="d-items" title="${esc(items)}">${esc(items || '–')}</span></td>
     <td class="num k-amt">${won(d.amount)}</td>
     <td class="c-dept k-dept">${esc(d.dept || '')}</td>
@@ -3118,16 +3361,15 @@ function programView() {
   const linksHTML = linkSectionHTML(p.code);
   $('#view').innerHTML = `
     <section class="card pd-head">
-      <p class="crumb">${esc(p.area)} › ${esc(p.dName)} › ${esc(p.tName)} › ${esc(p.pName)}</p>
-      <h2><span class="code">${esc(p.code)}</span> ${esc(p.name)}</h2>
       <div class="meta">
         <span><b>주관</b>${esc(p.dept || '–')}</span>
         ${p.coDept ? `<span><b>협조</b>${esc(p.coDept)}</span>` : ''}
         ${p.bimok ? `<span><b>비목</b>${esc(p.bimok)}</span>` : ''}
         ${p.kpi ? `<span><b>성과지표</b>${esc(p.kpi)}${p.kpiItem ? ' · ' + esc(p.kpiItem) : ''}</span>` : ''}
         ${p.status ? `<span><b>목록의 진행 현황</b>${esc(p.status)}</span>` : ''}
+        ${p._keys && p._keys.length ? `<span class="pe-mark" title="${esc([p._edit.by, p._edit.note].filter(Boolean).join(' · '))}"><b>목록에서 고친 값</b>${[...new Set(p._keys.map(k => PROG_NAMES[k]))].join(', ')} (${esc(progStamp(p._edit.at))})</span>` : ''}
       </div>
-      <div class="flags">${flagsHTML('p:' + p.code)}</div>
+      <div class="flags">${flagsHTML('p:' + p.code)}${canEditProg() ? `<button type="button" class="btn sm" data-progedit="${esc(p.code)}">예산·부서 고치기</button>` : ''}</div>
     </section>
     <nav class="pjump" aria-label="이 화면에서 바로 가기"><span class="seg pjump-in"><button type="button" class="seg-b" data-jump="secFlow">단계</button><button type="button" class="seg-b" data-jump="secItems">예산</button>${linksHTML ? `<button type="button" class="seg-b" data-jump="secLinks">청구${a.nWait ? `<span class="pj-n"> ${a.nWait}</span>` : ''}</button>` : ''}<button type="button" class="seg-b" data-jump="planSec">계획서</button><button type="button" class="seg-b" data-jump="secDocs">문서<span class="pj-n"> ${docs.length}</span></button></span><span class="pjump-n">${step(seq[i - 1], -1)}${step(seq[i + 1], 1)}</span></nav>
     <section class="sec" id="secFlow">
@@ -3260,7 +3502,7 @@ function linkSectionHTML(code) {
       ${open.map(i => row(i)).join('')}${done.map(i => row(i, fold)).join('')}
     </tbody></table>${done.length > 5 ? `<div class="more-row"><button type="button" class="btn sm" data-pd="done">${fold ? `지출결의가 끝난 ${done.length}건 보기` : '끝난 청구 접기'}</button></div>` : ''}</div>` : ''}
     ${un.length ? `<p class="foot">짝이 되는 사업비 청구가 없는 지출결의 ${un.length}건: ${un.map(e => `<button type="button" class="linkish" data-open-doc="${esc(e.id)}">${esc(e.date || '일자 없음')} ${esc(shortText(shortTitle(e, p), 40))} ${won(e.amount)}원</button>`).join(' · ')}</p>` : ''}
-    <p class="foot">제목이 같거나 비슷한 청구를 자동으로 짝짓고, 제목으로 가릴 수 없으면 예산 항목과 금액이 똑같은 청구만 잇습니다. 잘못 짝지어진 건은 ${WEB ? 'Claude 현황판에서 ' : ''}지출결의서를 열어 짝이 되는 청구를 직접 고르면 됩니다.</p>
+    <p class="foot">제목이 같거나 비슷한 청구를 자동으로 짝짓고, 제목으로 가릴 수 없으면 예산 항목과 금액이 똑같은 청구만 잇습니다. 잘못 짝지어진 건은 지출결의서를 열어 짝이 되는 청구를 직접 고르면 됩니다.</p>
   </section>`;
 }
 // 이 프로그램의 등록 문서: 종류로 골라 보고, 많으면 최근 것부터 12건만 먼저 보여 준다.
@@ -3343,7 +3585,7 @@ const deptTh = (k, t, cls) => { const on = state.deptSort.k === k; return `<th s
 function deptsView() {
   const depts = sortDepts(deptList());
   const sel = depts.find(d => d.name === state.deptSel) || null;
-  let detail = '<div class="card empty">부서를 누르면 그 부서의 프로그램별 현황과 안내 문안이 아래에 나옵니다.</div>';
+  let detail = '';
   if (sel) {
     const f = deptFacts(sel.list);
     if (!state.deptMsg || state.deptMsg.name !== sel.name || !state.deptMsg.edited) state.deptMsg = { name: sel.name, text: deptMessage(sel.name, sel.list, f, state.msgKind), edited: false };
@@ -3370,7 +3612,6 @@ function deptsView() {
   }
   $('#view').innerHTML = `
     <section class="sec">
-      <h3>주관 부서별 현황</h3>
       <div class="table-wrap"><table class="plain depts">
         <thead><tr>${deptTh('name', '주관 부서')}${deptTh('n', '프로그램', 'num')}${STAGE_NAMES.map((n, i) => deptTh('s' + i, n.replace('추진계획 ', '').replace('사업비 ', ''), 'num')).join('')}${deptTh('wait', '지출결의 대기', 'num')}${deptTh('budget', '예산', 'num')}${deptTh('exp', '지출', 'num')}${deptTh('left', '잔액', 'num')}${deptTh('rate', '집행률')}</tr></thead>
         <tbody>${depts.map(d => { const c = stageCounts(d.list), q = deptWait(d.list); return `<tr class="click${sel && sel.name === d.name ? ' sel' : ''}" data-dept="${esc(d.name)}" data-row="t:${esc(d.name)}" tabindex="0">
@@ -3410,7 +3651,7 @@ function receiptsBody() {
   showClear();
   const box = $('#rcTable');
   if (!box) return;
-  if (!state.docsLoaded) { $('#rcTiles').innerHTML = '<span class="pipe-k">세부 프로그램별 접수 현황</span>'; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
+  if (!state.docsLoaded) { $('#rcTiles').innerHTML = ''; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
   const f = state.rc, ws = findWords(f.q);
   for (const b of document.querySelectorAll('#view [data-rarea]')) b.setAttribute('aria-pressed', String(b.dataset.rarea === f.area));
   const rows = state.programs.filter(p => {
@@ -3421,7 +3662,7 @@ function receiptsBody() {
   }).map(p => ({ p, r: receiptOf((state.agg.get(p.code) || ZERO).docs) }));
   const got = (l, k) => l.filter(x => x.r.slots[k].n).length;
   const tile = (key, label, big, small, share) => `<button type="button" class="pipe-b" data-miss="${key}" aria-pressed="${f.miss === key}"><span>${label}</span><b>${big}${small ? `<small>${small}</small>` : ''}</b>${share == null ? '' : `<span class="rc-bar" aria-hidden="true"><i style="width:${share}%"></i></span>`}</button>`;
-  $('#rcTiles').innerHTML = '<span class="pipe-k">세부 프로그램별 접수 현황<small>문서를 누르면 아직 접수되지 않은 프로그램만 봅니다</small></span>'
+  $('#rcTiles').innerHTML = ''
     + tile('', '전체', rows.length, '')
     + RECEIPTS.map(c => { const n = got(rows, c.key); return tile(c.key, c.label, n, `접수 · 미접수 ${rows.length - n}`, pct(n, rows.length)); }).join('')
     + tile('check', '확인 필요', rows.filter(x => x.r.check).length, '빠짐 등');
@@ -3484,7 +3725,7 @@ function changesBody() {
   showClear();
   const box = $('#bcTable');
   if (!box) return;
-  if (!state.docsLoaded) { $('#bcTiles').innerHTML = '<span class="pipe-k">예산이 바뀐 세부 프로그램</span>'; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
+  if (!state.docsLoaded) { $('#bcTiles').innerHTML = ''; box.innerHTML = '<tbody><tr><td class="empty">등록 문서를 불러오는 중입니다.</td></tr></tbody>'; return; }
   const f = state.bc, ws = findWords(f.q);
   for (const b of document.querySelectorAll('#view [data-barea]')) b.setAttribute('aria-pressed', String(b.dataset.barea === f.area));
   const found = state.programs.filter(p => {
@@ -3496,7 +3737,7 @@ function changesBody() {
   const is = (x, k) => !k || (k === 'off' ? x.c.now !== x.p.budget : x.c.kind === k);
   const add = l => l.reduce((s, x) => s + x.c.diff, 0);
   const sumCell = l => `<td class="num">${l.every(x => x.c.kind === 'alone') ? '<span class="dash">–</span>' : signed(add(l))}</td>`;
-  $('#bcTiles').innerHTML = '<span class="pipe-k">예산이 바뀐 세부 프로그램<small>수정 계획을 당초 계획과 견준 결과입니다</small></span>'
+  $('#bcTiles').innerHTML = ''
     + BC_KINDS.map(([k, label]) => { const l = rows.filter(x => is(x, k)); return `<button type="button" class="pipe-b" data-kind="${k}" aria-pressed="${f.kind === k}"><span>${label}</span><b>${l.length}${(k === 'up' || k === 'down') && l.length ? `<small>${signed(add(l))}원</small>` : ''}</b></button>`; }).join('');
   const list = rows.filter(x => is(x, f.kind));
 
@@ -3515,7 +3756,7 @@ function changesBody() {
       for (const { p, c } of g) {
         const open = f.open.has(p.code), rate = c.first > 0 && pct(Math.abs(c.diff), c.first) > 0 ? `<span class="rate">${c.diff > 0 ? '+' : '−'}${pct(Math.abs(c.diff), c.first)}%</span>` : '';
         html += `<tr class="prow" data-row="p:${esc(p.code)}"><td class="c-name bc-h has-fl">${flagBtn('p:' + p.code)}<a class="pl" href="#p-${esc(p.code)}"><span class="ptext"><span class="pname">${esc(p.name)}</span><small class="pdept"><span class="code">${esc(p.code)}</span> · ${esc(p.dept)}</small></span></a><button type="button" class="bc-t" data-items="${esc(p.code)}" aria-expanded="${open}">${open ? '항목별 금액 접기' : '항목별 금액 보기'}</button></td>
-          <td>${history(c)}</td><td class="num strong">${c.kind === 'alone' ? '<span class="rate">앞선 계획 문서 없음</span>' : c.kind === 'items' ? '0<span class="rate">항목만 바뀜</span>' : signed(c.diff) + rate}</td><td class="num">${dash(p.budget)}</td>${gapCell(c.now - p.budget)}</tr>${flagRows('p:' + p.code, 5)}`;
+          <td>${history(c)}</td><td class="num strong">${c.kind === 'alone' ? '<span class="rate">앞선 계획 문서 없음</span>' : c.kind === 'items' ? '0<span class="rate">항목만 바뀜</span>' : signed(c.diff) + rate}</td><td class="num">${dash(p.budget)}${canEditProg() && c.now !== p.budget ? `<button type="button" class="linkish bc-fix" data-progedit="${esc(p.code)}" data-fill="plan">예산 고치기</button>` : ''}</td>${gapCell(c.now - p.budget)}</tr>${flagRows('p:' + p.code, 5)}`;
         if (open) html += `<tr class="bc-d"><td colspan="5">${items(c)}</td></tr>`;
       }
     }
@@ -3584,8 +3825,8 @@ function documentsBody() {
   for (const id of [...state.docSel]) if (!ids.has(id)) state.docSel.delete(id);
   const w = state.canWrite, shown = list.slice(0, state.docShow), rest = list.length - shown.length;
   state.docIds = list.map(d => d.id); state.docList = list;
-  if (!$('#docTable')) box.innerHTML = `<div class="table-wrap"><table class="plain docs dcard" id="docTable"></table><div class="more-row" id="docRest" hidden><button type="button" class="btn" id="docMore"></button></div></div><p class="foot" style="margin-top:8px">줄을 누르면 전체 제목과 원본을 보고 고칠 수 있습니다. 청구·지출의 제목은 프로그램 이름과 겹치는 앞부분을 줄여 보여 줍니다. 지운 문서는 바로 뜨는 알림의 「되돌리기」로 살릴 수 있습니다.</p>`;
-  const head = `<colgroup>${w ? '<col style="width:46px">' : ''}<col style="width:104px"><col style="width:66px"><col style="width:23%"><col><col style="width:112px"><col style="width:106px"><col style="width:118px">${w ? '<col style="width:82px">' : ''}</colgroup><thead><tr>${w ? `<th scope="col" class="x"><input type="checkbox" id="chkAll" aria-label="찾은 문서 모두 선택"></th>` : ''}<th scope="col">일자</th><th scope="col">종류</th><th scope="col">세부 프로그램</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${w ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead>`;
+  if (!$('#docTable')) box.innerHTML = `<div class="table-wrap"><table class="plain docs dcard" id="docTable"></table><div class="more-row" id="docRest" hidden><button type="button" class="btn" id="docMore"></button></div></div><p class="foot" style="margin-top:8px">제목은 프로그램 이름과 겹치는 앞부분을 줄여 보여 줍니다. 지우려면 줄에 커서를 올려 「삭제」를 누르거나 문서를 열어 지웁니다. 지운 문서는 바로 뜨는 알림의 「되돌리기」로 살릴 수 있습니다.</p>`;
+  const head = `<colgroup>${w ? '<col style="width:46px">' : ''}<col style="width:104px"><col style="width:64px"><col class="c-p" style="width:27%"><col><col class="c-i" style="width:116px"><col style="width:108px"><col class="c-d" style="width:136px">${w ? '<col class="c-x" style="width:66px">' : ''}</colgroup><thead><tr>${w ? `<th scope="col" class="x"><input type="checkbox" id="chkAll" aria-label="찾은 문서 모두 선택"></th>` : ''}<th scope="col">일자</th><th scope="col">종류</th><th scope="col">세부 프로그램</th><th scope="col">제목</th><th scope="col">예산 항목</th><th scope="col" class="num">금액</th><th scope="col">부서</th>${w ? '<th scope="col"><span hidden>삭제</span></th>' : ''}</tr></thead>`;
   patchTable($('#docTable'), head, [{ key: 'docs', rows: shown.map(d => [d.id, docRowHTML(d, true, w)]) }]);
   const more = $('#docRest');
   more.hidden = !rest;
@@ -4477,7 +4718,7 @@ function openDoc(id, ring, back) {
       <button type="button" class="btn sm" data-act="close">닫기</button></div>
     ${back ? '<div class="d-back"><button type="button" class="btn sm ghost" data-act="doc-back">← 보던 문서로</button></div>' : ''}
     <div class="flags d-flags" id="dlgFlags" data-t="d:${esc(id)}">${flagsHTML('d:' + id)}</div>
-    <div class="d-grid${img ? '' : ' one'}">${img}<div class="q-body">${w ? '' : `<p class="msg info">${WEB ? '웹 현황판에서는 볼 수만 있습니다. 고칠 내용은 Claude 현황판에서 고친 뒤 다시 보내면 반영됩니다.' : '보기 전용으로 열려 있어 고칠 수 없습니다.'}</p>`}${chainHTML(doc)}<div class="q-form"${w ? '' : ' inert'}></div></div></div>
+    <div class="d-grid${img ? '' : ' one'}">${img}<div class="q-body">${w ? '' : `<p class="msg info">보기 전용으로 열려 있어 고칠 수 없습니다.</p>`}${chainHTML(doc)}<div class="q-form"${w ? '' : ' inert'}></div></div></div>
     ${w || p ? `<div class="d-foot">${w ? '<button type="button" class="btn primary" data-act="save" title="Ctrl+S">고친 내용 저장</button>' : ''}${next ? `<button type="button" class="btn" data-act="next-doc" data-t="${next.type}">${next.label}</button>` : ''}${p && !(state.view === 'program' && state.code === p.code) ? `<button type="button" class="btn ghost" data-act="go-prog" data-code="${esc(p.code)}">프로그램 보기</button>` : ''}${w ? '<button type="button" class="btn danger" data-act="delete">이 문서 삭제</button>' : ''}</div>` : ''}`;
   state.dlg = { id, draft, doc, ring, back, armed: false, base: docPrint(doc), form: mountForm($('.q-form', dlg), draft, 'e', id) };
   showDialog();
@@ -4621,7 +4862,7 @@ async function deleteDoc(btn) {
 
 // ── 다른 쪽 현황판과 맞춰 보기 ──────────────────────────────────────
 const SYNC_LABEL = { reqStatus: '청구상태', resStatus: '결의상태', asOf: '시스템 조회일', type: '문서 종류', programCode: '프로그램', programRead: '문서에 적힌 프로그램명', title: '제목', docNo: '문서번호', refNo: '관련 문서번호', date: '일자', dept: '부서', amount: '금액', items: '예산 항목', note: '비고', vendor: '거래처', supply: '공급가액', vat: '부가세', payMethod: '결제 방법', linkId: '짝지은 청구', account: '관·항·목', dates: '발의·납품 등 일자', bimok: '비목', revised: '계획 구분', batch: '일괄 등록 표시', fileName: '파일 이름', filePage: '쪽', source: '등록 경로' };
-const SIDE_HERE = '이쪽(' + (WEB ? '웹' : 'Claude') + ')', SIDE_THERE = '저쪽(' + (WEB ? 'Claude' : '웹') + ')';
+const SIDE_HERE = '이쪽(' + (WEB ? '지금 웹' : 'Claude') + ')', sideThere = S => '저쪽(' + (S.own ? '백업 파일' : WEB ? 'Claude' : '웹') + ')';
 function syncVal(d, k) {
   const v = d[k];
   if (v === undefined || v === null || v === '' || v === false) return '–';
@@ -4655,29 +4896,30 @@ function renderSyncDlg() {
     const newer = syncStamp(u.theirs) > syncStamp(u.mine) ? '저쪽이 나중에 고쳤습니다' : syncStamp(u.theirs) < syncStamp(u.mine) ? '이쪽이 나중에 고쳤습니다' : '어느 쪽이 나중에 고쳤는지 모릅니다';
     const pick = S.pick.get(u.id);
     return `<li class="sy-upd"><div class="sy-upd-h"><span class="sy-d">${esc(u.mine.date || '')}</span> <span class="sy-c">${esc(u.mine.programCode || '')}</span> <span class="sy-n">${esc(u.mine.title || u.theirs.title || '(제목 없음)')}</span> <span class="muted">· ${newer}</span></div>
-      <table class="sy-tbl"><thead><tr><th>항목</th><th>${SIDE_HERE}</th><th>${SIDE_THERE}</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="sy-tbl"><thead><tr><th>항목</th><th>${SIDE_HERE}</th><th>${sideThere(S)}</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="sy-pick"><label><input type="radio" name="pk-${esc(u.id)}" data-pick="${esc(u.id)}" value="mine"${pick === 'mine' ? ' checked' : ''}> 이쪽 그대로</label><label><input type="radio" name="pk-${esc(u.id)}" data-pick="${esc(u.id)}" value="theirs"${pick === 'theirs' ? ' checked' : ''}> 저쪽 것으로</label></div></li>`;
   };
   const progLine = S.progDiff && S.progDiff.any
     ? (WEB
-      ? `<section class="sy-sec"><h3>프로그램 목록</h3><label class="sy-opt"><input type="checkbox" id="syProg"${S.useProg ? ' checked' : ''}> Claude 현황판의 목록으로 바꾸기 (내용 바뀜 ${S.progDiff.changed}개, 새로 생김 ${S.progDiff.added}개, 없어짐 ${S.progDiff.removed}개)</label></section>`
-      : `<section class="sy-sec"><h3>프로그램 목록</h3><p class="muted">웹 현황판의 프로그램 목록이 이쪽과 다릅니다(내용 바뀜 ${S.progDiff.changed}개, 새로 생김 ${S.progDiff.added}개, 없어짐 ${S.progDiff.removed}개). 프로그램 목록은 Claude 현황판 것이 기준이라 가져오지 않습니다. 웹 현황판으로 보내면 웹의 목록이 이쪽 것으로 바뀝니다.</p></section>`)
+      ? `<section class="sy-sec"><h3>프로그램 목록</h3><label class="sy-opt"><input type="checkbox" id="syProg"${S.useProg ? ' checked' : ''}> 파일에 든 목록으로 모두 바꾸기 (내용 바뀜 ${S.progDiff.changed}개, 새로 생김 ${S.progDiff.added}개, 없어짐 ${S.progDiff.removed}개)</label><p class="muted">새 목록을 받아 온 때만 고르세요. 여기서 「예산·부서 고치기」로 고친 값은 목록을 바꿔도 그대로 남습니다.</p></section>`
+      : S.fix.length ? `<section class="sy-sec"><h3>프로그램 목록</h3><label class="sy-opt"><input type="checkbox" id="syFix"${S.useFix ? ' checked' : ''}> 예산·부서·항목이 다른 ${S.fix.length}개를 웹 현황판의 값으로 맞추기</label><p class="muted">${esc(S.fix.slice(0, 12).map(p => `${p.code} ${progWhat(state.byCode.get(p.code), p)}`).join(' · '))}${S.fix.length > 12 ? ` 밖 ${S.fix.length - 12}개` : ''}</p></section>` : `<section class="sy-sec"><h3>프로그램 목록</h3><p class="muted">프로그램 이름이나 진행 현황처럼 여기서 맞추지 않는 내용이 웹 현황판과 다릅니다(${S.progDiff.changed + S.progDiff.added + S.progDiff.removed}개).</p></section>`)
     : '';
-  const todo = S.sel.add.size + S.sel.remove.size + S.sel.deletedHere.size + [...S.pick.values()].filter(v => v === 'theirs').length + (WEB && S.useProg && S.progDiff && S.progDiff.any ? 1 : 0) + (S.planDiff && S.usePlan ? 1 : 0);
-  const nothing = !c.add.length && !c.update.length && !c.remove.length && !c.deletedHere.length && !(S.progDiff && S.progDiff.any) && !S.planDiff;
+  const todo = S.sel.add.size + S.sel.remove.size + S.sel.deletedHere.size + [...S.pick.values()].filter(v => v === 'theirs').length + (WEB && S.useProg && S.progDiff && S.progDiff.any ? 1 : 0) + (S.planDiff && S.usePlan ? 1 : 0) + (S.useFix ? S.fix.length : 0) + (S.useMemo ? S.memos.length : 0);
+  const nothing = !c.add.length && !c.update.length && !c.remove.length && !c.deletedHere.length && !(S.progDiff && S.progDiff.any) && !S.planDiff && !S.memos.length;
   const dlg = $('#dlg');
-  dlg.innerHTML = `<div class="d-head"><h2>${esc((WEB ? 'Claude' : '웹') + ' 현황판 자료 맞춰 보기')}</h2><button type="button" class="btn sm" data-act="close">닫기</button></div>
+  dlg.innerHTML = `<div class="d-head"><h2>${WEB ? (S.own ? '백업 파일과 견주기' : 'Claude 현황판 자료와 견주기') : '웹 현황판 자료 맞춰 보기'}</h2><button type="button" class="btn sm" data-act="close">닫기</button></div>
     <div class="sy-body">
       <p class="sy-file">${esc(S.name)} · ${esc(localStamp(S.file.exportedAt))}에 내보낸 자료 · 저쪽 문서 ${S.file.docs.length}건, 이쪽 문서 ${state.docs.length}건 · 같은 문서 ${c.same}건</p>
       ${S.file.skipped ? `<p class="msg warn">파일 안의 문서 ${S.file.skipped}건은 번호가 없거나 겹쳐서 뺐습니다.</p>` : ''}
-      ${nothing ? `<p class="msg info">두 현황판의 문서가 같습니다.${c.onlyMine.length ? ` 이쪽에만 있는 문서 ${c.onlyMine.length}건은 「${esc(OTHER)}으로 보내기」로 보내면 저쪽에 들어갑니다.` : ''}</p>` : ''}
+      ${nothing ? `<p class="msg info">${S.own ? '백업 파일과 지금 문서가 같습니다.' : '두 현황판의 문서가 같습니다.'}${c.onlyMine.length ? ` 이쪽에만 있는 문서 ${c.onlyMine.length}건은 ${S.own ? '백업한 뒤에 등록한 것입니다.' : WEB ? '그대로 둡니다.' : '「웹 현황판으로 보내기」로 보내면 저쪽에 들어갑니다.'}` : ''}</p>` : ''}
       ${syncSection('add', '저쪽에만 있는 문서', '저쪽에서 등록했고 이쪽에는 없는 문서입니다. 고른 것을 이쪽에 넣습니다.', c.add, a => syncRow(a.theirs, chk('add', a.id)), { toggle: true })}
       ${c.update.length ? `<section class="sy-sec"><h3>내용이 다른 문서 <b>${c.update.length}건</b> <button type="button" class="btn sm" data-act="sy-pick" data-v="theirs">모두 저쪽 것으로</button> <button type="button" class="btn sm" data-act="sy-pick" data-v="mine">모두 이쪽 그대로</button> <button type="button" class="btn sm" data-act="sy-pick" data-v="newer">나중에 고친 쪽으로</button></h3><p class="muted">같은 문서인데 내용이 다릅니다. 다른 칸만 보여 줍니다. 처음에는 나중에 고친 쪽이 골라져 있습니다.</p><ul class="sy-list">${c.update.slice(0, 150).map(upd).join('')}${c.update.length > 150 ? `<li class="muted">그 밖에 ${c.update.length - 150}건 (위의 단추를 따릅니다)</li>` : ''}</ul></section>` : ''}
       ${syncSection('remove', '저쪽에서 지운 문서', '저쪽에서 지운 기록이 있고 이쪽에는 남아 있는 문서입니다. 고른 것을 이쪽에서도 지웁니다.', c.remove, r => syncRow(r.mine, chk('remove', r.id)), { toggle: true, hot: true })}
       ${syncSection('deletedHere', '이쪽에서 지웠는데 저쪽에 남아 있는 문서', '이쪽에서 지운 문서입니다. 다시 넣을 것만 고르세요. 고르지 않으면 그대로 둡니다(저쪽에서는 다음에 보낼 때 지울지 묻습니다).', c.deletedHere, r => syncRow(r.theirs, chk('deletedHere', r.id)), { toggle: true })}
-      ${c.onlyMine.length && !nothing ? syncSection('onlyMine', '이쪽에만 있는 문서', `이쪽에서 등록했고 저쪽에는 아직 없는 문서입니다. 여기서는 바꾸지 않습니다. 「${esc(OTHER)}으로 보내기」로 보내면 저쪽에 들어갑니다.`, c.onlyMine, d => syncRow(d), {}) : ''}
+      ${c.onlyMine.length && !nothing ? syncSection('onlyMine', '이쪽에만 있는 문서', S.own ? '백업한 뒤에 등록한 문서입니다. 여기서는 바꾸지 않습니다.' : WEB ? 'Claude 현황판에는 없는 문서입니다. 여기서는 바꾸지 않습니다. 그쪽에도 넣으려면 「자료 백업 받기」로 받은 파일을 Claude 현황판의 「웹 자료 맞춰 보기」에 올립니다.' : '이쪽에서 등록했고 저쪽에는 아직 없는 문서입니다. 여기서는 바꾸지 않습니다. 「웹 현황판으로 보내기」로 보내면 저쪽에 들어갑니다.', c.onlyMine, d => syncRow(d), {}) : ''}
       ${progLine}
-      ${S.planDiff ? `<section class="sy-sec"><h3>자율혁신계획 내용</h3><label class="sy-opt"><input type="checkbox" id="syPlan"${S.usePlan ? ' checked' : ''}> Claude 현황판의 계획서 내용으로 바꾸기</label></section>` : ''}
+      ${S.planDiff ? `<section class="sy-sec"><h3>자율혁신계획 내용</h3><label class="sy-opt"><input type="checkbox" id="syPlan"${S.usePlan ? ' checked' : ''}> 파일에 든 계획서 내용으로 바꾸기</label></section>` : ''}
+      ${S.memos.length ? `<section class="sy-sec"><h3>메모와 확인 표시</h3><label class="sy-opt"><input type="checkbox" id="syMemo"${S.useMemo ? ' checked' : ''}> 백업에는 있고 지금은 없는 ${S.memos.length}건 다시 넣기</label></section>` : ''}
       <p class="sy-prog" id="syProgress" role="status"></p>
       <div class="sy-acts"><button type="button" class="btn primary" data-act="sy-apply"${todo ? '' : ' disabled'}>${todo ? `고른 대로 반영 (${todo}건)` : '반영할 것 없음'}</button><button type="button" class="btn" data-act="close">닫기</button></div>
     </div>`;
@@ -4688,14 +4930,16 @@ async function openSync(file) {
   let f;
   try { f = readSyncFile(await file.text()); }
   catch (e) { toast(e && e.shown ? e.message : '이 파일을 읽지 못했습니다.'); return; }
-  if (f.side === (WEB ? 'web' : 'claude')) { toast(`${WEB ? '웹' : 'Claude'} 현황판에서 내보낸 파일입니다. ${OTHER}에서 받은 파일을 올려 주세요.`); return; }
+  if (!WEB && f.side === 'claude') { toast('Claude 현황판에서 내보낸 파일입니다. 웹 현황판에서 받은 파일을 올려 주세요.'); return; }
   const cmp = compareSets(state.docs, state.tombs, f.docs, f.tombs);
   const sel = { add: new Set(cmp.add.map(a => a.id)), remove: new Set(cmp.remove.map(r => r.id)), deletedHere: new Set() };
   const pick = new Map(cmp.update.map(u => [u.id, u.pick]));
   const progDiff = f.programs.length ? comparePrograms(state.programs, f.programs) : null;
-  let planDiff = false;
-  if (WEB && f.plan) { const cur = await ensurePlan(); planDiff = !state.planFail && JSON.stringify(cur || null) !== JSON.stringify(f.plan); }
-  state.sync = { name: String(file.name || '').slice(0, 120), file: f, cmp, sel, pick, progDiff, useProg: !!(progDiff && progDiff.any), planDiff, usePlan: planDiff, busy: false };
+  let planDiff = false, planNone = false;
+  if (WEB && f.plan) { const cur = await ensurePlan(); planNone = !cur; planDiff = !state.planFail && JSON.stringify(cur || null) !== JSON.stringify(f.plan); }
+  state.sync = { name: String(file.name || '').slice(0, 120), file: f, cmp, sel, pick, progDiff, useProg: !!(progDiff && progDiff.any && !state.programs.length), planDiff, usePlan: planDiff && planNone, busy: false,
+    own: WEB && f.side === 'web', memos: WEB && f.side === 'web' ? f.memos.filter(m => !state.memoRaw.some(x => x.id === m.id)) : [], useMemo: false,
+    fix: WEB ? [] : f.programs.filter(p => state.byCode.has(p.code) && progWhat(state.byCode.get(p.code), p)), useFix: true };
   renderSyncDlg();
 }
 async function applySync(btn) {
@@ -4720,6 +4964,8 @@ async function applySync(btn) {
   }
   for (const a of c.add) if (S.sel.add.has(a.id)) jobs.push(() => dbPut(a.id, strip(a.theirs)));
   for (const r of c.deletedHere) if (S.sel.deletedHere.has(r.id)) { const data = strip(r.theirs); data.updatedAt = now; jobs.push(() => dbPut(r.id, data)); }
+  if (S.useMemo) for (const m of S.memos) jobs.push(() => withRetry(() => caps.db.doc('memos/' + m.id).set(strip(m))));
+  if (S.useFix) for (const p of S.fix) { const m = state.byCode.get(p.code), e = state.progEdits.get(p.code); if (m) jobs.push(() => putProgEdit({ kind: 'prog', code: p.code, set: progDiffSet(m._base || m, p), note: '웹 현황판과 맞춤', at: now, by: myName(), log: ((e && e.log) || []).concat([{ at: now, by: myName(), note: '웹 현황판과 맞춤', what: progWhat(m, p) }]).slice(-30) })); }
   let done = 0, fail = 0, i = 0;
   const prog = () => { const el = $('#syProgress'); if (el) el.textContent = `반영하는 중 ${done + fail}/${jobs.length}${fail ? ` · 실패 ${fail}건` : ''}`; };
   if (WEB && S.useProg && S.progDiff && S.progDiff.any && window.__board && window.__board.savePrograms) {
@@ -4945,13 +5191,14 @@ async function sendToWeb(btn) {
   if (!caps.downloads) return;
   if (!state.docsLoaded) { toast('등록 문서를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
   btn.disabled = true;
-  const now = new Date(), plan = WEB ? null : await ensurePlan();
-  const data = JSON.stringify(buildTransfer(state.programs, state.docs, now.toISOString(), state.tombs, WEB ? 'web' : 'claude', plan));
+  const now = new Date(), plan = await ensurePlan();
+  const data = JSON.stringify(buildTransfer(state.programs, state.docs, now.toISOString(), state.tombs, WEB ? 'web' : 'claude', plan, WEB ? state.memoRaw : null));
   const z = v => String(v).padStart(2, '0');
-  const filename = `현황판_${WEB ? 'Claude' : '웹'}전송_${now.getFullYear()}${z(now.getMonth() + 1)}${z(now.getDate())}_${z(now.getHours())}${z(now.getMinutes())}.json`;
+  const filename = `현황판_${WEB ? '백업' : '웹전송'}_${now.getFullYear()}${z(now.getMonth() + 1)}${z(now.getDate())}_${z(now.getHours())}${z(now.getMinutes())}.json`;
   try {
     await caps.downloads.save({ filename, data });
-    toast(`등록 문서 ${state.docs.length}건을 담은 전송 파일을 받았습니다. ${OTHER}의 「${WEB ? '웹' : 'Claude'} 자료 맞춰 보기」로 올리면 비교한 뒤 반영할 수 있습니다.`);
+    if (WEB) { keep.set('jiphaeng-backup', now.toISOString()); renderSend(); }
+    toast(WEB ? `문서 ${state.docs.length}건과 프로그램 목록·계획서 내용·메모를 백업 파일로 받았습니다. 되돌릴 일이 생기면 메뉴의 「백업 파일과 견주기」에 올리세요.` : `등록 문서 ${state.docs.length}건을 담은 전송 파일을 받았습니다. 웹 현황판 메뉴의 「백업 파일과 견주기」로 올리면 비교한 뒤 반영할 수 있습니다.`);
   } catch (e) { if (e && e.code !== 'declined') toast(e && e.code === 'rate_limited' ? '내려받기 창이 이미 열려 있습니다.' : '파일을 내려받지 못했습니다.'); }
   btn.disabled = false;
 }
@@ -5087,7 +5334,7 @@ function bindGlobal() {
   // 저장하지 않은 것이 있을 때만 닫기 전에 묻는다
   window.addEventListener('beforeunload', e => {
     const typed = q => q.file || cleanDoc(q.draft).title || cleanDoc(q.draft).amount || cleanDoc(q.draft).programCode;
-    if (state.queue.some(typed) || dlgDirty() || memoTyped() || (state.sync && state.sync.busy) || (state.xl && state.xl.busy)) { e.preventDefault(); e.returnValue = ''; }
+    if (state.queue.some(typed) || dlgDirty() || progDirty() || memoTyped() || (state.sync && state.sync.busy) || (state.xl && state.xl.busy)) { e.preventDefault(); e.returnValue = ''; }
   });
   $('#toast').addEventListener('click', e => { if (e.target.id === 'toastAct' && toastAct) { const fn = toastAct.fn; toastAct = null; hideToast(); fn(); } });
   $('#pickBtn').addEventListener('click', () => $('#fileInput').click());
@@ -5181,6 +5428,8 @@ function bindGlobal() {
     if (e.target.closest('[data-copysum]')) { copyText(sumText(), '보고 문구를 복사했습니다. 메신저나 문서에 붙여 넣으세요.'); return; }
     const mk = e.target.closest('[data-msgkind]');
     if (mk) { state.msgKind = mk.dataset.msgkind; state.deptMsg = null; inPlace(deptsView); const again = $(`[data-msgkind="${state.msgKind}"]`); if (again) again.focus({ preventScroll: true }); return; }
+    const pe = e.target.closest('[data-progedit]');
+    if (pe) { openProg(pe.dataset.progedit, pe.dataset.fill); return; }
     if (e.target.closest('[data-newdoc]')) { $('#manualBtn').click(); return; }
     if (e.target.id === 'docXl') { exportDocs(e.target); return; }
     if (e.target.id === 'chkXl') { exportChecks(e.target); return; }
@@ -5266,6 +5515,8 @@ function bindGlobal() {
     else if (t.dataset.pick) S.pick.set(t.dataset.pick, t.value);
     else if (t.id === 'syProg') S.useProg = t.checked;
     else if (t.id === 'syPlan') S.usePlan = t.checked;
+    else if (t.id === 'syFix') S.useFix = t.checked;
+    else if (t.id === 'syMemo') S.useMemo = t.checked;
     else return;
     const keep = $('.sy-body', dlg) ? $('.sy-body', dlg).scrollTop : 0, top = dlg.scrollTop;
     renderSyncDlg();
@@ -5276,6 +5527,8 @@ function bindGlobal() {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); const b = $('#dlg [data-act="save"]'); if (b && !b.disabled) { if (dlgDirty()) saveDoc(b); else toast('고친 내용이 없습니다.'); } }
     else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select')) { e.preventDefault(); stepDoc(e.key === 'ArrowLeft' ? -1 : 1); }
   });
+  $('#progDlg').addEventListener('cancel', e => { if (progDirty() && !progForm.arm) { e.preventDefault(); leaveProg(); } });
+  $('#progDlg').addEventListener('close', () => { if (!$('#progDlg').open) progForm = null; });
   dlg.addEventListener('cancel', e => { if (e.target === dlg && dlgDirty() && !state.dlg.leaveArm) { e.preventDefault(); leaveDialog('key'); } });
   dlg.addEventListener('close', () => { if (dlg.open) return; if (state.docsLoaded && (state.view === 'documents' || state.view === 'overview')) setTimeout(() => { if (!dlg.open) inPlace(renderBody); }, 0); dlg.innerHTML = ''; state.dlg = null; if (state.sync && !state.sync.busy) state.sync = null; if (state.xl && !state.xl.busy) state.xl = null; });
   const z = $('#zoomDlg');
