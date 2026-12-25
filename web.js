@@ -128,8 +128,8 @@ function build() {
     </form>
     <p class="msg crit" id="wErr" role="alert" hidden></p>
     <div class="wgate-new" id="wNew" hidden>
-      <p>이 암호로 연 현황판이 아직 없습니다. 암호를 잘못 넣었다면 다시 입력해 주세요. 처음 여는 것이라면 이 암호로 새 현황판을 시작할 수 있습니다.</p>
-      <div class="wgate-acts"><button type="button" class="btn primary" id="wStart">이 암호로 새 현황판 시작</button><button type="button" class="btn" id="wRetry">다시 입력</button></div>
+      <p>이 암호로 연 현황판이 없습니다. 팀에서 쓰는 현황판에 들어가려면 암호를 다시 확인해 주세요. 새 현황판은 처음 만드는 때에만 시작합니다(빈 현황판이 열립니다).</p>
+      <div class="wgate-acts"><button type="button" class="btn primary" id="wRetry">암호 다시 입력</button><button type="button" class="btn ghost" id="wStart">이 암호로 새 현황판 시작</button></div>
     </div>
     <p class="hint">팀 암호를 아는 사람은 누구나 현황판을 보고 문서를 등록·수정·삭제할 수 있습니다.</p>
   </div>`;
