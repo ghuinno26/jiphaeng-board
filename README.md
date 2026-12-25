@@ -53,6 +53,7 @@ db.document(f"rooms/{room}/docs/{id}").set({**문서, "syncAt": firestore.SERVER
 - `programCode`에는 첫 몫의 코드를 적습니다. 서로 다른 프로그램이 둘 이상일 때만 묶음으로 봅니다.
 - 몫의 `items`에 없는 지출방법·지출예정일은 문서의 같은 항목 것을 씁니다.
 - 지출결의서의 `linkId`는 몫이 아니라 청구 문서의 id를 적습니다.
+- 수정 계획(`revised: true`)인데 어떤 프로그램에서는 앞선 계획을 대신하지 않고 더하는 금액이면, 그 몫에만 `"revised": false`를 적습니다. 적지 않으면 문서의 것을 따릅니다.
 
 문서를 지울 때는 `docs/<id>`를 지우고 `deleted/<id>`에 `{ at: ISO 시각, syncAt: 서버 시각 }`을 남깁니다.
 

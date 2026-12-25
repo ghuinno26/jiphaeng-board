@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=452a7cc927">
-<script type="module" src="web.js?v=452a7cc927"></script>
+<link rel="stylesheet" href="web.css?v=ffd7cf0b6e">
+<script type="module" src="web.js?v=ffd7cf0b6e"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -785,6 +785,7 @@ dialog.dlg::backdrop{background:var(--backdrop)}
 .sh-t .sh-p{min-width:190px;line-height:1.45}
 .sh-t .sh-p small{display:block;font-size:12.5px;color:var(--muted)}
 .sh-t .in{width:132px;min-width:0}
+.sh-rev{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--ink-2);cursor:pointer}
 .sh-t td.x{width:36px;padding-left:0}
 .sh-t tfoot td{font-size:13px;color:var(--muted);background:var(--surface-2)}
 @media (max-width:700px){.dcard .d-prog:has(.codes){flex-wrap:wrap}.dcard .d-prog .codes{flex:1 1 100%}.sh-t .sh-p{min-width:116px}.sh-t .in{width:104px;padding-inline:8px}.sh-t td,.sh-t th{padding-inline:7px}}
@@ -1435,6 +1436,7 @@ function fixType(type, title) { return type === 'plan' ? planKind(title) : type;
 const partId = (id, code) => id + '~' + code;
 const wholeId = id => { const s = String(id), i = s.lastIndexOf('~'); return i < 0 ? s : s.slice(0, i); };
 const docId = d => d.whole || d.id;
+// 수정 계획은 몫마다 다를 수 있다: 몫에 revised가 적혀 있으면 문서의 것보다 먼저 본다(false면 앞선 계획에 더하는 금액).
 // 몫의 목록. 같은 프로그램이 두 번 적혀 있으면 더한다. 서로 다른 프로그램이 둘 이상일 때만 묶음으로 본다.
 function sharesOf(d) {
   if (!d || !Array.isArray(d.shares) || d.shares.length < 2) return [];
@@ -1443,7 +1445,7 @@ function sharesOf(d) {
     const code = String((s && s.programCode) || '').trim();
     if (!code) continue;
     const items = (Array.isArray(s.items) ? s.items : []).filter(i => i && (i.name || toInt(i.amount))), cur = m.get(code);
-    if (cur) { cur.amount += toInt(s.amount); cur.items = cur.items.concat(items); } else m.set(code, { programCode: code, amount: toInt(s.amount), items });
+    if (cur) { cur.amount += toInt(s.amount); cur.items = cur.items.concat(items); } else m.set(code, Object.assign({ programCode: code, amount: toInt(s.amount), items }, typeof s.revised === 'boolean' ? { revised: s.revised } : {}));
   }
   return m.size > 1 ? [...m.values()] : [];
 }
@@ -1458,7 +1460,7 @@ function expandShares(docs) {
     const more = i => { const o = {}; if (i && i.method) o.method = i.method; if (i && i.due) o.due = i.due; return o; };
     for (const s of sh) {
       const items = s.items.length ? s.items.map(i => Object.assign(more(by.get(normItem(i.name))), i)) : own.length === 1 ? [Object.assign(more(own[0]), { name: own[0].name, amount: s.amount })] : [];
-      out.push(Object.assign({}, d, { id: partId(d.id, s.programCode), whole: d.id, shares: undefined, programCode: s.programCode, amount: s.amount, items, wholeAmount: toInt(d.amount), linkId: d.linkId && d.linkId !== 'none' ? partId(d.linkId, s.programCode) : d.linkId }));
+      out.push(Object.assign({}, d, { id: partId(d.id, s.programCode), whole: d.id, shares: undefined, programCode: s.programCode, amount: s.amount, items, revised: typeof s.revised === 'boolean' ? s.revised : d.revised, wholeAmount: toInt(d.amount), linkId: d.linkId && d.linkId !== 'none' ? partId(d.linkId, s.programCode) : d.linkId }));
     }
   }
   return out;
@@ -1950,7 +1952,7 @@ function buildTransfer(programs, docs, nowISO, tombs, side, plan, memos) {
   const deleted = [];
   if (tombs) for (const [id, t] of tombs) deleted.push(Object.assign({}, strip(t || {}, []), { id }));
   const out = {
-    kind: 'ghu-jiphaeng-board', version: 2, side: side || 'claude', exportedAt: nowISO,
+    kind: 'ghu-jiphaeng-board', version: docs.some(d => sharesOf(d).some(s => typeof s.revised === 'boolean')) ? 3 : 2, side: side || 'claude', exportedAt: nowISO,
     programs: programs.map(p => strip(p, [])),
     docs: docs.map(d => JSON.parse(JSON.stringify(strip(d, ['imageId', 'createdBy'])))),
     deleted
@@ -2020,7 +2022,7 @@ function readSyncFile(text) {
   let o;
   try { o = JSON.parse(text); } catch (e) { throw bad('이 파일을 읽지 못했습니다. 현황판에서 내려받은 전송 파일인지 확인해 주세요.'); }
   if (!o || o.kind !== 'ghu-jiphaeng-board' || !Array.isArray(o.docs)) throw bad('현황판 전송 파일이 아닙니다.');
-  if (o.version !== 1 && o.version !== 2) throw bad('이 화면이 아직 읽지 못하는 형식의 전송 파일입니다. 화면을 새로 고친 뒤 다시 올려 주세요.');
+  if (![1, 2, 3].includes(o.version)) throw bad('이 화면이 아직 읽지 못하는 형식의 전송 파일입니다. 화면을 새로 고친 뒤 다시 올려 주세요.');
   if (isNaN(Date.parse(o.exportedAt))) throw bad('내보낸 시각이 없는 파일입니다. 전송 파일을 다시 받아 주세요.');
   const seen = new Set(), docs = [];
   for (const d of o.docs) {
@@ -4184,13 +4186,14 @@ function setShare(s, c, v) {
 }
 const shareRest = n => (n ? `<span class="${n < 0 ? 'neg' : 'sh-less'}">${n < 0 ? won(-n) + ' 넘침' : won(n) + ' 남음'}</span>` : '<span class="sh-ok">맞음</span>');
 function sharesHTML(d, idp) {
-  const cols = shareCols(d), many = cols.length > 1;
+  const cols = shareCols(d), many = cols.length > 1, rev = (d.type === 'report' || d.type === 'notice') && (d.revised || d.shares.some(s => s.revised));
   return `<div class="fld"><span class="lab">세부 프로그램 ${d.shares.length}개 묶음</span>
     <div class="table-wrap sh-w"><table class="sh-t"><thead><tr><th scope="col">세부 프로그램</th>${cols.map(c => `<th scope="col" class="num">${esc(c.name || (many ? '항목 없음' : '몫'))}</th>`).join('')}${many ? '<th scope="col" class="num">몫</th>' : ''}<th scope="col"><span hidden>빼기</span></th></tr></thead><tbody>
-    ${d.shares.map((s, i) => { const p = state.byCode.get(s.programCode); return `<tr><td class="sh-p"><span class="code">${esc(s.programCode)}</span> ${p ? esc(p.name) : '<span class="neg">목록에 없는 코드</span>'}${p ? `<small>예산 ${won(p.budget)}원</small>` : ''}</td>
+    ${d.shares.map((s, i) => { const p = state.byCode.get(s.programCode); return `<tr><td class="sh-p"><span class="code">${esc(s.programCode)}</span> ${p ? esc(p.name) : '<span class="neg">목록에 없는 코드</span>'}${p ? `<small>예산 ${won(p.budget)}원</small>` : ''}${rev ? `<label class="sh-rev"><input type="checkbox" data-shrev="${i}"${(typeof s.revised === 'boolean' ? s.revised : !!d.revised) ? ' checked' : ''}> 앞선 계획을 대신함</label>` : ''}</td>
       ${cols.map((c, j) => { const v = shareCell(s, c); return `<td class="num"><input class="in num" id="${idp}-sh${i}-${j}" data-sh="${i}" data-c="${j}" inputmode="numeric" aria-label="${esc(s.programCode)} ${esc(c.name || '몫')}" value="${v ? won(v) : ''}"></td>`; }).join('')}${many ? `<td class="num strong" data-shsum="${i}">${won(s.amount)}</td>` : ''}
       <td class="x"><button type="button" class="xbtn" data-act="del-share" data-i="${i}" aria-label="${esc(s.programCode)} 빼기">×</button></td></tr>`; }).join('')}
     </tbody><tfoot><tr><td>문서 금액과 견주기</td>${cols.map((c, j) => `<td class="num" data-shrest="${j}">${c.want == null ? '' : shareRest(c.want - sumOf(d.shares, s => shareCell(s, c)))}</td>`).join('')}${many ? `<td class="num" data-shall>${shareRest(toInt(d.amount) - sumOf(d.shares, s => s.amount))}</td>` : ''}<td></td></tr></tfoot></table></div>
+    ${rev ? '<p class="hint">「앞선 계획을 대신함」을 끄면, 그 프로그램에서는 앞서 등록한 계획에 이 몫을 더합니다.</p>' : ''}
     ${d.adding ? comboHTML(idp, '묶음에 넣을 세부 프로그램') : ''}<div><button type="button" class="btn ghost sm" data-act="${d.adding ? 'stop-share' : 'add-share'}">${d.adding ? '그만 넣기' : '+ 세부 프로그램 더 넣기'}</button></div></div>`;
 }
 const comboHTML = (idp, label) => `<label for="${idp}-prog">${label}</label>
@@ -4396,6 +4399,8 @@ function mountForm(root, d, idp, selfId) {
   });
   root.addEventListener('change', e => {
     const el = e.target;
+    if (el.dataset.shrev !== undefined && d.shares[+el.dataset.shrev]) { d.shares[+el.dataset.shrev].revised = el.checked; warn(); return; }
+    if (el.dataset.f === 'revised' && bundled()) { for (const s of d.shares) delete s.revised; renderShares(); }
     if (el.name === idp + '-type') {
       d.type = el.value;
       if (d.type === 'expense' && !d.items.length) d.items = [{ name: '', amount: toInt(d.amount), method: '', due: '' }];
@@ -4468,6 +4473,8 @@ function cleanDoc(d) {
   }).filter(i => i.name || i.amount);
   // 묶음 문서의 몫. programCode에는 첫 몫의 코드를 적어 두어, 묶음을 모르는 화면에서도 열리게 한다.
   const shares = sharesOf(d).map(x => ({ programCode: x.programCode, amount: toInt(x.amount), items: x.items.map(i => { const o = { name: s(i.name), amount: toInt(i.amount) }; for (const k of ['method', 'due']) if (s(i[k])) o[k] = s(i[k]); for (const k of ['budget', 'used']) if (i[k] != null) o[k] = toInt(i[k]); return o; }).filter(i => i.name || i.amount) }));
+  const plan = d.type === 'report' || d.type === 'notice';
+  if (plan) sharesOf(d).forEach((x, i) => { if (typeof x.revised === 'boolean' && x.revised !== !!d.revised) shares[i].revised = x.revised; });
   const out = { type: d.type, programCode: shares.length ? shares[0].programCode : d.programCode || '', programRead: s((d.read && d.read.subProgram) || d.programRead), title: s(d.title), docNo: s(d.docNo), date: s(d.date), dept: s(d.dept), amount: toInt(d.amount), items, note: s(d.note) };
   if (shares.length) out.shares = shares;
   if (d.type === 'expense') { out.vendor = s(d.vendor); out.supply = toInt(d.supply); out.vat = toInt(d.vat); out.payMethod = s(d.payMethod); }
@@ -4991,7 +4998,7 @@ function chainHTML(doc) {
   const sh = sharesOf(doc);
   for (const s of sh) {
     const q = state.byCode.get(s.programCode), r = doc.type === 'request' ? state.links.byReq.get(partId(doc.id, s.programCode)) : null;
-    out.push(`<li><span class="ch-k"><span class="code">${esc(s.programCode)}</span></span><span class="ch-v">${esc(q ? q.name : '목록에 없는 프로그램')} · <b>${won(s.amount)}원</b>${r && r.status === 'done' ? ' · 지출결의 등록' : ''}</span>${q ? `<button type="button" class="btn sm ghost" data-act="go-prog" data-code="${esc(q.code)}">프로그램</button>` : ''}</li>`);
+    out.push(`<li><span class="ch-k"><span class="code">${esc(s.programCode)}</span></span><span class="ch-v">${esc(q ? q.name : '목록에 없는 프로그램')} · <b>${won(s.amount)}원</b>${r && r.status === 'done' ? ' · 지출결의 등록' : ''}${doc.revised && s.revised === false ? ' · 앞선 계획에 더함' : !doc.revised && s.revised ? ' · 수정 계획' : ''}</span>${q ? `<button type="button" class="btn sm ghost" data-act="go-prog" data-code="${esc(q.code)}">프로그램</button>` : ''}</li>`);
   }
   if (doc.type === 'request') {
     const i = reqInfo(doc);
@@ -5134,7 +5141,7 @@ function syncVal(d, k) {
   if (k === 'amount' || k === 'supply' || k === 'vat') return won(v) + '원';
   if (k === 'type') return (TYPE[v] || { label: v }).label;
   if (k === 'revised') return v ? '수정 계획' : '처음 계획';
-  if (k === 'shares' && Array.isArray(v)) return v.map(s => `${s.programCode} ${won(s.amount)}원`).join(', ') || '–';
+  if (k === 'shares' && Array.isArray(v)) return v.map(s => `${s.programCode} ${won(s.amount)}원${s.revised === false ? '(앞선 계획에 더함)' : s.revised ? '(수정 계획)' : ''}`).join(', ') || '–';
   if (k === 'items' && Array.isArray(v)) return v.map(i => `${i.name || '(이름 없음)'} ${won(i.amount)}`).join(', ') || '–';
   if (k === 'account' && typeof v === 'object') return [v.gwan, v.hang, v.mok].filter(Boolean).join(' / ') || '–';
   if (k === 'dates' && typeof v === 'object') return Object.keys(v).map(x => `${x} ${v[x]}`).join(', ');
