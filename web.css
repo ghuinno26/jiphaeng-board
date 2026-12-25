@@ -59,3 +59,7 @@ html.web-empty .topq,html.web-empty .ibs [data-pop="look"]{display:none}
 @media (max-width:900px){.w-sibs{order:4;justify-self:end}.side .ibs{justify-self:end}}
 @media (max-width:560px){.w-sibs{gap:4px}.w-sibs .sibling{padding:0 7px;font-size:12.5px}.w-sibs .sibling svg{display:none}}
 @media (max-width:389px){.side .brand h1{font-size:18px}}
+
+/* 여는 중: 돌아가는 고리. 10초 뒤 안내 글이 '열지 못했습니다'로 바뀔 때 고리도 사라진다 */
+.wboot::before{content:"";width:28px;height:28px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--accent);animation:spin .9s linear 11,wb-out .3s linear 9.800s forwards}
+@keyframes wb-out{to{opacity:0}}

@@ -7,14 +7,21 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <script>window.__BOARD_WEB=true;document.documentElement.classList.add('web-gate');</script>
-<link rel="stylesheet" href="web.css?v=4d36b7254e">
-<script type="module" src="web.js?v=4d36b7254e"></script>
+<link rel="stylesheet" href="web.css?v=28ada5cbfa">
+<script type="module" src="web.js?v=28ada5cbfa"></script>
 <meta name="description" content="전문대학 혁신지원사업의 세부 프로그램별 예산·계획·청구·지출을 한 장부로 보는 집행 현황판입니다.">
+<meta name="theme-color" content="#F3F5FB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 9a3 3 0 0 1 3-3h7l3 3h10a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z' fill='%23FFB899'/%3E%3Crect x='6' y='12' width='20' height='13' rx='2' fill='%23fff'/%3E%3Cpath d='M10 21.500v-3M14 21.500v-6M18 21.500v-4M22 21.500v-7' stroke='%234D6CE1' stroke-width='2.400' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
 <script>
 // 꾸미기: 업무노트와 같은 색·글꼴·펜. 여기서 고른 것이 없으면 업무노트에서 고른 것을 따라간다(두 사이트의 주소가 같아 서로 읽을 수 있다).
 (function(){
+if(window.__BOARD_WEB){var H=document.head,L=function(rel,href,plain){var l=document.createElement("link");l.rel=rel;l.href=href;if(!plain)l.crossOrigin="anonymous";H.appendChild(l)};L("preconnect","https://www.gstatic.com");L("preconnect","https://firestore.googleapis.com");L("preconnect","https://firestore.googleapis.com",1);L("modulepreload","https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");L("modulepreload","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")}
 var P={"sky":{"n":"하늘","b":"#F3F5FB","a":"#4D6CE1","p":["#CFE0FF","#FFD9C7","#C7EEDB","#E1D7FF","#FBD9E8"],"k":["#2B4FB3","#9D4721","#1B6E4A","#5A3FB0","#A33A6B"]},"peach":{"n":"복숭아","b":"#FCF5F3","a":"#C54A64","p":["#FFDCCB","#FFE9B8","#D9EFC9","#F9D3DE","#D9E6FA"],"k":["#A24528","#8A5A00","#3E7226","#A53658","#2F5A9A"]},"mint":{"n":"민트","b":"#F1F7F5","a":"#1A8369","p":["#C9EFE3","#FCE3B5","#CDE6F7","#E3DCF5","#F7D9E3"],"k":["#17705A","#895A0A","#1F5F8F","#5B45A0","#A23A62"]},"lav":{"n":"라벤더","b":"#F6F4FB","a":"#7B5BE0","p":["#E2D9FF","#FFD7E4","#CFE5FF","#D8F0E0","#FFE9BF"],"k":["#553BB0","#A83763","#2A569F","#237048","#8A5A00"]},"butter":{"n":"버터","b":"#FBF8EE","a":"#A96500","p":["#FFEDB3","#FFD9C2","#DDEFC4","#CFE6F5","#E6DCF7"],"k":["#7D5A00","#9B4821","#4A7020","#1F5E86","#5B45A0"]},"mono":{"n":"모노","b":"#F5F5F4","a":"#2F3441","p":["#E4E6EA","#EDE7DD","#DFE8E3","#E7E2EC","#E9E4DF"],"k":["#3A4050","#5F5140","#3C5548","#51475E","#57504A"]}};
 var F={pair:{n:"기본 조합"},pretendard:{n:"프리텐다드"},gowun:{n:"고운돋움"},jua:{n:"주아",u:"family=Jua"},batang:{n:"고운바탕",u:"family=Gowun+Batang:wght@400;700"},plex:{n:"IBM 플렉스",u:"family=IBM+Plex+Sans+KR:wght@400;500;600;700"}};
 var T=["plan","exp","bud","etc","etc2"],R=document.documentElement,loaded={},KEY="jiphaeng-look",NOTE="reviewnote-look",look;
@@ -1301,6 +1308,47 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
   a{color:inherit!important;text-decoration:none!important}
   .msg-box{height:auto!important;field-sizing:content;border:0!important;padding:0!important}
 }
+/* ── 세부 다듬기 ── */
+/* 탭: 고른 탭의 글자가 굵어져도 옆 탭이 밀리지 않게 굵은 글자 폭을 미리 잡아 둔다 */
+.tabs a .t{display:inline-flex;flex-direction:column;align-items:center}
+.tabs a .t::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:700;pointer-events:none;user-select:none}
+/* 탭이 옆으로 넘칠 때 가장자리를 흐리게 해 더 있음을 알린다 */
+.tabs[data-edge="r"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.tabs[data-edge="l"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px);mask-image:linear-gradient(90deg,transparent,#000 30px)}
+.tabs[data-edge="lr"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent,#000 30px,#000 calc(100% - 30px),transparent)}
+/* 검색칸의 바로 가기 표시 */
+.q-k{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.topq input:focus ~ .q-k,.topq input:not(:placeholder-shown) ~ .q-k{display:none}
+@media (hover:none),(max-width:640px){.q-k{display:none}}
+/* 메뉴: 그림과 묶음 줄 */
+.mast-side .btn{gap:12px}
+#printBtn::before,#sendBtn::before,#syncBtn::before,#wpSet::before,#wpLeave::before{content:"";flex:none;width:18px;height:18px;background:var(--ink-2);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#printBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 8V3h10v5M7 17H4.500A1.500 1.500 0 0 1 3 15.500V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.500a1.500 1.500 0 0 1-1.500 1.500H17'/%3E%3Cpath d='M7 14h10v7H7z'/%3E%3C/svg%3E")}
+#sendBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M8 11.500l4 4 4-4'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E")}
+#syncBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h13M14 4l3 3-3 3'/%3E%3Cpath d='M20 17H7M10 14l-3 3 3 3'/%3E%3C/svg%3E")}
+#wpSet{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2'/%3E%3Cpath d='M8 9h8M8 12h8M8 15h5'/%3E%3C/svg%3E")}
+#wpLeave{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M14 8l4 4-4 4M18 12H9'/%3E%3C/svg%3E")}
+.menu-sep{align-self:stretch;height:0;margin:4px 8px;border:0;border-top:1px solid var(--line)}
+.mast-side .sync:empty{display:none}
+/* 뜨는 창·알림이 살짝 올라오며 나타난다 */
+@keyframes pop-in{from{opacity:0;transform:translateY(-6px)}}
+@keyframes dlg-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes fade-in{from{opacity:0}}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,8px)}}
+@media (prefers-reduced-motion:no-preference){
+  .side[data-pop="menu"] .mast-side,.side[data-pop="look"] .look{animation:pop-in .14s var(--ease)}
+  dialog.dlg[open],dialog.memo-dlg[open]{animation:dlg-in .16s var(--ease)}
+  dialog.dlg[open]::backdrop,dialog.memo-dlg[open]::backdrop{animation:fade-in .16s linear}
+  .toast:popover-open{animation:toast-in .18s var(--ease)}
+}
+/* 휴대폰: 고르는 단추 줄이 두 줄로 꺾이지 않고 한 줄에서 옆으로 민다 */
+@media (max-width:640px){
+  .seg{flex-wrap:nowrap;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .filters,.tools,.gby{min-width:0;max-width:100%}
+  .seg::-webkit-scrollbar{display:none}
+  .seg > .seg-b{flex:1 0 auto;white-space:nowrap;padding-inline:7px}
+  .to-top{width:40px;height:40px;border-radius:999px;bottom:16px}
+}
 </style>
 </head>
 <body>
@@ -1323,7 +1371,7 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
         </div>
       </div>
     </section>
-    <div class="topq" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="topQ" type="search" title="바로 가기: / 키" aria-keyshortcuts="/" placeholder="프로그램·코드 검색" aria-label="지금 연 서류철에서 검색"></div>
+    <div class="topq" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="topQ" type="search" title="바로 가기: / 키" aria-keyshortcuts="/" placeholder="프로그램·코드 검색" aria-label="지금 연 서류철에서 검색"><kbd class="q-k" aria-hidden="true">/</kbd></div>
     <div class="ibs">
       <button type="button" class="ib" id="exportBtn" title="보고 자료 엑셀 내려받기" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v7M9 14.5l3 3 3-3"/></svg>보고 자료</button>
       <button type="button" class="ib" data-pop="look" aria-expanded="false" aria-controls="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.900 0-1.500-1.200-1.700-1.200-2.900 0-.9.7-1.600 1.700-1.600H17a4 4 0 0 0 4-4C21 6.300 17 3 12 3z"/><path d="M7.500 11.500h.01M10 7.500h.01M15 7.500h.01"/></svg>꾸미기</button>
@@ -2461,7 +2509,7 @@ const WEB_URL = 'https://ghuinno26.github.io/jiphaeng-board/', MATCHED = '2026-1
 async function init() {
   if (WEB) {
     $('#syncBtn').before($('#sendBtn'));   // 웹에서는 백업 받기가 먼저다
-    $('#sendBtn').insertAdjacentHTML('beforebegin', '<button type="button" class="btn" id="printBtn">이 화면 인쇄</button>');
+    $('#sendBtn').insertAdjacentHTML('beforebegin', '<button type="button" class="btn" id="printBtn">이 화면 인쇄</button><hr class="menu-sep">');
     $('#printBtn').addEventListener('click', () => setTimeout(() => window.print(), 80));
   }
   if (!WEB) { const n = $('#stdNote'); n.hidden = false; n.innerHTML = `<span><b>웹 현황판이 기준입니다.</b> 이 화면은 ${esc(MATCHED)}에 웹과 맞춘 자료이고, 그 뒤에 웹에서 등록하거나 고친 것은 들어 있지 않습니다.</span><a class="btn sm" href="${WEB_URL}" target="_blank" rel="noopener">웹 현황판 열기</a>`; }
@@ -2703,6 +2751,9 @@ function renderMast() {
   $('#printH').textContent = `혁신지원사업 집행 현황판 · ${todayISO()} 출력`;
   $('#viewTitle').textContent = ({ overview: '집행 현황', depts: '부서별', receipts: '접수 현황', changes: '예산 변경', documents: '등록 문서', checks: '점검', memos: '메모', program: '프로그램 상세' })[state.view] || '집행 현황';
   if (cp) $('#viewTitle').innerHTML = `<span class="code">${esc(cp.code)}</span> ${esc(cp.name)}`;
+  const head = state.view === 'overview' ? '' : cp ? `${cp.code} ${cp.name}` : $('#viewTitle').textContent;
+  document.title = head ? `${head} · 집행 현황판` : '혁신지원사업 집행 현황판';
+  tabEdge();
   $('#tabDocs').textContent = state.docs.length;
   const nm = state.memos.filter(m => !m.done).length;
   $('#tabMemos').textContent = nm; $('#tabMemos').dataset.n = nm;
@@ -2772,6 +2823,14 @@ function renderLook() {
     <div class="look-row"><span>펜</span><div class="opts" role="group" aria-label="넘은 금액에 긋는 펜">${Object.keys(L.PENS).map(k => opt('pen', k, c.pen === k, L.PENS[k])).join('')}</div></div>
     <div class="look-row"><label for="lookName">이름</label><input class="in" id="lookName" maxlength="12" placeholder="띠지에 적을 이름" value="${esc(myName())}"></div>
     <p>${WEB ? '이 기기에만 적용됩니다. 「업무노트와 똑같이」를 누르면 업무노트에서 바꿀 때 여기도 함께 바뀝니다.' : '이 기기에만 적용됩니다.'} 펜은 예산을 넘은 금액에 긋습니다.</p>`;
+}
+const menuItems = () => [...document.querySelectorAll('#sideMenu .btn')].filter(b => !b.hidden && b.offsetParent);
+// 탭이 옆으로 넘치면 어느 쪽에 더 있는지 표시한다
+function tabEdge() { const t = $('#tabs'); if (!t) return; const l = t.scrollLeft > 4, r = t.scrollLeft + t.clientWidth < t.scrollWidth - 4, v = (l ? 'l' : '') + (r ? 'r' : ''); if (t.dataset.edge !== v) t.dataset.edge = v; }
+// 좁은 화면에서 한 줄로 미는 단추 줄은 고른 단추가 보이게 맞춘다
+function segSnap() {
+  if (window.innerWidth > 640) return;
+  for (const s of document.querySelectorAll('.seg')) { if (s.scrollWidth <= s.clientWidth + 2) continue; const on = s.querySelector('[aria-pressed="true"]'); if (on) { const a = on.getBoundingClientRect(), b = s.getBoundingClientRect(); s.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
 }
 function openPop(name) {
   const s = $('#side');
@@ -2952,7 +3011,7 @@ function safely(draw) {
     $('#view').innerHTML = '<p class="empty">이 화면을 그리지 못했습니다. 다른 탭은 그대로 쓸 수 있습니다.<br><button type="button" class="btn" id="redraw">다시 그리기</button></p>';
   }
 }
-function renderShell() { safely(drawShell); }
+function renderShell() { safely(drawShell); segSnap(); }
 function renderBody() { safely(brokenView ? drawShell : drawBody); }
 function drawShell() {
   if (state.view === 'overview') overviewShell();
@@ -5623,11 +5682,19 @@ function bindGlobal() {
   });
   window.addEventListener('look', () => { if ($('#side').dataset.pop === 'look') renderLook(); });
   $('#look').addEventListener('input', e => { if (e.target.id === 'lookName') keep.set('jiphaeng-name', e.target.value.trim()); });
-  window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#side').dataset.pop) openPop(''); });
+  // 메뉴: Esc로 닫으면 누른 단추로 돌아가고, 위아래 화살표로 옮겨 다닌다
+  window.addEventListener('keydown', e => {
+    const pop = $('#side').dataset.pop, at = document.activeElement;
+    if (e.key === 'Escape' && pop) { const inside = at && at.closest('.pop'); openPop(''); if (inside) { const b = document.querySelector(`.ib[data-pop="${pop}"]`); if (b) b.focus(); } return; }
+    if (pop === 'menu' && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && at && at.closest('#sideMenu,.ib[data-pop="menu"]')) {
+      const l = menuItems(), i = l.indexOf(at), n = l[i < 0 ? (e.key === 'ArrowDown' ? 0 : l.length - 1) : (i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length];
+      if (n) { e.preventDefault(); n.focus(); }
+    }
+  });
   // 띠지 단추는 줄을 누른 것으로 치지 않도록 먼저 받는다
   document.addEventListener('click', e => {
     const ib = e.target.closest('.ib[data-pop]');
-    if (ib) { openPop($('#side').dataset.pop === ib.dataset.pop ? '' : ib.dataset.pop); return; }
+    if (ib) { const name = $('#side').dataset.pop === ib.dataset.pop ? '' : ib.dataset.pop; openPop(name); if (name === 'menu' && e.detail === 0) { const f = menuItems()[0]; if (f) f.focus(); } return; }
     const lk = e.target.closest('[data-look]');
     if (lk) { const k = lk.dataset.look, v = lk.dataset.v; if (k === 'follow') window.__look.follow(); else window.__look.set(k, v); renderLook(); const again = $(`#look [data-look="${k}"][data-v="${v}"]`); if (again) again.focus(); return; }
     if ($('#side').dataset.pop && (!e.target.closest('.pop') || e.target.closest('.mast-side .btn'))) openPop('');
@@ -5649,11 +5716,23 @@ function bindGlobal() {
   $('#memoDlg').addEventListener('close', e => { const x = $('#memoText'); if (x && e.target.dataset.id === '') state.memoDraft = x.value.trim() ? { target: e.target.dataset.t, text: x.value } : null; });
   $('#clearF').addEventListener('click', clearFilters);
   $('#toTop').addEventListener('click', () => { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
-  let topT = 0;
-  window.addEventListener('scroll', () => { if (!topT) topT = requestAnimationFrame(() => { topT = 0; $('#toTop').hidden = window.scrollY < 700; }); }, { passive: true });
+  // 맨 위로 단추: 넓은 화면에서는 늘 보이고, 좁은 화면에서는 내용을 가리지 않게 위로 올릴 때만 보인다
+  let topT = 0, lastY = 0;
+  window.addEventListener('scroll', () => { if (!topT) topT = requestAnimationFrame(() => {
+    topT = 0; const y = window.scrollY, b = $('#toTop');
+    if (y < 700) b.hidden = true; else if (window.innerWidth > 900) b.hidden = false; else if (y < lastY - 2) b.hidden = false; else if (y > lastY + 2) b.hidden = true;
+    lastY = y;
+  }); }, { passive: true });
+  document.querySelectorAll('#tabs a[data-view]').forEach((a, i) => { a.title = `바로 가기: Alt+${i + 1}`; a.setAttribute('aria-keyshortcuts', `Alt+${i + 1}`); const t = a.querySelector('.t'); if (t) t.dataset.t = t.textContent; });
+  $('#tabs').addEventListener('scroll', tabEdge, { passive: true }); window.addEventListener('resize', tabEdge); tabEdge();
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   // / 키로 검색칸에 바로 간다
   document.addEventListener('keydown', e => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-7]$/.test(e.code) && !document.querySelector('dialog[open]')) {
+      const a = document.querySelectorAll('#tabs a[data-view]')[+e.code.slice(5) - 1];
+      if (a) { e.preventDefault(); location.hash = a.getAttribute('href'); }
+      return;
+    }
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
     e.preventDefault(); window.scrollTo(0, 0); $('#topQ').focus(); $('#topQ').select();

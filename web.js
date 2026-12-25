@@ -170,7 +170,7 @@ function build() {
       <p class="hint">주소를 비우고 저장하면 자동 읽기가 꺼집니다. 그때는 캡처·PDF를 띄워 두고 직접 입력합니다.</p>
     </div>`;
   // 자주 쓰지 않는 단추는 오른쪽 위 메뉴에 둔다. 위쪽 띠는 처음 여는 때·오류·읽기 설정에서만 보인다(web.css).
-  document.querySelector(".mast-side").insertAdjacentHTML("beforeend", `<button type="button" class="btn" id="wpSet" aria-expanded="false">읽기 설정<span class="wp-read" id="wpRead"></span></button><button type="button" class="btn" id="wpLeave">이 기기에서 나가기</button>`);
+  document.querySelector(".mast-side").insertAdjacentHTML("beforeend", `<hr class="menu-sep"><button type="button" class="btn" id="wpSet" aria-expanded="false">읽기 설정<span class="wp-read" id="wpRead"></span></button><button type="button" class="btn" id="wpLeave">이 기기에서 나가기</button>`);
   const cap = $("capMain") || $("capture");
   cap.parentNode.insertBefore(panel, cap);
 
