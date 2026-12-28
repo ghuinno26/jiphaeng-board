@@ -40,6 +40,7 @@ function apply(){
   if(u&&!loaded[f]){loaded[f]=1;var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?"+u+"&display=swap";document.head.appendChild(l)}
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=look.skin==="cobalt"?"#142A47":look.skin==="flat"?"#EEF1F5":look.skin===""?"#ECEBE7":p.b;
 }
+if(get("jiphaeng-left-off")==="1")R.setAttribute("data-left-off","");
 read();
 addEventListener("storage",function(e){if(e.key===KEY||e.key===NOTE||e.key==="reviewnote-pen"){read();dispatchEvent(new Event("look"))}});
 window.__look={P:P,F:F,K:K,PENS:{red:"빨간펜",hl:"형광펜"},get cur(){return look},set:function(k,v){look[k]=v;look.follow=false;put(KEY,JSON.stringify({pal:look.pal,font:look.font,pen:look.pen,skin:look.skin}));apply()},follow:function(){put(KEY,null);read()}};
@@ -1403,7 +1404,9 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
 .tabrow{grid-column:1 / -1;display:flex;align-items:flex-end;min-width:0}
 .tabrow .tabs{flex:1 1 0;min-width:0}
 @media (max-width:1280px){.tabrow{order:6}}
-.ltabs,.lpage{display:none}
+.lrow,.lpage{display:none}
+.ltabs{display:flex;align-items:flex-end;gap:5px}
+.ltab-l{display:contents}
 .book{position:relative}
 /* 제목 아래의 형광펜 자국 */
 .brand h1{overflow:visible;font-family:var(--fb);font-weight:800;font-size:26px;letter-spacing:-.035em}
@@ -1430,7 +1433,7 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
 .ltabs a,.ltabs button{flex:0 1 96px}
 .ltabs button{display:flex;align-items:center;justify-content:center;height:40px;margin-top:6px;padding:0 10px;border:0;border-radius:9px 9px 0 0;color:var(--tk);font-size:14.5px;font-weight:500;cursor:pointer;white-space:nowrap}
 .ltabs button[aria-selected="true"]{height:46px;margin-top:0;font-weight:700}
-.ltabs [data-left="sum"]{--tb:var(--stick);--tk:var(--stick-ink)}.ltabs [data-left="mon"]{--tb:var(--p-bud);--tk:var(--k-bud)}
+.ltabs :is([data-left="sum"],#leftShow){--tb:var(--stick);--tk:var(--stick-ink)}.ltabs [data-left="mon"]{--tb:var(--p-bud);--tk:var(--k-bud)}
 .lp-in{position:sticky;top:var(--tabh,46px);max-height:calc(100vh - var(--tabh,46px));overflow-y:auto;scrollbar-width:thin;padding:18px 38px 20px 20px;display:flex;flex-direction:column;gap:14px}
 .lp-h{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .lp-h h2{font-size:24px}.lp-h h2::before{background:color-mix(in srgb,var(--stick) 60%,#FFD23F)!important}.lp-h[data-k="mon"] h2::before{background:color-mix(in srgb,var(--p-bud) 92%,var(--k-bud))!important}
@@ -1469,12 +1472,24 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
 .lp-m .v small{margin-left:5px;color:var(--muted);font-size:12.5px}
 .lp-f{font-size:12.5px;line-height:1.55;color:var(--muted)}
 @media (min-width:1400px){
-  html:not(.web-empty) [data-leaf] .ltabs,html[data-leaf]:not(.web-empty) .ltabs{display:flex;align-items:flex-end;gap:5px;flex:0 0 calc(var(--cw) + var(--gp) + var(--sp));padding-left:22px}
-  html[data-leaf]:not(.web-empty) .book{display:grid;grid-template-columns:var(--cw) minmax(0,1fr);column-gap:var(--gp)}
-  html[data-leaf]:not(.web-empty) .lpage{display:block;min-width:0}
+  html[data-leaf]:not(.web-empty) .lrow{display:flex;align-items:flex-end;flex:0 0 calc(var(--cw) + var(--gp) + var(--sp))}
+  .ltabs{flex:1 1 auto;min-width:0;padding-left:22px}
+  html:not([data-left-off]) #leftShow,[data-left-off] :is(.ltab-l,.lhide){display:none}
+  /* 숨긴 동안: 한 쪽으로 넓게 보고, 탭 줄 맨 앞의 「요약 보기」로 다시 펼친다 */
+  html[data-leaf][data-left-off]:not(.web-empty) .lrow{flex:0 0 auto}
+  [data-left-off] .ltabs{padding-left:12px}[data-left-off] .ltabs #leftShow{flex:none;padding:0 14px}
+  [data-left-off]:not([data-own]) .tabs{padding-left:5px}[data-left-off][data-own] .ltabs{padding-right:8px}
+  html[data-leaf]:not(.web-empty,[data-left-off]) .book{display:grid;grid-template-columns:var(--cw) minmax(0,1fr);column-gap:var(--gp)}
+  html[data-leaf]:not(.web-empty,[data-left-off]) .lpage{display:block;min-width:0}
   /* 왼쪽 쪽에 늘 보이는 것은 첫 화면에서 되풀이하지 않는다 */
-  html[data-leaf]:not(.web-empty) :is(#view > .ov-top,#view > #basis){display:none}
+  html[data-leaf]:not(.web-empty,[data-left-off]) :is(#view > .ov-top,#view > #basis){display:none}
 }
+
+.lhide{flex:none;display:inline-flex;align-items:center;gap:3px;height:28px;margin:0 16px 15px auto;padding:0 8px 0 5px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.lhide svg{width:15px;height:15px}
+#leftShow::before{content:"»";margin-right:5px;opacity:.75}
+.lhide:hover{background:var(--surface);color:var(--ink)}
+[data-own] .lhide{align-self:center;margin-bottom:0}
 
 /* ── 왼쪽 쪽이 있는 모양이 함께 쓰는 것 ── */
 [data-leaf] .side{background:var(--bg)}
@@ -1519,7 +1534,7 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
 }
 @media (min-width:901px) and (max-width:1010px){.app{padding-inline:16px}}
 @media (min-width:1400px){
-  html[data-skin="diary"]:not(.web-empty) .book::after{left:calc(var(--sp) + var(--cw) + var(--gp)/2 - 17px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23F6F8F9'/%3E%3Cstop offset='.45' stop-color='%23B4BBC0'/%3E%3Cstop offset='1' stop-color='%237F888E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='%23D9DAD5'%3E%3Crect x='1.5' y='9' width='6' height='8' rx='1.6'/%3E%3Crect x='26.5' y='9' width='6' height='8' rx='1.6'/%3E%3C/g%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4.5 11.4C6 5.6 28 5.6 29.5 11.4'/%3E%3Cpath d='M4.5 15.4C6 9.6 28 9.6 29.5 15.4'/%3E%3C/g%3E%3C/svg%3E")}
+  html[data-skin="diary"]:not(.web-empty,[data-left-off]) .book::after{left:calc(var(--sp) + var(--cw) + var(--gp)/2 - 17px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23F6F8F9'/%3E%3Cstop offset='.45' stop-color='%23B4BBC0'/%3E%3Cstop offset='1' stop-color='%237F888E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='%23D9DAD5'%3E%3Crect x='1.5' y='9' width='6' height='8' rx='1.6'/%3E%3Crect x='26.5' y='9' width='6' height='8' rx='1.6'/%3E%3C/g%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4.5 11.4C6 5.6 28 5.6 29.5 11.4'/%3E%3Cpath d='M4.5 15.4C6 9.6 28 9.6 29.5 15.4'/%3E%3C/g%3E%3C/svg%3E")}
   [data-skin="diary"] .lpage{border-radius:8px 2px 2px 8px;background:var(--gutl);box-shadow:var(--pgsh)}
 }
 
@@ -1533,8 +1548,8 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
 @media (min-width:901px){[data-frame="flat"] .inner{padding-left:30px}[data-frame="flat"] .book::after{z-index:-3!important;left:26px!important;width:12px!important;top:auto!important;bottom:-30px!important;height:46px;background:var(--accent)!important;opacity:.85;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}}
 @media (min-width:1400px){
   [data-frame="flat"] .lpage{border-radius:14px 0 0 14px!important;box-shadow:none!important}
-  html[data-frame="flat"]:not(.web-empty) .inner{border-radius:0 14px 14px 0!important}
-  html[data-frame="flat"]:not(.web-empty) .book::after{left:calc(var(--cw) - 6px)!important}
+  html[data-frame="flat"]:not(.web-empty,[data-left-off]) .inner{border-radius:0 14px 14px 0!important}
+  html[data-frame="flat"]:not(.web-empty,[data-left-off]) .book::after{left:calc(var(--cw) - 6px)!important}
   [data-frame="flat"] .lp-in{padding-right:44px}
 }
 
@@ -1681,7 +1696,7 @@ dialog.dlg.prog-dlg{width:min(680px,calc(100% - 24px))}
       <button type="button" class="ib" data-pop="menu" aria-expanded="false" aria-controls="sideMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
     </div>
     <div class="tabrow">
-    <div class="ltabs" id="ltabs" role="tablist" aria-label="왼쪽 쪽"><button type="button" role="tab" data-left="sum" aria-controls="lpage">요약</button><button type="button" role="tab" data-left="mon" aria-controls="lpage">월별</button></div>
+    <div class="lrow"><div class="ltabs" id="ltabs"><span class="ltab-l" role="tablist" aria-label="왼쪽 쪽"><button type="button" role="tab" data-left="sum" aria-controls="lpage">요약</button><button type="button" role="tab" data-left="mon" aria-controls="lpage">월별</button></span><button type="button" id="leftShow" title="왼쪽 쪽 펼치기">요약 보기</button></div><button type="button" class="lhide" id="leftHide" title="왼쪽 쪽을 숨기고 표를 넓게 봅니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 6-6 6 6 6M19 6l-6 6 6 6"/></svg>숨기기</button></div>
     <nav class="tabs" id="tabs" aria-label="보기">
       <a href="#overview" data-view="overview"><span class="t">집행 현황</span></a>
       <a href="#depts" data-view="depts"><span class="t">부서별</span></a>
@@ -3478,12 +3493,15 @@ function monthHTML(list, budget) {
 const LEFT_MQ = matchMedia('(min-width:1400px)');
 state.left = keep.get('jiphaeng-left') === 'mon' ? 'mon' : 'sum';
 let leftHTML = '';
-const leftOn = () => LEFT_MQ.matches && document.documentElement.hasAttribute('data-leaf');
+const leftOn = () => LEFT_MQ.matches && document.documentElement.hasAttribute('data-leaf') && !document.documentElement.hasAttribute('data-left-off');
+// 숨기면 이 기기에 기억해 다음에도 한 쪽으로 연다. 요약은 집행 현황 위쪽의 접힌 줄로 볼 수 있다
+function setLeftOff(off) { document.documentElement.toggleAttribute('data-left-off', off); keep.set('jiphaeng-left-off', off ? '1' : ''); lookChanged(); $(off ? '#leftShow' : '#leftHide').focus({ preventScroll: true }); }
 function setLeft(k) { state.left = k === 'mon' ? 'mon' : 'sum'; keep.set('jiphaeng-left', state.left); renderLeft(); }
 function lookChanged() { renderLeft(); tabEdge(); window.dispatchEvent(new Event('resize')); }
 function renderLeft() {
   const el = $('#lpage');
   for (const b of document.querySelectorAll('#ltabs [data-left]')) { const on = b.dataset.left === state.left; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+  $('#leftShow').textContent = state.left === 'mon' ? '월별 보기' : '요약 보기';
   if (!el || !leftOn()) return;
   let h;
   try { h = state.left === 'mon' ? leftMonths() : leftSum(); } catch (e) { console.error('[현황판] 왼쪽 쪽을 그리지 못했습니다', e); h = ''; }
@@ -6051,7 +6069,9 @@ function bindGlobal() {
   window.addEventListener('look', () => { if ($('#side').dataset.pop === 'look') renderLook(); lookChanged(); });
   LEFT_MQ.addEventListener('change', renderLeft);
   $('#ltabs').addEventListener('click', e => { const b = e.target.closest('[data-left]'); if (b) setLeft(b.dataset.left); });
-  $('#ltabs').addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); setLeft(state.left === 'sum' ? 'mon' : 'sum'); $(`[data-left="${state.left}"]`).focus(); });
+  $('#leftHide').addEventListener('click', () => setLeftOff(true));
+  $('#leftShow').addEventListener('click', () => setLeftOff(false));
+  $('#ltabs').addEventListener('keydown', e => { if (!e.target.dataset.left) return; if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); setLeft(state.left === 'sum' ? 'mon' : 'sum'); $(`[data-left="${state.left}"]`).focus(); });
   $('#lpage').addEventListener('click', sumClick);
   $('#look').addEventListener('input', e => { if (e.target.id === 'lookName') keep.set('jiphaeng-name', e.target.value.trim()); });
   // 메뉴: Esc로 닫으면 누른 단추로 돌아가고, 위아래 화살표로 옮겨 다닌다
